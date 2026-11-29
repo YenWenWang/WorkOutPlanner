@@ -1340,6 +1340,34 @@ function doPost(e) {
   </div>
 
   <!-- =====================================================================
+       MODAL 6: CONFIRM SAVE WORKOUT TO RECORDS (DONE VS PROPOSED SETS)
+       ===================================================================== -->
+  <div id="confirmSaveWorkoutModal" class="fixed inset-0 z-50 hidden bg-forest-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="phone-shell rounded-[32px] max-w-sm w-full p-5 space-y-4 border-2 border-limeform-400/50 shadow-2xl">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 id="confirmSaveModalTitle" class="text-lg font-bold text-white">Save to Records?</h3>
+          <p id="confirmSaveModalSub" class="text-xs text-slate-400 mt-0.5">Review your completed vs. proposed sets before saving.</p>
+        </div>
+        <span id="confirmSaveTotalBadge" class="px-2.5 py-1 rounded-xl bg-limeform-400/15 border border-limeform-400/40 font-mono text-xs font-bold text-limeform-400 shrink-0">0/0 sets</span>
+      </div>
+
+      <div id="confirmSaveBreakdownList" class="space-y-1.5 max-h-60 overflow-y-auto pr-0.5 text-xs">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button type="button" id="cancelSaveWorkoutModalBtn" class="btn-pill !py-2.5 !justify-center">
+          ✕ Go Back
+        </button>
+        <button type="button" id="confirmSaveWorkoutExecuteBtn" class="btn-lime !py-2.5 !font-extrabold !justify-center">
+          ✓ Confirm &amp; Save
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
        MODAL 2: ADD EXERCISE TO WORKOUT SETUP
        ===================================================================== -->
   <div id="addExerciseModal" class="fixed inset-0 z-50 hidden bg-forest-950/85 backdrop-blur-sm flex items-center justify-center p-4">
@@ -4926,17 +4954,22 @@ function doPost(e) {
 
           const actionButtonsHtml = isEditingThisMovement
             ? `
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-forest-750">
-                <button type="button" data-del-rec-mov="${group.groupKey}" class="del-rec-mov-btn btn-danger !py-1.5 !px-2.5 !text-[11px]">
-                  🗑️ Remove Movement
+              <div class="space-y-2 pt-2 border-t border-forest-750">
+                <button type="button" data-rec-edit-add-set="${group.groupKey}" class="rec-edit-add-set-btn btn-pill w-full !py-1.5 !text-[11px] !text-limeform-400 !border-limeform-400/40">
+                  + Add Set
                 </button>
-                <div class="flex items-center gap-1.5">
-                  <button type="button" data-cancel-rec-mov="${group.groupKey}" class="cancel-rec-mov-btn btn-pill !py-1.5 !px-2.5 !text-[11px]">
-                    ✕ Cancel
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <button type="button" data-del-rec-mov="${group.groupKey}" class="del-rec-mov-btn btn-danger !py-1.5 !px-2.5 !text-[11px]">
+                    🗑️ Remove Movement
                   </button>
-                  <button type="button" data-save-rec-mov="${group.groupKey}" class="save-rec-mov-btn btn-lime !py-1.5 !px-3 !text-[11px]">
-                    ✓ Save &amp; Update 1RM
-                  </button>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-cancel-rec-mov="${group.groupKey}" class="cancel-rec-mov-btn btn-pill !py-1.5 !px-2.5 !text-[11px]">
+                      ✕ Cancel
+                    </button>
+                    <button type="button" data-save-rec-mov="${group.groupKey}" class="save-rec-mov-btn btn-lime !py-1.5 !px-3 !text-[11px]">
+                      ✓ Save &amp; Update 1RM
+                    </button>
+                  </div>
                 </div>
               </div>
             `
@@ -5081,6 +5114,39 @@ function doPost(e) {
           if (recordMovementEditDraft) recordMovementEditDraft.note = e.target.value;
         });
       }
+
+      // Add a new set inside Per-Movement Edit Mode
+      listEl.querySelectorAll('.rec-edit-add-set-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!recordMovementEditDraft || !Array.isArray(recordMovementEditDraft.sets)) return;
+          const sets = recordMovementEditDraft.sets;
+          const templateSet = sets[sets.length - 1] || {
+            sessionId: recordMovementEditDraft.sessionId || ('sess_' + Date.now()),
+            date: selDate,
+            gymName: getActiveGym().name,
+            exerciseId: recordMovementEditDraft.exerciseId,
+            exerciseName: recordMovementEditDraft.exerciseName,
+            weightLbs: 0,
+            bodyweightLbs: state.bodyweightLbs,
+            addedWeightLbs: 0,
+            assistanceWeightLbs: 0,
+            reps: 5,
+            targetReps: 5,
+            prescribedPct: 75,
+            includeIn1Rm: recordMovementEditDraft.includeIn1Rm !== false,
+            implied1RmLbs: 0,
+            routineName: 'Workout',
+            schemeWeekLabel: ''
+          };
+          const cloned = JSON.parse(JSON.stringify(templateSet));
+          cloned.setLogId = 'setlog_add_' + Date.now() + '_' + sets.length + '_' + Math.floor(Math.random() * 1000);
+          cloned.setNumber = sets.length + 1;
+          sets.push(cloned);
+          const nextCount = Math.max(cloned.prescribedSetsCount || 0, sets.length);
+          sets.forEach(s => { s.prescribedSetsCount = nextCount; });
+          renderTrainingCalendar();
+        });
+      });
 
       // Drop a single set inside Per-Movement Edit Mode (with confirmation)
       listEl.querySelectorAll('.rec-edit-drop-set-btn').forEach(btn => {
@@ -7745,9 +7811,8 @@ function doPost(e) {
       }
 
       // FINISH WORKOUT / FORMULA TEST:
-      // - Deduplicates formula-test entries and resets row.completed = false so finishing twice never creates duplicates!
-      // - Stores bodyweight, addedWeight, assistanceWeight, and assistanceEquipment on every logged record!
-      document.getElementById('finishAndSyncWorkoutBtn').addEventListener('click', () => {
+      // - Shows a confirmation summary modal with Done vs Proposed sets before committing to 03 Records!
+      function executeFinishAndSaveWorkout() {
         const dateInputEl = document.getElementById('logSessionDateInput');
         const timeInputEl = document.getElementById('logSessionTimeInput');
         const todayStr = (dateInputEl && dateInputEl.value) ? dateInputEl.value : getTodayIsoDate();
@@ -7977,6 +8042,91 @@ function doPost(e) {
         renderAll();
         switchScreen('progress');
         showToast(`Saved ${committedSetsCount} checked set(s) to 03 Records`, true);
+      }
+
+      document.getElementById('finishAndSyncWorkoutBtn').addEventListener('click', () => {
+        const titleEl = document.getElementById('confirmSaveModalTitle');
+        const subEl = document.getElementById('confirmSaveModalSub');
+        const badgeEl = document.getElementById('confirmSaveTotalBadge');
+        const listEl = document.getElementById('confirmSaveBreakdownList');
+
+        if (state.logMode === 'formula_test') {
+          const allRows = state.formulaTestRows || [];
+          const checkedRows = allRows.filter(r => r.completed);
+          if (checkedRows.length === 0) {
+            showToast('Tap ✓ on the 1RM test row(s) you completed first');
+            return;
+          }
+          if (titleEl) titleEl.textContent = 'Save 1RM Test to Records?';
+          if (subEl) subEl.textContent = `${checkedRows.length} of ${allRows.length} proposed test row(s) checked ✓.`;
+          if (badgeEl) badgeEl.textContent = `${checkedRows.length}/${allRows.length} tests`;
+          if (listEl) {
+            listEl.innerHTML = allRows.map(row => {
+              const ex = getExerciseById(row.exerciseId);
+              const u = getUnitStr();
+              const wDisp = toDisplayWeight(row.weightLbs);
+              return `
+                <div class="flex items-center justify-between gap-2 bg-forest-900 border ${row.completed ? 'border-limeform-400/40' : 'border-forest-750 opacity-65'} rounded-xl px-3 py-2">
+                  <span class="font-semibold text-white truncate">${ex ? ex.name : 'Lift'}</span>
+                  <span class="font-mono text-[11px] shrink-0 ${row.completed ? 'text-limeform-400 font-bold' : 'text-slate-400'}">
+                    ${row.completed ? `✓ ${wDisp} ${u} × ${row.reps}` : 'Unchecked (skipped)'}
+                  </span>
+                </div>
+              `;
+            }).join('');
+          }
+          document.getElementById('confirmSaveWorkoutModal').classList.remove('hidden');
+          return;
+        }
+
+        const blocks = state.activeSessionExercises || [];
+        let totalDone = 0;
+        let totalProposed = 0;
+        blocks.forEach(b => {
+          totalProposed += (b.sets || []).length;
+          totalDone += (b.sets || []).filter(s => s.completed).length;
+        });
+
+        if (totalDone === 0) {
+          showToast('Tap ✓ on the sets you completed first (or tap "✓ Check All")');
+          return;
+        }
+
+        if (titleEl) titleEl.textContent = 'Save Workout to Records?';
+        if (subEl) subEl.textContent = `Completed ${totalDone} of ${totalProposed} proposed sets in "${state.sessionTitle}".`;
+        if (badgeEl) badgeEl.textContent = `${totalDone}/${totalProposed} sets`;
+        if (listEl) {
+          listEl.innerHTML = blocks.map(blk => {
+            const ex = getExerciseById(blk.exerciseId);
+            const prop = (blk.sets || []).length;
+            const done = (blk.sets || []).filter(s => s.completed).length;
+            let statusCls = 'text-slate-400';
+            let statusTxt = `0/${prop} (not logged)`;
+            if (done === prop && prop > 0) {
+              statusCls = 'text-limeform-400 font-bold';
+              statusTxt = `${done}/${prop} sets ✓`;
+            } else if (done > 0) {
+              statusCls = 'text-amber-300 font-bold';
+              statusTxt = `${done}/${prop} sets (${prop - done} unchecked)`;
+            }
+            return `
+              <div class="flex items-center justify-between gap-2 bg-forest-900 border ${done > 0 ? 'border-forest-600' : 'border-forest-800 opacity-65'} rounded-xl px-3 py-2">
+                <span class="font-semibold text-white truncate">${ex ? ex.name : 'Movement'}</span>
+                <span class="font-mono text-[11px] shrink-0 ${statusCls}">${statusTxt}</span>
+              </div>
+            `;
+          }).join('');
+        }
+        document.getElementById('confirmSaveWorkoutModal').classList.remove('hidden');
+      });
+
+      document.getElementById('cancelSaveWorkoutModalBtn').addEventListener('click', () => {
+        document.getElementById('confirmSaveWorkoutModal').classList.add('hidden');
+      });
+
+      document.getElementById('confirmSaveWorkoutExecuteBtn').addEventListener('click', () => {
+        document.getElementById('confirmSaveWorkoutModal').classList.add('hidden');
+        executeFinishAndSaveWorkout();
       });
 
       document.getElementById('cancelWipeModalBtn').addEventListener('click', () => {
