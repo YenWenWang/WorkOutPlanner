@@ -6,6 +6,10 @@
   <title>form. — A Training Companion</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Firebase Auth + Cloud Firestore (v10 Compat SDK — works in static GitHub Pages HTML) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1001,38 +1005,38 @@
               <div id="equivalenceCardsGrid" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
             </div>
 
-            <!-- 3. Google Sheets Sync & Account -->
+            <!-- 3. Google Account Cloud Sync (Firebase) & Backup -->
             <div class="form-card p-5 space-y-4">
-              <div class="flex items-center justify-between">
-                <div>
-                  <div class="text-sm font-bold text-white">Google Sheet Sync</div>
-                  <div class="text-[11px] text-slate-400">Syncs when you finish a session or save setup</div>
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-white">Google Cloud Sync</div>
+                  <div id="firebaseAccountEmailLabel" class="text-[11px] text-slate-400 truncate">Local-only mode (Not signed in)</div>
                 </div>
-                <span id="userPageDocStatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-limeform-400/15 text-limeform-400">● Linked</span>
+                <span id="userPageDocStatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-800 text-slate-300 border border-slate-600 shrink-0">○ Local Only</span>
               </div>
 
-              <div class="space-y-2">
-                <label class="block text-[11px] text-slate-400">Google Sheet URL</label>
-                <input id="gdocUrlInput" type="url" placeholder="https://docs.google.com/spreadsheets/d/..." class="w-full bg-forest-900 border border-forest-600 rounded-xl px-3 py-2 text-xs font-mono text-limeform-300" />
-              </div>
-
-              <div class="space-y-2">
-                <label class="block text-[11px] text-slate-400">Apps Script Web App URL (<code class="text-limeform-400">/exec</code>)</label>
-                <input id="gdocBridgeCredentialInput" type="text" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-forest-900 border border-forest-600 rounded-xl px-3 py-2 text-xs font-mono text-white" />
-              </div>
-
-              <div class="grid grid-cols-2 gap-2 pt-1">
+              <div class="grid grid-cols-2 gap-2">
                 <button type="button" id="gdocReadNowBtn" class="btn-pill !py-2.5">
-                  <span>↓ Reload from Sheet</span>
+                  <span>↓ Reload Cloud</span>
                 </button>
                 <button type="button" id="gdocWriteNowBtn" class="btn-lime !py-2.5">
-                  <span>↑ Sync to Sheet Now</span>
+                  <span>↑ Sync Now</span>
                 </button>
               </div>
 
               <div class="grid grid-cols-2 gap-2 pt-2 border-t border-forest-800">
+                <button type="button" id="exportBackupJsonBtn" class="btn-pill !py-2 !text-limeform-400">
+                  <span>📤 Export / Share</span>
+                </button>
+                <button type="button" id="importBackupJsonBtn" class="btn-pill !py-2">
+                  <span>📥 Import Backup</span>
+                </button>
+                <input id="importBackupFileInput" type="file" accept=".json,application/json" class="hidden" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 pt-2 border-t border-forest-800">
                 <button type="button" id="logoutGdocBtn" class="btn-pill !py-2 !text-rose-300">
-                  <span>⏻ Log Out / Setup Wizard</span>
+                  <span>⏻ Sign Out / Account</span>
                 </button>
                 <button type="button" id="wipeAllDataSettingsBtn" class="btn-danger !py-2">
                   <span>🗑️ Wipe All</span>
@@ -1041,9 +1045,8 @@
               </div>
 
               <details class="text-xs text-slate-400 pt-1">
-                <summary class="cursor-pointer text-limeform-400 font-medium">Sync log &amp; data preview</summary>
-                <div id="gdocSyncActivityLog" class="mt-2 p-2.5 rounded-xl bg-forest-950 font-mono text-[10px] text-slate-400 space-y-1 max-h-24 overflow-y-auto"></div>
-                <textarea id="gdocLiveEditorTextarea" rows="5" class="mt-2 w-full bg-forest-950 border border-forest-800 rounded-xl p-2.5 font-mono text-[10px] text-slate-300"></textarea>
+                <summary class="cursor-pointer text-limeform-400 font-medium">Sync activity log</summary>
+                <div id="gdocSyncActivityLog" class="mt-2 p-2.5 rounded-xl bg-forest-950 font-mono text-[10px] text-slate-400 space-y-1 max-h-28 overflow-y-auto"></div>
               </details>
             </div>
           </section>
@@ -1098,91 +1101,36 @@
         <span id="onboardStepBadge" class="px-3 py-1 rounded-full bg-plum-800 text-plum-300 text-[11px] font-semibold uppercase tracking-wider">Step 1 of 2</span>
       </div>
 
-      <!-- STEP 1: Link Google Sheet & Auto-Verify Read/Write -->
+      <!-- STEP 1: Sign in with Google (Firebase Auth + Cloud Firestore) -->
       <div id="onboardStep1Panel" class="space-y-4">
         <div>
-          <h2 class="font-display text-2xl font-bold text-white">Connect your Sheet.</h2>
+          <h2 class="font-display text-2xl font-bold text-white">Sign in to sync.</h2>
           <p class="text-xs text-slate-400 mt-1">
-            We check read &amp; write access first. Your Sheet URL and Apps Script URL are pre-filled below.
+            Sign in with your Google account to back up your workouts and sync automatically across your phone and computer.
           </p>
         </div>
 
-        <div class="form-card p-4 space-y-2.5 text-xs">
-          <div class="flex items-center justify-between">
-            <span class="font-semibold text-white">How to enable write access (30s)</span>
-            <button type="button" id="copyOnboardAppsScriptBtn" class="btn-lime !py-1 !px-2.5 !text-[11px]">
-              📋 Copy Script
-            </button>
-          </div>
-          <ol class="text-slate-300 space-y-1 list-decimal list-inside text-[11px]">
-            <li>In your Google Sheet, open <strong>Extensions → Apps Script</strong>.</li>
-            <li>Paste the copied script and click <strong>Deploy → New deployment</strong>.</li>
-            <li>Choose <strong>Web app</strong> (Access: <strong>Anyone</strong>) and paste the Web App URL below.</li>
-          </ol>
-          <pre id="onboardAppsScriptCodeBlock" class="hidden">function getFormSheet_(ss) {
-  var name = 'form_app_data';
-  return ss.getSheetByName(name) || ss.insertSheet(name);
-}
-function doGet(e) {
-  var ss = e.parameter.sheetUrl ? SpreadsheetApp.openByUrl(e.parameter.sheetUrl) : SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName('form_app_data');
-  if (!sheet) {
-    return ContentService.createTextOutput(JSON.stringify({
-      ok: true, canWrite: true, isEmpty: true, hasKineticData: false, rows: [], rowCount: 0
-    })).setMimeType(ContentService.MimeType.JSON);
-  }
-  var rows = sheet.getDataRange().getValues();
-  var isEmpty = (rows.length <= 1 && String(rows[0][0] || '').trim() === '');
-  var isFormTable = (!isEmpty && String(rows[0][0] || '') === 'TYPE');
-  return ContentService.createTextOutput(JSON.stringify({
-    ok: true, canWrite: true, isEmpty: isEmpty,
-    hasKineticData: isFormTable,
-    rows: rows, rowCount: rows.length
-  })).setMimeType(ContentService.MimeType.JSON);
-}
-function doPost(e) {
-  var payload = JSON.parse(e.postData.contents);
-  var ss = payload.sheetUrl ? SpreadsheetApp.openByUrl(payload.sheetUrl) : SpreadsheetApp.getActiveSpreadsheet();
-  if (payload.action === 'probe') {
-    return ContentService.createTextOutput(JSON.stringify({ ok: true, canWrite: true })).setMimeType(ContentService.MimeType.JSON);
-  }
-  var sheet = getFormSheet_(ss);
-  sheet.clearContents();
-  if (payload.rows && payload.rows.length > 0) {
-    sheet.getRange(1, 1, payload.rows.length, payload.rows[0].length).setValues(payload.rows);
-  }
-  return ContentService.createTextOutput(JSON.stringify({
-    ok: true,
-    savedRows: payload.rows ? payload.rows.length : 0,
-    sheetName: 'form_app_data',
-    updated: new Date().toISOString()
-  })).setMimeType(ContentService.MimeType.JSON);
-}</pre>
-        </div>
-
-        <div class="space-y-3">
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Google Sheet URL</label>
-            <input id="onboardGdocUrlInput" type="url" placeholder="https://docs.google.com/spreadsheets/d/..." class="w-full bg-forest-900 border border-forest-600 rounded-xl px-3.5 py-2.5 text-xs font-mono text-limeform-300 focus:outline-none focus:border-limeform-400" />
-          </div>
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Apps Script Web App URL or OAuth Token</label>
-            <input id="onboardBridgeUrlInput" type="text" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-forest-900 border border-forest-600 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white focus:outline-none focus:border-limeform-400" />
-          </div>
-        </div>
-
-        <button id="onboardCheckDocBtn" type="button" class="w-full py-3.5 rounded-2xl bg-limeform-400 hover:bg-limeform-300 text-forest-950 font-extrabold text-xs transition flex items-center justify-center gap-2 cursor-pointer">
+        <button id="firebaseGoogleSignInBtn" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-white hover:bg-slate-100 text-forest-950 font-extrabold text-sm transition flex items-center justify-center gap-3 shadow-lg cursor-pointer">
           <span id="onboardCheckBtnSpinner" class="form-spinner-dark hidden"></span>
-          <span id="onboardCheckBtnLabel">🔍 Verify Read/Write &amp; Check Sheet</span>
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+          </svg>
+          <span id="onboardCheckBtnLabel">Continue with Google</span>
         </button>
 
-        <!-- Animated Loading Card while Google Apps Script connects -->
+        <button id="onboardLocalOnlyBtn" type="button" class="btn-pill w-full !py-2.5 !justify-center !text-slate-300">
+          <span>Continue Offline (Save on this device only)</span>
+        </button>
+
         <div id="onboardLoadingBox" class="hidden form-card p-4 space-y-2.5 text-xs border border-limeform-400/50">
           <div class="flex items-center gap-2.5">
             <span class="form-spinner shrink-0"></span>
             <div>
-              <div id="onboardLoadingTitle" class="font-bold text-limeform-400">Connecting to Google Sheet...</div>
-              <div id="onboardLoadingSub" class="text-[11px] text-slate-300">Step 1 of 2: Reading table rows via Apps Script Web App (takes 2–5s)...</div>
+              <div id="onboardLoadingTitle" class="font-bold text-limeform-400">Signing in with Google...</div>
+              <div id="onboardLoadingSub" class="text-[11px] text-slate-300">Checking your cloud profile and syncing your data...</div>
             </div>
           </div>
           <div class="w-full h-1.5 rounded-full bg-forest-900 overflow-hidden">
@@ -1190,38 +1138,13 @@ function doPost(e) {
           </div>
         </div>
 
-        <div id="onboardErrorBox" class="hidden bg-rose-950/50 border border-rose-500/40 rounded-2xl p-4 space-y-3 text-xs">
-          <div class="font-bold text-rose-300">Sheet connection notice</div>
+        <div id="onboardErrorBox" class="hidden bg-rose-950/50 border border-rose-500/40 rounded-2xl p-4 space-y-2 text-xs">
+          <div class="font-bold text-rose-300">Sign-in notice</div>
           <p id="onboardErrorText" class="text-slate-300 leading-relaxed"></p>
-          <button id="onboardForceContinueStep2Btn" type="button" class="btn-lime w-full !py-2.5">
-            Initialize fresh Sheet via no-cors POST &amp; continue to Step 2 →
-          </button>
         </div>
 
-        <div id="onboardExistingDataFoundBox" class="hidden form-card-active p-4 space-y-3 text-xs">
-          <div class="font-bold text-limeform-400">✓ Existing training data found</div>
-          <p class="text-slate-300">Load your saved profile and 1RMs, or wipe the sheet to start fresh?</p>
-          <div class="grid grid-cols-2 gap-2">
-            <button id="onboardLoadExistingAndFinishBtn" type="button" class="btn-lime !py-2.5">
-              ✓ Use Existing Data
-            </button>
-            <button id="onboardWipeAndGoStep2Btn" type="button" class="btn-danger !py-2.5">
-              🗑️ Wipe &amp; Recalibrate
-            </button>
-          </div>
-        </div>
-
-        <div id="onboardIncompatibleDataBox" class="hidden bg-amber-950/40 border border-amber-500/40 rounded-2xl p-4 space-y-3 text-xs">
-          <div class="font-bold text-amber-300">⚠️ Sheet contains incompatible data</div>
-          <p class="text-slate-300">Confirm wiping this sheet to initialize form., or cancel?</p>
-          <div class="grid grid-cols-2 gap-2">
-            <button id="onboardConfirmIncompatibleWipeBtn" type="button" class="py-2.5 rounded-xl bg-amber-400 text-forest-950 font-bold">
-              🗑️ Confirm Wipe
-            </button>
-            <button id="onboardCancelIncompatibleBtn" type="button" class="btn-pill !py-2.5">
-              ✕ Cancel
-            </button>
-          </div>
+        <div class="text-[11px] text-slate-400 text-center leading-relaxed pt-1">
+          Your workouts save locally first for instant offline logging, then sync automatically to your private cloud account.
         </div>
       </div>
 
@@ -1263,7 +1186,7 @@ function doPost(e) {
         </div>
 
         <button id="completeOnboardingBtn" type="button" class="w-full py-3.5 rounded-2xl bg-limeform-400 hover:bg-limeform-300 text-forest-950 font-extrabold text-xs transition cursor-pointer">
-          ✓ Save 1RMs to Sheet &amp; Start App
+          ✓ Save Starting 1RMs &amp; Start App
         </button>
       </div>
     </div>
@@ -1480,6 +1403,50 @@ function doPost(e) {
   </div>
 
   <script>
+    // =========================================================================
+    // FIREBASE CONFIGURATION (PASTE YOUR FIREBASE WEB APP CONFIG BELOW)
+    // Get these values from: Firebase Console -> Project Settings -> Your apps -> Web app
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "PASTE_YOUR_API_KEY",
+      authDomain: "PASTE_YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "PASTE_YOUR_PROJECT_ID",
+      storageBucket: "PASTE_YOUR_PROJECT_ID.firebasestorage.app",
+      messagingSenderId: "PASTE_YOUR_SENDER_ID",
+      appId: "PASTE_YOUR_APP_ID"
+    };
+
+    const DEVICE_SESSION_ID = 'dev_' + Math.random().toString(36).slice(2, 10);
+    let fbAuth = null;
+    let fbDb = null;
+    let fbCurrentUser = null;
+    let fbSnapshotUnsub = null;
+
+    function isFirebaseConfigured() {
+      return Boolean(
+        typeof firebase !== 'undefined' &&
+        FIREBASE_CONFIG &&
+        FIREBASE_CONFIG.apiKey &&
+        !String(FIREBASE_CONFIG.apiKey).startsWith('PASTE_') &&
+        FIREBASE_CONFIG.projectId &&
+        !String(FIREBASE_CONFIG.projectId).startsWith('PASTE_')
+      );
+    }
+
+    function initFirebaseClient() {
+      if (!isFirebaseConfigured()) return false;
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(FIREBASE_CONFIG);
+        }
+        fbAuth = firebase.auth();
+        fbDb = firebase.firestore();
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
     // =========================================================================
     // CORE MULTI-DAY SCHEMES (INCLUDING 3×5, 3×8, 3×10) & DEPENDABLE 1RM ENGINE
     // =========================================================================
@@ -3868,85 +3835,91 @@ function doPost(e) {
     let isWritingSheetInFlight = false;
     let lastLocalWriteTimestampMs = 0;
 
+    function buildSerializableCloudState() {
+      const copy = JSON.parse(JSON.stringify(state));
+      if (copy.gdoc) {
+        copy.gdoc.logs = (copy.gdoc.logs || []).slice(0, 10);
+      }
+      return copy;
+    }
+
+    function applyCloudStateSnapshot(parsedCloud, { preserveLocalSession = false } = {}) {
+      if (!parsedCloud || !parsedCloud.exercises || !parsedCloud.gyms) return false;
+      const prevActiveSession = state.activeSessionExercises;
+      const prevWorkoutInProgress = state.workoutInProgress;
+      const prevRoutineId = state.activeRoutineId;
+      const prevTitle = state.sessionTitle;
+      const prevGdoc = Object.assign({}, state.gdoc);
+
+      const merged = Object.assign(JSON.parse(JSON.stringify(INITIAL_DEFAULT_STATE)), parsedCloud);
+      merged.gdoc = Object.assign({}, prevGdoc, {
+        isLoggedIn: true,
+        syncState: 'confirmed',
+        email: (fbCurrentUser && fbCurrentUser.email) ? fbCurrentUser.email : (prevGdoc.email || '')
+      });
+      merged.onboardingCompleted = true;
+      merged.explicitlyLoggedOut = false;
+
+      if (preserveLocalSession && (prevWorkoutInProgress || (prevActiveSession || []).some(b => b.swappedToday || (b.sets || []).some(s => s.completed || s.userModified)))) {
+        merged.activeSessionExercises = prevActiveSession;
+        merged.workoutInProgress = prevWorkoutInProgress;
+        merged.activeRoutineId = prevRoutineId;
+        merged.sessionTitle = prevTitle;
+      }
+
+      Object.keys(state).forEach(k => delete state[k]);
+      Object.assign(state, merged);
+      if (!state.activeSessionExercises || state.activeSessionExercises.length === 0) {
+        loadRoutineIntoActiveSession(state.activeRoutineId, false, true);
+      } else {
+        refreshActiveSessionWeights();
+      }
+      saveState();
+      return true;
+    }
+
     async function handleWriteToGoogleSheet(reason = 'Auto-sync', forceAttempt = false) {
       // 1. Always save locally first!
       lastLocalWriteTimestampMs = Date.now();
       saveState();
 
-      const u = getUnitStr();
-      const tableRows = buildSpreadsheetTableRows(80);
-      const nonEmptyRows = tableRows.filter(r => r[0] !== '');
-      const tsvPreview = nonEmptyRows.map(r => r.join('\t')).join('\n');
-      const liveArea = document.getElementById('gdocLiveEditorTextarea');
-      if (liveArea) liveArea.value = tsvPreview;
-
-      const sheetId = extractGoogleSheetId(state.gdoc.url);
-      state.gdoc.docId = sheetId;
-      const cred = (state.gdoc.credential || '').trim();
-
-      // 2. Respect Disconnection: Never send network requests if marked disconnected!
-      if (!state.gdoc.isLoggedIn && !forceAttempt) {
+      if (!fbDb || !fbCurrentUser) {
         state.gdoc.syncState = 'disconnected';
-        state.gdoc.lastSynced = `Disconnected (Saved locally · ${reason})`;
-        appendSheetLog(`Saved locally (${reason}) — Sheet is disconnected.`);
+        state.gdoc.lastSynced = 'Local Only';
+        appendSheetLog(`Saved locally (${reason}) — not signed into Google.`);
         saveState();
         renderGoogleSheetHub();
         return { ok: false, state: 'disconnected' };
       }
 
-      if (!cred.startsWith('https://script.google.com/')) {
-        state.gdoc.syncState = 'failed';
-        state.gdoc.lastSynced = `No Apps Script URL (Saved locally)`;
-        appendSheetLog(`Saved locally (${reason}) — Missing Apps Script URL.`);
-        saveState();
-        renderGoogleSheetHub();
-        return { ok: false, state: 'failed' };
-      }
-
-      // 3. Set Pending State before network call
       state.gdoc.syncState = 'pending';
-      state.gdoc.lastSynced = `⏳ Pending sync (${reason})...`;
+      state.gdoc.lastSynced = `Syncing...`;
       renderGoogleSheetHub();
-
-      const payloadStr = JSON.stringify({
-        action: 'sync',
-        sheetName: 'form_app_data',
-        clearSheet: false,
-        sheetUrl: state.gdoc.url,
-        sheetId,
-        reason,
-        unit: u,
-        rows: tableRows
-      });
 
       isWritingSheetInFlight = true;
       try {
-        const resp = await fetch(cred, {
-          method: 'POST',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: payloadStr
-        });
-        const text = await resp.text();
-        let parsed = null;
-        try { parsed = JSON.parse(text); } catch (e) {}
-        if (resp.ok && parsed && parsed.ok === true) {
-          state.gdoc.syncState = 'confirmed';
-          state.gdoc.lastSynced = `✓ Confirmed (${reason})`;
-          appendSheetLog(`Confirmed server write: ${nonEmptyRows.length} rows saved to 'form_app_data' tab (${reason}).`);
-          saveState();
-          renderGoogleSheetHub();
-          return { ok: true, state: 'confirmed' };
-        }
-        throw new Error('Server did not return JSON confirmation');
-      } catch (err) {
-        // Honest status reporting: never report Confirmed/Synced if server confirmation failed!
-        state.gdoc.syncState = 'failed';
-        state.gdoc.lastSynced = `⚠️ Unconfirmed / Failed (Saved locally)`;
-        appendSheetLog(`Saved locally (${reason}) — Server confirmation failed (${err.message}).`);
+        const payload = {
+          appState: JSON.stringify(buildSerializableCloudState()),
+          updatedAt: Date.now(),
+          updatedByDeviceId: DEVICE_SESSION_ID,
+          reason: String(reason || 'Sync'),
+          email: fbCurrentUser.email || ''
+        };
+        await fbDb.collection('users').doc(fbCurrentUser.uid).set(payload, { merge: true });
+        const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        state.gdoc.syncState = 'confirmed';
+        state.gdoc.lastSynced = `Synced ${timeStr}`;
+        appendSheetLog(`Synced to cloud (${reason}).`);
         saveState();
         renderGoogleSheetHub();
-        return { ok: false, state: 'failed' };
+        return { ok: true, state: 'confirmed' };
+      } catch (err) {
+        state.gdoc.syncState = 'failed';
+        state.gdoc.lastSynced = `Offline (Saved locally)`;
+        appendSheetLog(`Saved locally (${reason}) — Cloud sync error: ${err.message || err}`);
+        saveState();
+        renderGoogleSheetHub();
+        return { ok: false, state: 'failed', error: err.message };
       } finally {
         isWritingSheetInFlight = false;
       }
@@ -6569,40 +6542,41 @@ function doPost(e) {
     }
 
     function renderGoogleSheetHub() {
-      const gdocUrlEl = document.getElementById('gdocUrlInput');
-      const gdocCredEl = document.getElementById('gdocBridgeCredentialInput');
-      if (gdocUrlEl && document.activeElement !== gdocUrlEl) gdocUrlEl.value = state.gdoc.url || '';
-      if (gdocCredEl && document.activeElement !== gdocCredEl) gdocCredEl.value = state.gdoc.credential || '';
-      const onbUrlEl = document.getElementById('onboardGdocUrlInput');
-      const onbCredEl = document.getElementById('onboardBridgeUrlInput');
-      if (onbUrlEl && document.activeElement !== onbUrlEl) onbUrlEl.value = state.gdoc.url || '';
-      if (onbCredEl && document.activeElement !== onbCredEl) onbCredEl.value = state.gdoc.credential || '';
+      const emailEl = document.getElementById('firebaseAccountEmailLabel');
+      if (emailEl) {
+        if (fbCurrentUser && fbCurrentUser.email) {
+          emailEl.textContent = `Signed in as ${fbCurrentUser.email}`;
+        } else if (state.gdoc && state.gdoc.email && state.gdoc.isLoggedIn) {
+          emailEl.textContent = `Signed in as ${state.gdoc.email}`;
+        } else {
+          emailEl.textContent = 'Local-only mode (Not signed into Google)';
+        }
+      }
 
       const badge = document.getElementById('userPageDocStatusBadge');
-      if (!state.gdoc.isLoggedIn || state.gdoc.syncState === 'disconnected') {
-        badge.textContent = '○ Disconnected (Local only)';
-        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-800 text-slate-300 border border-slate-600';
-      } else if (state.gdoc.syncState === 'pending') {
-        badge.textContent = '⏳ Pending sync...';
-        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-amber-500/20 text-amber-300 border border-amber-400/50';
-      } else if (state.gdoc.syncState === 'failed') {
-        badge.textContent = '⚠️ Sync failed (Saved locally)';
-        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-rose-950/80 text-rose-300 border border-rose-500/50';
-      } else {
-        const cleanSyncText = (state.gdoc.lastSynced && !String(state.gdoc.lastSynced).toLowerCase().includes('disconnected'))
-          ? state.gdoc.lastSynced
-          : 'Connected';
-        badge.textContent = `✓ ${cleanSyncText}`;
-        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-limeform-400/15 text-limeform-400 border border-limeform-400/40';
+      if (badge) {
+        if (!fbCurrentUser || state.gdoc.syncState === 'disconnected') {
+          badge.textContent = '○ Local Only';
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-800 text-slate-300 border border-slate-600 shrink-0';
+        } else if (state.gdoc.syncState === 'pending') {
+          badge.textContent = '⏳ Syncing...';
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-amber-500/20 text-amber-300 border border-amber-400/50 shrink-0';
+        } else if (state.gdoc.syncState === 'failed') {
+          badge.textContent = '⚠️ Offline (Local)';
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-rose-950/80 text-rose-300 border border-rose-500/50 shrink-0';
+        } else {
+          const cleanSyncText = (state.gdoc.lastSynced && !String(state.gdoc.lastSynced).toLowerCase().includes('disconnected'))
+            ? state.gdoc.lastSynced
+            : 'Synced';
+          badge.textContent = `✓ ${cleanSyncText}`;
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-limeform-400/15 text-limeform-400 border border-limeform-400/40 shrink-0';
+        }
       }
 
       const logBox = document.getElementById('gdocSyncActivityLog');
       if (logBox) {
         logBox.innerHTML = (state.gdoc.logs || []).map(l => `<div>${l}</div>`).join('');
       }
-      const tableRows = buildSpreadsheetTableRows(30).filter(r => r[0] !== '');
-      const liveArea = document.getElementById('gdocLiveEditorTextarea');
-      if (liveArea) liveArea.value = tableRows.map(r => r.join('\t')).join('\n');
     }
     const renderGoogleDocHub = renderGoogleSheetHub;
 
@@ -7137,48 +7111,109 @@ function doPost(e) {
     let isPullingSheetInFlight = false;
     let lastSheetPullTimestampMs = 0;
 
+    function detachFirestoreListener() {
+      if (typeof fbSnapshotUnsub === 'function') {
+        try { fbSnapshotUnsub(); } catch (e) {}
+        fbSnapshotUnsub = null;
+      }
+    }
+
+    function attachFirestoreRealtimeListener(uid) {
+      detachFirestoreListener();
+      if (!fbDb || !uid) return;
+      fbSnapshotUnsub = fbDb.collection('users').doc(uid).onSnapshot(doc => {
+        if (!doc.exists) return;
+        const data = doc.data();
+        if (!data || !data.appState) return;
+        // Ignore echoes of our own writes from this device
+        if (data.updatedByDeviceId === DEVICE_SESSION_ID) return;
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT' || isSetupEditMode || editingRecordMovementKey) {
+          return;
+        }
+        try {
+          const parsed = JSON.parse(data.appState);
+          applyCloudStateSnapshot(parsed, { preserveLocalSession: true });
+          const tStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          state.gdoc.lastSynced = `Synced ${tStr}`;
+          appendSheetLog(`Synced update from another device (${tStr}).`);
+          renderAll();
+        } catch (e) {}
+      }, err => {
+        appendSheetLog(`Realtime listener paused: ${err.message || err}`);
+      });
+    }
+
     async function pullFreshDataFromGoogleSheet({ silent = true } = {}) {
       if (isPullingSheetInFlight || isWritingSheetInFlight) return false;
-      if (silent && (Date.now() - lastLocalWriteTimestampMs < 20000)) return false;
-      if (!state.gdoc || !state.gdoc.isLoggedIn) return false;
-      const url = (state.gdoc.url || '').trim();
-      const cred = (state.gdoc.credential || '').trim();
-      if (!url || !cred.startsWith('https://script.google.com/')) return false;
-
-      // Avoid interrupting if the user is actively typing in an input or editing setup/records
-      const activeTag = document.activeElement ? document.activeElement.tagName : '';
-      if (silent && (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT' || isSetupEditMode || editingRecordMovementKey)) {
-        return false;
-      }
-
+      if (!fbDb || !fbCurrentUser) return false;
       isPullingSheetInFlight = true;
       try {
-        const getResp = await fetch(`${cred}?sheetUrl=${encodeURIComponent(url)}&sheetName=form_app_data&_t=${Date.now()}`, { redirect: 'follow' });
-        const rawText = await getResp.text();
-        const data = JSON.parse(rawText);
-        const sheetRows = data.rows || data.previewRows || null;
-        const nonEmpty = Array.isArray(sheetRows) ? sheetRows.filter(r => Array.isArray(r) && String(r[0] || '').trim() !== '') : [];
-        if (nonEmpty.length > 1 && (String(nonEmpty[0][0]) === 'TYPE' || String(nonEmpty[0][0]).startsWith('FORM_WORKOUT_SHEET'))) {
-          parseSpreadsheetTableIntoState(nonEmpty, { preserveLocalSession: silent });
-          lastSheetPullTimestampMs = Date.now();
+        const snap = await fbDb.collection('users').doc(fbCurrentUser.uid).get();
+        if (snap.exists && snap.data() && snap.data().appState) {
+          const parsed = JSON.parse(snap.data().appState);
+          applyCloudStateSnapshot(parsed, { preserveLocalSession: silent });
+          const tStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
           state.gdoc.syncState = 'confirmed';
-          state.gdoc.lastSynced = `Pulled ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
-          appendSheetLog(`Pulled latest data from Google Sheet (${state.calendarLogs.length} records, active routine: ${state.sessionTitle}).`);
+          state.gdoc.lastSynced = `Pulled ${tStr}`;
+          appendSheetLog(`Reloaded latest cloud state (${state.calendarLogs.length} records).`);
           saveState();
           renderAll();
-          if (!silent) {
-            showToast(`Synced latest data & active routine "${state.sessionTitle}" from Sheet`);
-          }
+          if (!silent) showToast(`Reloaded ${state.calendarLogs.length} record(s) from Cloud`);
           return true;
         }
       } catch (e) {
-        if (!silent) {
-          showToast('Using saved local data (Sheet pull offline)');
-        }
+        if (!silent) showToast('Could not reload from Cloud (using local data)');
       } finally {
         isPullingSheetInFlight = false;
       }
       return false;
+    }
+
+    // Atomic sign-up with server-enforced user cap (config/quota) on free Spark plan
+    async function ensureCloudProfileWithQuota(user) {
+      const userRef = fbDb.collection('users').doc(user.uid);
+      const existingSnap = await userRef.get();
+      if (existingSnap.exists) {
+        return { isNew: false, data: existingSnap.data() };
+      }
+
+      // New account: check quota & claim 1 slot atomically with Firestore batch
+      const quotaRef = fbDb.collection('config').doc('quota');
+      let maxUsersDisp = null;
+      let countDisp = null;
+      try {
+        const qSnap = await quotaRef.get();
+        if (qSnap.exists) {
+          const qData = qSnap.data();
+          countDisp = qData.count || 0;
+          maxUsersDisp = qData.maxUsers || 100;
+          if (countDisp >= maxUsersDisp) {
+            return { isNew: true, quotaFull: true, count: countDisp, maxUsers: maxUsersDisp };
+          }
+        }
+      } catch (e) {}
+
+      try {
+        const batch = fbDb.batch();
+        batch.set(userRef, {
+          appState: '',
+          email: user.email || '',
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          updatedByDeviceId: DEVICE_SESSION_ID
+        });
+        batch.update(quotaRef, {
+          count: firebase.firestore.FieldValue.increment(1)
+        });
+        await batch.commit();
+        return { isNew: true, quotaFull: false };
+      } catch (err) {
+        if (err && (err.code === 'permission-denied' || String(err.message || '').toLowerCase().includes('permission'))) {
+          return { isNew: true, quotaFull: true, count: countDisp, maxUsers: maxUsersDisp };
+        }
+        throw err;
+      }
     }
 
     // =========================================================================
@@ -7216,30 +7251,38 @@ function doPost(e) {
       checkAndApplyWeeklyProgressionRollovers();
       setInterval(syncLiveSessionDateTimeInputs, 1000);
 
+      const fbReady = initFirebaseClient();
       renderAll();
 
-      if (!state.onboardingCompleted || !state.gdoc.isLoggedIn) {
-        renderOnboardingModalTable();
-        document.getElementById('onboardingSetupModal').classList.remove('hidden');
+      if (fbReady && fbAuth) {
+        fbAuth.onAuthStateChanged(async user => {
+          fbCurrentUser = user || null;
+          if (user) {
+            state.gdoc.email = user.email || '';
+            state.gdoc.isLoggedIn = true;
+            state.explicitlyLoggedOut = false;
+            attachFirestoreRealtimeListener(user.uid);
+            // If user already completed onboarding locally, pull cloud silently and stay in app
+            if (state.onboardingCompleted) {
+              document.getElementById('onboardingSetupModal').classList.add('hidden');
+              await pullFreshDataFromGoogleSheet({ silent: true });
+            }
+            renderAll();
+          } else {
+            detachFirestoreListener();
+            if (!state.onboardingCompleted) {
+              renderOnboardingModalTable();
+              document.getElementById('onboardingSetupModal').classList.remove('hidden');
+            }
+            renderAll();
+          }
+        });
       } else {
-        // Automatically pull fresh data & active routine from Google Sheet whenever the user opens the app!
-        pullFreshDataFromGoogleSheet({ silent: true });
+        if (!state.onboardingCompleted) {
+          renderOnboardingModalTable();
+          document.getElementById('onboardingSetupModal').classList.remove('hidden');
+        }
       }
-
-      // Also pull fresh data from Google Sheet when returning to the app tab or periodically every 60s
-      window.addEventListener('focus', () => {
-        if (Date.now() - lastSheetPullTimestampMs > 20000) {
-          pullFreshDataFromGoogleSheet({ silent: true });
-        }
-      });
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && Date.now() - lastSheetPullTimestampMs > 20000) {
-          pullFreshDataFromGoogleSheet({ silent: true });
-        }
-      });
-      setInterval(() => {
-        pullFreshDataFromGoogleSheet({ silent: true });
-      }, 60000);
 
       // Undo buttons (in 03 Records header & in Toast banner)
       const recUndoBtn = document.getElementById('undoRecordsActionBtn');
@@ -8361,15 +8404,6 @@ function doPost(e) {
         }
       });
 
-      document.getElementById('copyOnboardAppsScriptBtn').addEventListener('click', () => {
-        const ta = document.createElement('textarea');
-        ta.value = document.getElementById('onboardAppsScriptCodeBlock').textContent;
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); showToast('Copied Google Sheet script'); } catch (e) {}
-        document.body.removeChild(ta);
-      });
-
       document.getElementById('onboardAddLiftBtn').addEventListener('click', () => {
         const sel = document.getElementById('onboardAddLiftSelect');
         if (!sel) return;
@@ -8386,158 +8420,84 @@ function doPost(e) {
         renderOnboardingModalTable(true);
       });
 
-      document.getElementById('onboardCheckDocBtn').addEventListener('click', async () => {
-        const url = document.getElementById('onboardGdocUrlInput').value.trim();
-        const bridge = document.getElementById('onboardBridgeUrlInput').value.trim();
-        const btn = document.getElementById('onboardCheckDocBtn');
-        const btnSpin = document.getElementById('onboardCheckBtnSpinner');
-        const btnLbl = document.getElementById('onboardCheckBtnLabel');
+      document.getElementById('firebaseGoogleSignInBtn').addEventListener('click', async () => {
+        const btn = document.getElementById('firebaseGoogleSignInBtn');
+        const spin = document.getElementById('onboardCheckBtnSpinner');
+        const lbl = document.getElementById('onboardCheckBtnLabel');
         const loadBox = document.getElementById('onboardLoadingBox');
-        const loadSub = document.getElementById('onboardLoadingSub');
         const errBox = document.getElementById('onboardErrorBox');
-        const compatBox = document.getElementById('onboardExistingDataFoundBox');
-        const incompatBox = document.getElementById('onboardIncompatibleDataBox');
+        const errTxt = document.getElementById('onboardErrorText');
         const step2 = document.getElementById('onboardStep2Panel');
 
         errBox.classList.add('hidden');
-        compatBox.classList.add('hidden');
-        incompatBox.classList.add('hidden');
-        step2.classList.add('hidden');
-
-        btn.disabled = true;
-        btn.style.opacity = '0.75';
-        if (btnSpin) btnSpin.classList.remove('hidden');
-        if (btnLbl) btnLbl.textContent = 'Verifying Read/Write Access...';
-        if (loadBox) loadBox.classList.remove('hidden');
-        if (loadSub) loadSub.textContent = 'Step 1 of 2: Reading form_app_data worksheet via Apps Script...';
-
-        const stepTimer = setTimeout(() => {
-          if (loadSub) loadSub.textContent = 'Step 2 of 2: Probing write permissions on Google Sheet...';
-        }, 1400);
-
-        let res;
-        try {
-          res = await verifyAndInspectGoogleSheet(url, bridge);
-        } finally {
-          clearTimeout(stepTimer);
-          btn.disabled = false;
-          btn.style.opacity = '1';
-          if (btnSpin) btnSpin.classList.add('hidden');
-          if (btnLbl) btnLbl.textContent = '🔍 Verify Read/Write & Check Sheet';
-          if (loadBox) loadBox.classList.add('hidden');
-        }
-
-        if (!res.ok) {
-          document.getElementById('onboardErrorText').textContent = res.error;
+        if (!initFirebaseClient() || !fbAuth || !fbDb) {
+          errTxt.textContent = 'Firebase is not configured yet. Paste your Firebase Web App config into FIREBASE_CONFIG in index.html, or click "Continue Offline" below.';
           errBox.classList.remove('hidden');
           return;
         }
 
-        const nowSyncLabel = `Connected ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
-        state.gdoc.url = url;
-        state.gdoc.docId = extractGoogleSheetId(url);
-        state.gdoc.credential = bridge;
-        state.gdoc.isLoggedIn = true;
-        state.explicitlyLoggedOut = false;
-        state.gdoc.syncState = 'confirmed';
-        state.gdoc.lastSynced = nowSyncLabel;
-        saveState();
+        btn.disabled = true;
+        btn.style.opacity = '0.75';
+        if (spin) spin.classList.remove('hidden');
+        if (lbl) lbl.textContent = 'Signing in...';
+        if (loadBox) loadBox.classList.remove('hidden');
 
-        if (res.status === 'empty') {
-          wipeAllAccountDataAndResetToDefaults();
-          state.gdoc.isLoggedIn = true;
-          state.explicitlyLoggedOut = false;
-          state.gdoc.syncState = 'confirmed';
-          state.gdoc.lastSynced = nowSyncLabel;
-          saveState();
-          document.getElementById('onboardStepBadge').textContent = 'Step 2 of 2';
-          renderOnboardingModalTable();
-          step2.classList.remove('hidden');
-        } else if (res.status === 'compatible') {
-          window.__pendingKineticJson = res.kineticJson;
-          window.__pendingTableRows = res.tableRows;
-          if (res.tableRows && Array.isArray(res.tableRows)) {
-            parseSpreadsheetTableIntoState(res.tableRows);
+        try {
+          const provider = new firebase.auth.GoogleAuthProvider();
+          const result = await fbAuth.signInWithPopup(provider);
+          const user = result.user;
+          fbCurrentUser = user;
+
+          const profileRes = await ensureCloudProfileWithQuota(user);
+          if (profileRes.quotaFull) {
+            await fbAuth.signOut();
+            fbCurrentUser = null;
+            const capNote = profileRes.maxUsers ? ` (${profileRes.count}/${profileRes.maxUsers} spots taken)` : '';
+            errTxt.textContent = `Beta is currently full${capNote}. You can still use "Continue Offline" below to save workouts on this device.`;
+            errBox.classList.remove('hidden');
+            return;
           }
-          state.onboardingCompleted = true;
+
+          state.gdoc.email = user.email || '';
           state.gdoc.isLoggedIn = true;
           state.gdoc.syncState = 'confirmed';
-          state.gdoc.lastSynced = nowSyncLabel;
+          state.gdoc.lastSynced = `Connected ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
           state.explicitlyLoggedOut = false;
-          saveState();
-          compatBox.classList.remove('hidden');
-        } else {
-          incompatBox.classList.remove('hidden');
+          attachFirestoreRealtimeListener(user.uid);
+
+          if (!profileRes.isNew && profileRes.data && profileRes.data.appState) {
+            const parsedCloud = JSON.parse(profileRes.data.appState);
+            applyCloudStateSnapshot(parsedCloud, { preserveLocalSession: false });
+            document.getElementById('onboardingSetupModal').classList.add('hidden');
+            renderAll();
+            showToast(`Welcome back, ${user.displayName || user.email}!`);
+            if (!state.walkthroughShown) openWalkthroughTour();
+          } else {
+            document.getElementById('onboardStepBadge').textContent = 'Step 2 of 2';
+            document.getElementById('onboardStep1Panel').classList.add('hidden');
+            renderOnboardingModalTable();
+            step2.classList.remove('hidden');
+          }
+        } catch (err) {
+          errTxt.textContent = err && err.message ? err.message : 'Google Sign-In was cancelled or blocked.';
+          errBox.classList.remove('hidden');
+        } finally {
+          btn.disabled = false;
+          btn.style.opacity = '1';
+          if (spin) spin.classList.add('hidden');
+          if (lbl) lbl.textContent = 'Continue with Google';
+          if (loadBox) loadBox.classList.add('hidden');
         }
       });
 
-      document.getElementById('onboardLoadExistingAndFinishBtn').addEventListener('click', () => {
-        state.unfinishedSessionsByRoutine = {};
-        state.activeSessionExercises = [];
-        if (window.__pendingTableRows && Array.isArray(window.__pendingTableRows)) {
-          parseSpreadsheetTableIntoState(window.__pendingTableRows);
-        }
-        state.gdoc.isLoggedIn = true;
-        state.explicitlyLoggedOut = false;
-        state.gdoc.syncState = 'confirmed';
-        state.gdoc.lastSynced = `Synced ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
-        state.onboardingCompleted = true;
-        loadRoutineIntoActiveSession(state.activeRoutineId, false, true);
-        saveState();
-        document.getElementById('onboardingSetupModal').classList.add('hidden');
-        renderAll();
-        showToast(`Loaded active routine "${state.sessionTitle}" from Google Sheet`);
-        if (!state.walkthroughShown) openWalkthroughTour();
-      });
-
-      document.getElementById('onboardWipeAndGoStep2Btn').addEventListener('click', () => {
-        requestWipeWithConfirmation(() => {
-          wipeAllAccountDataAndResetToDefaults();
-          state.gdoc.isLoggedIn = true;
-          state.explicitlyLoggedOut = false;
-          saveState();
-          handleWriteToGoogleSheet('Wiped form_app_data for fresh calibration', true);
-          document.getElementById('onboardExistingDataFoundBox').classList.add('hidden');
-          document.getElementById('onboardStepBadge').textContent = 'Step 2 of 2';
-          renderOnboardingModalTable();
-          document.getElementById('onboardStep2Panel').classList.remove('hidden');
-          showToast('Wiped form_app_data — log your starting 1RMs below');
-        });
-      });
-
-      document.getElementById('onboardConfirmIncompatibleWipeBtn').addEventListener('click', () => {
-        requestWipeWithConfirmation(() => {
-          wipeAllAccountDataAndResetToDefaults();
-          state.gdoc.isLoggedIn = true;
-          state.explicitlyLoggedOut = false;
-          saveState();
-          handleWriteToGoogleSheet('Initialized form_app_data tab', true);
-          document.getElementById('onboardIncompatibleDataBox').classList.add('hidden');
-          document.getElementById('onboardStepBadge').textContent = 'Step 2 of 2';
-          renderOnboardingModalTable();
-          document.getElementById('onboardStep2Panel').classList.remove('hidden');
-          showToast('Initialized form_app_data — log your starting 1RMs below');
-        });
-      });
-
-      document.getElementById('onboardForceContinueStep2Btn').addEventListener('click', () => {
-        state.gdoc.url = document.getElementById('onboardGdocUrlInput').value.trim();
-        state.gdoc.docId = extractGoogleSheetId(state.gdoc.url);
-        state.gdoc.credential = document.getElementById('onboardBridgeUrlInput').value.trim();
-        state.gdoc.isLoggedIn = true;
-        state.explicitlyLoggedOut = false;
-        wipeAllAccountDataAndResetToDefaults();
-        state.gdoc.isLoggedIn = true;
-        state.explicitlyLoggedOut = false;
-        saveState();
-        document.getElementById('onboardErrorBox').classList.add('hidden');
+      document.getElementById('onboardLocalOnlyBtn').addEventListener('click', () => {
+        state.gdoc.isLoggedIn = false;
+        state.gdoc.syncState = 'disconnected';
+        state.gdoc.lastSynced = 'Local Only';
         document.getElementById('onboardStepBadge').textContent = 'Step 2 of 2';
+        document.getElementById('onboardStep1Panel').classList.add('hidden');
         renderOnboardingModalTable();
         document.getElementById('onboardStep2Panel').classList.remove('hidden');
-      });
-
-      document.getElementById('onboardCancelIncompatibleBtn').addEventListener('click', () => {
-        document.getElementById('onboardIncompatibleDataBox').classList.add('hidden');
       });
 
       document.getElementById('onboardUnitSelect').addEventListener('change', e => {
@@ -8645,7 +8605,7 @@ function doPost(e) {
             prescribedPct: chosenPct,
             includeIn1Rm: true,
             implied1RmLbs: Math.round(new1Rm * 10) / 10,
-            note: chosenMode === '__DIRECT_FORMULA__' ? 'Spreadsheet Setup (Formula 1RM)' : `Spreadsheet Setup (${chosenStageLabel})`
+            note: chosenMode === '__DIRECT_FORMULA__' ? 'Initial Setup (Formula 1RM)' : `Initial Setup (${chosenStageLabel})`
           });
         });
 
@@ -8669,118 +8629,125 @@ function doPost(e) {
           }
         });
 
-        const enteredOnbUrl = (document.getElementById('onboardGdocUrlInput')?.value || '').trim();
-        const enteredOnbCred = (document.getElementById('onboardBridgeUrlInput')?.value || '').trim();
-        if (enteredOnbUrl) {
-          state.gdoc.url = enteredOnbUrl;
-          state.gdoc.docId = extractGoogleSheetId(enteredOnbUrl);
-        }
-        if (enteredOnbCred) {
-          state.gdoc.credential = enteredOnbCred;
-        }
         state.onboardingCompleted = true;
-        state.gdoc.isLoggedIn = true;
-        state.gdoc.syncState = 'confirmed';
-        state.gdoc.lastSynced = 'Connected to Google Sheet';
         state.explicitlyLoggedOut = false;
         saveState();
         refreshActiveSessionWeights();
         document.getElementById('onboardingSetupModal').classList.add('hidden');
         renderAll();
         if (!state.walkthroughShown) openWalkthroughTour();
-        handleWriteToGoogleSheet('Initial 1RM setup').then(() => {
-          saveState();
-          renderGoogleSheetHub();
-        });
+        if (fbCurrentUser) {
+          handleWriteToGoogleSheet('Initial 1RM setup');
+        }
       });
 
       document.getElementById('gdocWriteNowBtn').addEventListener('click', async () => {
-        state.gdoc.url = document.getElementById('gdocUrlInput').value.trim();
-        state.gdoc.docId = extractGoogleSheetId(state.gdoc.url);
-        state.gdoc.credential = document.getElementById('gdocBridgeCredentialInput').value.trim();
-        state.gdoc.isLoggedIn = true;
-        state.onboardingCompleted = true;
-        state.explicitlyLoggedOut = false;
-        saveState();
+        if (!fbCurrentUser) {
+          logoutAndOpenSetupWizard();
+          return;
+        }
         const res = await handleWriteToGoogleSheet('Manual sync', true);
-        showToast(res.ok ? 'Confirmed sync to Google Sheet' : 'Saved locally (Could not confirm server write)');
+        showToast(res.ok ? 'Synced to Google Cloud' : 'Saved locally (Cloud sync offline)');
       });
 
       document.getElementById('gdocReadNowBtn').addEventListener('click', async () => {
+        if (!fbCurrentUser) {
+          logoutAndOpenSetupWizard();
+          return;
+        }
         const readBtn = document.getElementById('gdocReadNowBtn');
         const origHtml = readBtn.innerHTML;
         readBtn.disabled = true;
-        readBtn.innerHTML = `<span class="form-spinner mr-1.5"></span><span>Reading Sheet...</span>`;
-        const url = document.getElementById('gdocUrlInput').value.trim();
-        const cred = document.getElementById('gdocBridgeCredentialInput').value.trim();
-        if (url) {
-          state.gdoc.url = url;
-          state.gdoc.docId = extractGoogleSheetId(url);
-        }
-        if (cred) {
-          state.gdoc.credential = cred;
-        }
-        saveState();
-        let res;
+        readBtn.innerHTML = `<span class="form-spinner mr-1.5"></span><span>Reloading...</span>`;
         try {
-          res = await verifyAndInspectGoogleSheet(url, cred);
+          await pullFreshDataFromGoogleSheet({ silent: false });
         } finally {
           readBtn.disabled = false;
           readBtn.innerHTML = origHtml;
         }
-        if (res.ok) {
-          const readTimeStr = `Pulled ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
-          state.gdoc.isLoggedIn = true;
-          state.onboardingCompleted = true;
-          state.explicitlyLoggedOut = false;
-          state.gdoc.syncState = 'confirmed';
-          state.gdoc.lastSynced = readTimeStr;
-          if (res.tableRows && Array.isArray(res.tableRows)) {
-            parseSpreadsheetTableIntoState(res.tableRows);
-          } else if (res.status === 'empty') {
-            wipeAllAccountDataAndResetToDefaults();
-            state.gdoc.isLoggedIn = true;
-            state.onboardingCompleted = true;
-            state.explicitlyLoggedOut = false;
-            state.gdoc.syncState = 'confirmed';
-            state.gdoc.lastSynced = readTimeStr;
+      });
+
+      // Export / Share JSON Backup (uses native mobile Share Sheet when available, else file download)
+      document.getElementById('exportBackupJsonBtn').addEventListener('click', async () => {
+        const jsonStr = JSON.stringify(buildSerializableCloudState(), null, 2);
+        const filename = `form_workout_backup_${getTodayIsoDate()}.json`;
+        const file = new File([jsonStr], filename, { type: 'application/json' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ title: 'form. Workout Backup', files: [file] });
+            showToast('Shared backup file');
+            return;
+          } catch (e) {
+            if (e && e.name === 'AbortError') return;
           }
-          saveState();
-          refreshActiveSessionWeights();
-          renderAll();
-          showToast(`Loaded ${state.gyms.length} gym(s) & ${state.calendarLogs.length} record(s) from Sheet`);
-        } else {
-          state.gdoc.syncState = 'failed';
-          saveState();
-          renderGoogleSheetHub();
-          showToast(res.error || 'Could not read Google Sheet');
         }
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`Downloaded ${filename}`);
+      });
+
+      document.getElementById('importBackupJsonBtn').addEventListener('click', () => {
+        document.getElementById('importBackupFileInput').click();
+      });
+
+      document.getElementById('importBackupFileInput').addEventListener('change', e => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            if (applyCloudStateSnapshot(parsed, { preserveLocalSession: false })) {
+              renderAll();
+              if (fbCurrentUser) handleWriteToGoogleSheet('Imported backup file');
+              showToast(`Imported backup (${state.calendarLogs.length} records)`);
+            } else {
+              showToast('Invalid backup file format');
+            }
+          } catch (err) {
+            showToast('Could not parse JSON backup file');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(f);
       });
 
       document.getElementById('wipeAllDataSettingsBtn').addEventListener('click', () => {
         requestWipeWithConfirmation(() => {
           wipeAllAccountDataAndResetToDefaults();
-          handleWriteToGoogleSheet('Wiped all data & reset sheet');
+          if (fbCurrentUser) handleWriteToGoogleSheet('Wiped all data');
           renderAll();
           showToast('Wiped all records, gyms & trends');
         });
       });
 
-      function logoutAndOpenSetupWizard() {
+      async function logoutAndOpenSetupWizard() {
+        detachFirestoreListener();
+        if (fbAuth && fbCurrentUser) {
+          try { await fbAuth.signOut(); } catch (e) {}
+        }
+        fbCurrentUser = null;
         state.gdoc.isLoggedIn = false;
+        state.gdoc.email = '';
         state.explicitlyLoggedOut = true;
         state.gdoc.syncState = 'disconnected';
-        state.gdoc.lastSynced = 'Disconnected';
-        appendSheetLog('Logged out of Google Sheet — returned to Setup Wizard.');
+        state.gdoc.lastSynced = 'Local Only';
+        appendSheetLog('Signed out — opened sign-in screen.');
         saveState();
         renderAll();
         document.getElementById('onboardStepBadge').textContent = 'Step 1 of 2';
         document.getElementById('onboardErrorBox').classList.add('hidden');
-        document.getElementById('onboardExistingDataFoundBox').classList.add('hidden');
-        document.getElementById('onboardIncompatibleDataBox').classList.add('hidden');
         document.getElementById('onboardStep2Panel').classList.add('hidden');
+        document.getElementById('onboardStep1Panel').classList.remove('hidden');
         document.getElementById('onboardingSetupModal').classList.remove('hidden');
-        showToast('Logged out — connect or switch your Google Sheet');
+        showToast('Signed out');
       }
 
       document.getElementById('reopenOnboardingBtn').addEventListener('click', logoutAndOpenSetupWizard);

@@ -97,7 +97,7 @@
         <ul class="text-xs text-slate-300 space-y-2 leading-relaxed list-disc list-inside">
           <li><strong class="text-white">Calculates scheme-accurate 1RMs &amp; working weights:</strong> Prescribes your starting working weights and reps for each set from your rolling 7-day or 28-day 1RM across single-stage schemes (<code class="text-limeform-300">3×5</code>, <code class="text-limeform-300">3×8</code>, <code class="text-limeform-300">3×10</code>, <code class="text-limeform-300">4×10</code>, <code class="text-limeform-300">Drop Sets</code>), multi-day/week periodized schemes (<code class="text-limeform-300">Prilepin's Table</code>, <code class="text-limeform-300">5/3/1 BBB</code>, <code class="text-limeform-300">Texas Method</code>, <code class="text-limeform-300">DUP</code>, <code class="text-limeform-300">RPT</code>, <code class="text-limeform-300">GVT</code>, <code class="text-limeform-300">GZCLP</code>), and custom multi-stage schemes.</li>
           <li><strong class="text-white">Tracks bodyweight, free-weight, and multi-gym machine strength:</strong> Logs bodyweight sessions with added or assisted load, deduces provisional starting loads for new movements from your muscle-group reference lift, and auto-recalibrates machine/cable pulley ratios across different gyms.</li>
-          <li><strong class="text-white">Syncs with your own Google Sheet:</strong> Keeps a complete, editable calendar history of your sessions, notes, and 1RM trends on your device and syncs them to a dedicated tab in your personal Google Sheet.</li>
+          <li><strong class="text-white">Syncs across devices via Google Sign-In:</strong> Keeps a complete, editable calendar history of your sessions, notes, and 1RM trends on your device and syncs them in real time to your private cloud profile (plus one-tap JSON backup export/import).</li>
         </ul>
       </div>
 
@@ -105,8 +105,8 @@
         <h2 class="text-base font-bold text-white">2. What doesn’t this app do?</h2>
         <ul class="text-xs text-slate-300 space-y-2 leading-relaxed list-disc list-inside">
           <li><strong class="text-limeform-400">It can’t predict your future gains or spot an off day:</strong> The prescribed weights are calculated strictly from your recent logged history—not a guarantee of how strong you'll feel today. You still need to listen to your body, figure out the right working weight for that day using the <code class="text-white">−</code> / <code class="text-white">+</code> buttons in <strong>02 Log</strong>, or toggle <strong class="text-amber-300">🌙 Off-day: Log only (Skip 1RM)</strong> when you are fatigued.</li>
-          <li><strong class="text-white">No external servers or third-party accounts:</strong> It does not upload your workouts, profile, or Google Sheet URL to any external company database or proprietary cloud.</li>
-          <li><strong class="text-white">No silent overwrites of your routines, completed sets, or spreadsheet tabs:</strong> Swapping a lift in <strong>02 Log</strong> only affects today's workout (your saved routines in <strong>04 Setup</strong> stay locked until you tap <strong>✎ Edit Setup</strong> and <strong>✓ Confirm</strong>), changing settings mid-workout never alters sets you've already checked off, and syncing never clears your other Google Sheet tabs.</li>
+          <li><strong class="text-white">No public profiles or data sharing:</strong> Your cloud document is locked to your Google account ID—no other user can view or access your workouts.</li>
+          <li><strong class="text-white">No silent overwrites of your routines or active workouts:</strong> Swapping or adding a lift in <strong>02 Log</strong> only affects today's workout (your saved routines in <strong>04 Setup</strong> stay locked until you tap <strong>✎ Edit Setup</strong> and <strong>✓ Confirm</strong>), and tapping <strong>▶ Start Workout</strong> locks your active inputs until you finish.</li>
           <li><strong class="text-white">No cardio, nutrition, or social clutter:</strong> It does not track calories, macros, GPS runs, or social feeds—it focuses strictly on strength programming, set logging, and 1RM progression.</li>
         </ul>
       </div>
@@ -114,30 +114,30 @@
       <div class="faq-card p-5 space-y-2.5">
         <h2 class="text-base font-bold text-white">3. How is my data stored?</h2>
         <ul class="text-xs text-slate-300 space-y-2 leading-relaxed list-disc list-inside">
-          <li><strong class="text-white">Local-first in your browser (<code class="text-limeform-300">localStorage</code>):</strong> Every set, note, routine, custom scheme, and 1RM update is saved immediately to your browser's local storage on your device, so the app works offline and never loses progress if a connection drops.</li>
-          <li><strong class="text-white">Synced to a dedicated <code class="text-limeform-300">form_app_data</code> tab in your Google Sheet:</strong> When connected via your Google Apps Script Web App (<code class="text-limeform-300">/exec</code>) URL, the app reads and writes structured rows (<code class="text-slate-200">SETTING</code>, <code class="text-slate-200">GYM</code>, <code class="text-slate-200">MOVEMENT</code>, <code class="text-slate-200">ROUTINE</code>, <code class="text-slate-200">SCHEME</code>, and <code class="text-slate-200">LOG</code>) exclusively inside a worksheet tab named <strong class="text-limeform-400">form_app_data</strong> in your own Google Drive spreadsheet—giving you full ownership, backup, and spreadsheet access to your training history without touching any other tabs in your file.</li>
+          <li><strong class="text-white">Local-first in your browser (<code class="text-limeform-300">localStorage</code>):</strong> Every set, note, routine, custom scheme, and 1RM update saves immediately to your device so the app works offline and never loses progress if your connection drops.</li>
+          <li><strong class="text-white">Private Cloud Sync (Firebase Firestore):</strong> When signed in with Google, your training state syncs automatically to your private <code class="text-limeform-300">users/{uid}</code> cloud document in real time across your phone and computer. You can also export or import a portable JSON backup anytime in <strong>06 Settings</strong>.</li>
         </ul>
       </div>
     </section>
 
-    <!-- Section 2: Getting Started & Google Sheet Sync -->
+    <!-- Section 2: Getting Started & Cloud Sync -->
     <section class="space-y-3">
-      <div class="text-[11px] font-mono font-bold uppercase tracking-widest text-limeform-400 px-1">02 · Getting Started &amp; Google Sheet Sync</div>
+      <div class="text-[11px] font-mono font-bold uppercase tracking-widest text-limeform-400 px-1">02 · Getting Started &amp; Cloud Sync</div>
 
       <div class="faq-card p-5 space-y-2">
-        <h2 class="text-base font-bold text-white">4. How do I connect my Google Sheet?</h2>
+        <h2 class="text-base font-bold text-white">4. How do I sign in and sync across devices?</h2>
         <p class="text-xs text-slate-300 leading-relaxed">
-          In Step 1 of the Setup Wizard (accessible anytime via <strong>⏻ Log Out / Setup Wizard</strong> in <strong>06 Settings</strong>), paste your Google Sheet URL, copy the 30-second Apps Script into <strong>Extensions → Apps Script</strong> in your sheet, deploy it as a Web App (<em>Who has access: Anyone</em>), and paste the <code class="text-limeform-300">/exec</code> URL. Tap <strong>🔍 Verify Read/Write &amp; Check Sheet</strong> to confirm access and either load your existing records or calibrate starting 1RMs.
+          Tap <strong>Continue with Google</strong> in Step 1 of the Setup Wizard (or anytime via <strong>⏻ Sign Out / Account</strong> in <strong>06 Settings</strong>). Returning users load their saved routines and records automatically; new users set up their starting 1RMs in Step 2. You can also choose <strong>Continue Offline</strong> to store workouts on your device only.
         </p>
       </div>
 
       <div class="faq-card p-5 space-y-2">
         <h2 class="text-base font-bold text-white">5. What do the sync status badges mean?</h2>
         <ul class="text-xs text-slate-300 space-y-1.5 leading-relaxed list-disc list-inside">
-          <li><strong class="text-amber-300">⏳ Pending:</strong> Saved locally on your device; waiting for your Google Sheet to confirm the write.</li>
-          <li><strong class="text-limeform-400">✓ Confirmed:</strong> Your Google Sheet verified that all rows were written to <code class="text-limeform-300">form_app_data</code>.</li>
-          <li><strong class="text-rose-300">⚠️ Sync failed:</strong> Saved locally on your device, but the Google Sheet couldn't be reached; tap <strong>↑ Sync to Sheet Now</strong> in <strong>06 Settings</strong> to retry.</li>
-          <li><strong class="text-slate-300">○ Disconnected:</strong> Local-only mode; no network requests are sent until you reconnect. When connected, the app automatically pulls the latest data and active routine from your Sheet whenever you open or refocus the app.</li>
+          <li><strong class="text-amber-300">⏳ Syncing...:</strong> Saved locally on your device; writing the latest update to your cloud account.</li>
+          <li><strong class="text-limeform-400">✓ Synced:</strong> Confirmed saved in your private cloud profile and listening for updates from your other devices.</li>
+          <li><strong class="text-rose-300">⚠️ Offline (Local):</strong> Saved locally on your device while offline; tap <strong>↑ Sync Now</strong> in <strong>06 Settings</strong> once back online.</li>
+          <li><strong class="text-slate-300">○ Local Only:</strong> Not signed into Google; all data stays on this browser unless you export a backup or sign in.</li>
         </ul>
       </div>
 
@@ -189,7 +189,7 @@
         <h2 class="text-base font-bold text-white">10. When do multi-day or multi-week schemes automatically advance to the next step?</h2>
         <ul class="text-xs text-slate-300 space-y-1.5 leading-relaxed list-disc list-inside">
           <li><strong class="text-white">Every Session (<code class="text-limeform-300">Prilepin's Table</code>, <code class="text-limeform-300">Texas Method 5×5</code>, <code class="text-limeform-300">DUP 3-Day</code>):</strong> Advances to the next Day (<code class="text-slate-200">D1 → D2 → D3</code>) immediately after you complete all prescribed sets.</li>
-          <li><strong class="text-white">Weekly Wave (<code class="text-limeform-300">5/3/1 BBB</code>, <code class="text-limeform-300">RPT Pyramid</code>, <code class="text-limeform-300">German Volume GVT</code>):</strong> Advances once per calendar week (holding steady on the current week if you train that lift multiple times in the same week, and pausing without skipping weeks if you take a week off).</li>
+          <li><strong class="text-white">Weekly Wave (<code class="text-limeform-300">5/3/1 BBB</code>):</strong> Advances once per calendar week (holding steady on the current week if you train that lift multiple times in the same week, and pausing without skipping weeks if you take a week off).</li>
           <li><strong class="text-white">Performance Stage (<code class="text-limeform-300">GZCLP Tier 1 &amp; Tier 2</code>):</strong> Stays on the current stage when you hit all target reps as your 1RM increases, and advances to the next stage (<code class="text-slate-200">5×3+ → 6×2+</code> or <code class="text-slate-200">3×10 → 3×8</code>) only when you miss a target rep or skip a set.</li>
         </ul>
       </div>
