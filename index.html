@@ -7246,6 +7246,8 @@
       const fbReady = initFirebaseClient();
       renderAll();
 
+      let isInteractiveGoogleSignIn = false;
+
       if (fbReady && fbAuth) {
         fbAuth.onAuthStateChanged(async user => {
           fbCurrentUser = user || null;
@@ -7254,8 +7256,8 @@
             state.gdoc.isLoggedIn = true;
             state.explicitlyLoggedOut = false;
             attachFirestoreRealtimeListener(user.uid);
-            // If user already completed onboarding locally, pull cloud silently and stay in app
-            if (state.onboardingCompleted) {
+            // Skip auto-hiding the onboarding modal if the interactive sign-in click handler is running
+            if (!isInteractiveGoogleSignIn && state.onboardingCompleted) {
               document.getElementById('onboardingSetupModal').classList.add('hidden');
               await pullFreshDataFromGoogleSheet({ silent: true });
             }
@@ -8434,6 +8436,7 @@
         if (lbl) lbl.textContent = 'Signing in...';
         if (loadBox) loadBox.classList.remove('hidden');
 
+        isInteractiveGoogleSignIn = true;
         try {
           const provider = new firebase.auth.GoogleAuthProvider();
           const result = await fbAuth.signInWithPopup(provider);
@@ -8465,6 +8468,7 @@
             showToast(`Welcome back, ${user.displayName || user.email}!`);
             if (!state.walkthroughShown) openWalkthroughTour();
           } else {
+            document.getElementById('onboardingSetupModal').classList.remove('hidden');
             document.getElementById('onboardStepBadge').textContent = 'Step 2 of 2';
             document.getElementById('onboardStep1Panel').classList.add('hidden');
             renderOnboardingModalTable();
@@ -8474,6 +8478,7 @@
           errTxt.textContent = err && err.message ? err.message : 'Google Sign-In was cancelled or blocked.';
           errBox.classList.remove('hidden');
         } finally {
+          isInteractiveGoogleSignIn = false;
           btn.disabled = false;
           btn.style.opacity = '1';
           if (spin) spin.classList.add('hidden');
