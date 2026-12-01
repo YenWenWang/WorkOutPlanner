@@ -465,6 +465,9 @@
               </div>
 
               <div id="activeWorkoutExercisesList" class="space-y-4"></div>
+              <button type="button" id="logAddMovementTodayBtn" class="btn-pill w-full !py-2.5 !text-xs !text-limeform-400 !border-limeform-400/40">
+                <span>+ Add Extra Movement for Today</span>
+              </button>
             </div>
 
             <!-- DIRECT FORMULA 1RM TEST PANEL (NOT A WORKOUT — JUST TESTING) -->
@@ -521,9 +524,12 @@
             <div id="progressChartPanel" class="form-card p-5 space-y-4">
               <div class="flex items-center justify-between gap-2">
                 <select id="labExerciseSelect" class="bg-forest-850 border border-forest-600 hover:border-limeform-400 rounded-xl px-3 py-1.5 text-xs font-bold text-white focus:outline-none cursor-pointer truncate max-w-[230px]"></select>
-                <button type="button" id="progressWindowToggleBtn" class="btn-pill !py-1.5 !px-3">
-                  <span>4 weeks ▾</span>
-                </button>
+                <select id="progressTrendRangeSelect" class="bg-forest-850 border border-forest-600 hover:border-limeform-400 rounded-xl px-3 py-1.5 text-xs font-bold text-limeform-400 focus:outline-none cursor-pointer shrink-0">
+                  <option value="1m" class="bg-forest-900">1 Month</option>
+                  <option value="4m" class="bg-forest-900">4 Months</option>
+                  <option value="1y" class="bg-forest-900">1 Year</option>
+                  <option value="all" class="bg-forest-900">All Time</option>
+                </select>
               </div>
 
               <div class="flex items-center justify-between">
@@ -1070,6 +1076,18 @@
     </div>
   </div>
 
+  <!-- Floating Scroll-to-Top & Scroll-to-Bottom Buttons (Bottom Right) -->
+  <div id="floatingScrollControls" class="fixed bottom-20 right-4 z-30 flex flex-col gap-2">
+    <button type="button" id="scrollToTopBtn" title="Scroll to top" aria-label="Scroll to top"
+      class="w-10 h-10 rounded-full bg-forest-900/90 hover:bg-forest-800 border border-limeform-400/60 text-limeform-400 shadow-lg backdrop-blur-sm flex items-center justify-center font-bold text-base transition cursor-pointer">
+      ↑
+    </button>
+    <button type="button" id="scrollToBottomBtn" title="Scroll to bottom" aria-label="Scroll to bottom"
+      class="w-10 h-10 rounded-full bg-forest-900/90 hover:bg-forest-800 border border-forest-600 hover:border-limeform-400/60 text-slate-200 hover:text-limeform-400 shadow-lg backdrop-blur-sm flex items-center justify-center font-bold text-base transition cursor-pointer">
+      ↓
+    </button>
+  </div>
+
   <!-- =====================================================================
        MODAL 0: TWO-STEP ONBOARDING WIZARD
        ===================================================================== -->
@@ -1283,13 +1301,23 @@ function doPost(e) {
     <div class="phone-shell rounded-[32px] max-w-md w-full p-5 space-y-3.5 max-h-[88vh] flex flex-col">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-base font-bold text-white">Swap movement or scheme</h3>
-          <p id="swapModalSubtitle" class="text-xs text-slate-400">Pick a scheme &amp; movement, or add a new custom movement</p>
+          <h3 id="swapModalTitle" class="text-base font-bold text-white">Swap or add movement</h3>
+          <p id="swapModalSubtitle" class="text-xs text-slate-400">Applies to today's workout only — 04 Setup stays unchanged</p>
         </div>
         <button id="closeSwapModalBtn" type="button" class="btn-pill !px-2.5 !py-1">✕</button>
       </div>
 
-      <!-- Simple Scheme Selector + Scope Toggle (Today Only vs Update Routine) -->
+      <!-- Direct Mode Toggle: Replace Slot vs Add Extra Movement to Today -->
+      <div class="bg-forest-850 p-1 rounded-2xl border border-forest-700 grid grid-cols-2 gap-1 text-xs font-semibold">
+        <button type="button" id="swapModeReplaceBtn" class="py-1.5 rounded-xl bg-forest-900 text-limeform-400 font-bold border border-limeform-400/50 cursor-pointer">
+          ⇄ Replace Slot
+        </button>
+        <button type="button" id="swapModeAddBtn" class="py-1.5 rounded-xl text-slate-300 hover:text-white cursor-pointer">
+          + Add Movement
+        </button>
+      </div>
+
+      <!-- Simple Scheme Selector + Quick Create Buttons -->
       <div class="form-card p-3 space-y-2.5 text-xs">
         <div>
           <label class="block text-[10px] text-slate-400 mb-1">Scheme for this slot</label>
@@ -2042,6 +2070,7 @@ function doPost(e) {
       unit: 'kg',
       estimationMode: 'program_pct',
       rollingWindow: 'weekly',
+      trendRange: '1m',
       newMovementDiscountPct: 15,
       muscleGroupReferences: {
         'Chest': 'ex_bench',
@@ -3414,6 +3443,7 @@ function doPost(e) {
           dayOffsetLbs: offset,
           includeBlockIn1Rm: includeBlock,
           swappedToday: Boolean(b.swappedToday),
+          addedToday: Boolean(b.addedToday),
           note: b.note || '',
           sets: mergedSets
         };
@@ -4395,9 +4425,12 @@ function doPost(e) {
                   ${isAutoDeducedProvisional(ex) ? `<span class="px-2 py-0.5 rounded-md bg-forest-800 text-slate-300 text-[10px]">Provisional load</span>` : ''}
                 </div>
               </div>
-              <button type="button" data-block="${bIdx}" class="open-swap-modal-btn btn-pill !px-3 !py-1.5 shrink-0" title="Swap movement or scheme">
-                <span>⇄ Swap</span>
-              </button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${block.addedToday ? `<button type="button" data-remove-today-block="${bIdx}" class="remove-today-block-btn btn-danger !px-2 !py-1.5" title="Remove added movement">✕</button>` : ''}
+                <button type="button" data-block="${bIdx}" class="open-swap-modal-btn btn-pill !px-3 !py-1.5" title="Swap or add movement">
+                  <span>⇄ Swap</span>
+                </button>
+              </div>
             </div>
 
             ${daySelectorHtml}
@@ -4589,7 +4622,26 @@ function doPost(e) {
 
       container.querySelectorAll('.open-swap-modal-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          openSwapExerciseModal(parseInt(btn.getAttribute('data-block'), 10));
+          openSwapExerciseModal(parseInt(btn.getAttribute('data-block'), 10), 'replace');
+        });
+      });
+
+      container.querySelectorAll('.remove-today-block-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const bIdx = parseInt(btn.getAttribute('data-remove-today-block'), 10);
+          const blk = state.activeSessionExercises[bIdx];
+          const ex = blk ? getExerciseById(blk.exerciseId) : null;
+          requestRemovalConfirmation(
+            'Remove added movement?',
+            `Remove "${ex ? ex.name : 'this movement'}" from today's workout?`,
+            '🗑️ Remove',
+            () => {
+              state.activeSessionExercises.splice(bIdx, 1);
+              saveState();
+              renderWorkoutScreen();
+              showToast("Removed movement from today's workout");
+            }
+          );
         });
       });
     }
@@ -4655,10 +4707,42 @@ function doPost(e) {
       const valDisp = Math.round(toDisplayWeight(getExerciseE1RmLbs(ex)) * 10) / 10;
       document.getElementById('progressBig1Rm').textContent = valDisp;
       document.getElementById('progressBigUnit').textContent = ex.laterality === 'unilateral' ? `${u}/side` : u;
-      document.getElementById('progressWindowToggleBtn').innerHTML = `<span>${state.rollingWindow === 'weekly' ? '7 days' : '4 weeks'} ▾</span>`;
+
+      const trendRange = state.trendRange || '1m';
+      const rangeSelEl = document.getElementById('progressTrendRangeSelect');
+      if (rangeSelEl && rangeSelEl.value !== trendRange) {
+        rangeSelEl.value = trendRange;
+      }
+
+      const rangeConfig = {
+        '1m': { days: 30, label: '1 Month' },
+        '4m': { days: 120, label: '4 Months' },
+        '1y': { days: 365, label: '1 Year' },
+        'all': { days: null, label: 'All Time' }
+      }[trendRange] || { days: 30, label: '1 Month' };
+
+      const smoothDays = state.rollingWindow === 'monthly' ? 28 : 7;
+      const smoothLabel = state.rollingWindow === 'monthly' ? 'Smoothed (4w avg)' : 'Smoothed (1w avg)';
 
       const series = getDatedSession1RmSeries(ex);
-      const avgs = getRollingAveragesLbs(ex);
+      const allPts = series.points || [];
+      const chartPts = (rangeConfig.days && series.loggedCount > 0)
+        ? getPointsWithinCalendarDays(allPts, rangeConfig.days)
+        : allPts;
+
+      // Compute smoothed 1RM at each chart point using all historical points within [p.date - smoothDays, p.date]
+      const smoothedPtsLbs = chartPts.map(p => {
+        if (!p.date || parseIsoDateMs(p.date) === null) return p.lbs;
+        const pMs = parseIsoDateMs(p.date);
+        const winMs = smoothDays * 86400000;
+        const winMatches = allPts.filter(q => {
+          const qMs = q.date ? parseIsoDateMs(q.date) : null;
+          return qMs !== null && (pMs - qMs) >= 0 && (pMs - qMs) <= winMs;
+        });
+        if (winMatches.length === 0) return p.lbs;
+        return winMatches.reduce((acc, q) => acc + q.lbs, 0) / winMatches.length;
+      });
+
       const deltaBadge = document.getElementById('progressDeltaBadge');
       const subText = document.getElementById('progressChartSubtext');
 
@@ -4673,46 +4757,79 @@ function doPost(e) {
             : `Baseline 1RM (${valDisp} ${u}) · Log a workout or 1RM test to build your trend line`;
         }
       } else {
-        const sign = avgs.deltaPct >= 0 ? `↗ +${avgs.deltaPct}%` : `↘ ${avgs.deltaPct}%`;
+        const firstVal = smoothedPtsLbs[0] || (chartPts[0] ? chartPts[0].lbs : 0);
+        const latestVal = smoothedPtsLbs[smoothedPtsLbs.length - 1] || firstVal;
+        const rangeDeltaPct = firstVal > 0 ? Math.round(((latestVal - firstVal) / firstVal) * 1000) / 10 : 0;
+        const sign = rangeDeltaPct >= 0 ? `↗ +${rangeDeltaPct}%` : `↘ ${rangeDeltaPct}%`;
         if (deltaBadge) {
           deltaBadge.textContent = sign;
-          deltaBadge.className = `px-3 py-1.5 rounded-xl bg-forest-850 border border-forest-700 text-xs font-semibold ${avgs.deltaPct >= 0 ? 'text-limeform-400' : 'text-amber-300'}`;
+          deltaBadge.className = `px-3 py-1.5 rounded-xl bg-forest-850 border border-forest-700 text-xs font-semibold ${rangeDeltaPct >= 0 ? 'text-limeform-400' : 'text-amber-300'}`;
         }
         if (subText) {
-          subText.textContent = `Window: ${avgs.windowPoints.length} session(s) within ${state.rollingWindow === 'weekly' ? '7 calendar days' : '28 calendar days'}`;
+          subText.textContent = `${rangeConfig.label}: ${chartPts.length} session(s) · ${smoothLabel} (from 06 Settings)`;
         }
       }
 
       const ctx = document.getElementById('e1rmHistoryChart');
       if (ctx && window.Chart) {
-        const pts = avgs.windowPoints || series.points;
-        const dataPts = pts.map(p => Math.round(toDisplayWeight(p.lbs) * 10) / 10);
-        const labels = pts.map(p => p.label);
+        const rawDataPts = chartPts.map(p => Math.round(toDisplayWeight(p.lbs) * 10) / 10);
+        const smoothedDataPts = smoothedPtsLbs.map(v => Math.round(toDisplayWeight(v) * 10) / 10);
+        const labels = chartPts.map(p => p.label);
 
         if (e1rmChartInstance) {
           e1rmChartInstance.data.labels = labels;
-          e1rmChartInstance.data.datasets[0].data = dataPts;
+          e1rmChartInstance.data.datasets[0].data = rawDataPts;
+          e1rmChartInstance.data.datasets[1].label = smoothLabel;
+          e1rmChartInstance.data.datasets[1].data = smoothedDataPts;
           e1rmChartInstance.update();
         } else {
           e1rmChartInstance = new Chart(ctx, {
             type: 'line',
             data: {
               labels,
-              datasets: [{
-                data: dataPts,
-                borderColor: '#bce05d',
-                backgroundColor: 'rgba(188, 224, 93, 0.14)',
-                borderWidth: 3,
-                pointBackgroundColor: '#bce05d',
-                pointRadius: 4,
-                fill: true,
-                tension: 0.2
-              }]
+              datasets: [
+                {
+                  label: 'Raw Session 1RM',
+                  data: rawDataPts,
+                  borderColor: 'rgba(148, 163, 184, 0.8)',
+                  backgroundColor: 'transparent',
+                  borderWidth: 1.75,
+                  borderDash: [4, 3],
+                  pointBackgroundColor: 'rgba(203, 213, 225, 0.9)',
+                  pointRadius: 3,
+                  fill: false,
+                  tension: 0.15
+                },
+                {
+                  label: smoothLabel,
+                  data: smoothedDataPts,
+                  borderColor: '#bce05d',
+                  backgroundColor: 'rgba(188, 224, 93, 0.14)',
+                  borderWidth: 3,
+                  pointBackgroundColor: '#bce05d',
+                  pointRadius: 3.5,
+                  fill: true,
+                  tension: 0.25
+                }
+              ]
             },
             options: {
               responsive: true,
               maintainAspectRatio: false,
-              plugins: { legend: { display: false } },
+              plugins: {
+                legend: {
+                  display: true,
+                  position: 'top',
+                  align: 'end',
+                  labels: {
+                    color: '#cbd5e1',
+                    boxWidth: 14,
+                    boxHeight: 2,
+                    font: { size: 10 },
+                    padding: 8
+                  }
+                }
+              },
               scales: {
                 x: { ticks: { color: '#8c9c90', font: { size: 11 } }, grid: { display: false } },
                 y: { ticks: { color: '#8c9c90', font: { size: 11 }, maxTicksLimit: 4 }, grid: { color: 'rgba(41, 58, 47, 0.6)' } }
@@ -6558,6 +6675,7 @@ function doPost(e) {
     // SWAP MODAL: RANKED SUGGESTIONS + "TODAY ONLY" VS "UPDATE ROUTINE"
     // =========================================================================
     let activeSwapBlockIndex = null;
+    let swapModalMode = 'replace'; // 'replace' | 'add'
     let customMovementFromSwapSlot = null;
 
     // Scores alternative movements by Movement Pattern, Muscle Involvement, Equipment & User History
@@ -6572,12 +6690,41 @@ function doPost(e) {
       return score;
     }
 
-    function openSwapExerciseModal(bIdx) {
-      activeSwapBlockIndex = bIdx;
-      const curBlock = state.activeSessionExercises[bIdx];
+    function updateSwapModalModeUi() {
+      const repBtn = document.getElementById('swapModeReplaceBtn');
+      const addBtn = document.getElementById('swapModeAddBtn');
+      const applyBtn = document.getElementById('swapModalApplyCurrentBtn');
+      const titleEl = document.getElementById('swapModalTitle');
+      const isAdd = swapModalMode === 'add' || activeSwapBlockIndex === null;
+      if (repBtn) {
+        repBtn.disabled = activeSwapBlockIndex === null;
+        repBtn.className = !isAdd
+          ? 'py-1.5 rounded-xl bg-forest-900 text-limeform-400 font-bold border border-limeform-400/50 cursor-pointer'
+          : 'py-1.5 rounded-xl text-slate-300 hover:text-white cursor-pointer' + (activeSwapBlockIndex === null ? ' opacity-40 cursor-not-allowed' : '');
+      }
+      if (addBtn) {
+        addBtn.className = isAdd
+          ? 'py-1.5 rounded-xl bg-forest-900 text-limeform-400 font-bold border border-limeform-400/50 cursor-pointer'
+          : 'py-1.5 rounded-xl text-slate-300 hover:text-white cursor-pointer';
+      }
+      if (applyBtn) {
+        if (isAdd) applyBtn.classList.add('hidden');
+        else applyBtn.classList.remove('hidden');
+      }
+      if (titleEl) {
+        titleEl.textContent = isAdd ? "Add movement to today's workout" : "Swap movement or scheme";
+      }
+    }
+
+    function openSwapExerciseModal(bIdx, mode = 'replace') {
+      activeSwapBlockIndex = (bIdx !== null && bIdx !== undefined && state.activeSessionExercises[bIdx]) ? bIdx : null;
+      swapModalMode = (mode === 'add' || activeSwapBlockIndex === null) ? 'add' : 'replace';
+      const curBlock = activeSwapBlockIndex !== null ? state.activeSessionExercises[activeSwapBlockIndex] : (state.activeSessionExercises[0] || { exerciseId: 'ex_bench', schemeId: 'normal_3x8' });
       const curEx = getExerciseById(curBlock.exerciseId);
       const u = getUnitStr();
       const allSchemes = getAllSchemes();
+
+      updateSwapModalModeUi();
 
       const scSelect = document.getElementById('swapModalSchemeSelect');
       if (scSelect) {
@@ -6642,16 +6789,24 @@ function doPost(e) {
         btn.addEventListener('click', () => {
           const pickedId = btn.getAttribute('data-pick-ex');
           const pickedEx = getExerciseById(pickedId);
-          const chosenSchemeId = scSelect ? scSelect.value : curBlock.schemeId;
+          const chosenSchemeId = (scSelect && scSelect.value !== '__ADD_NEW_SCHEME__') ? scSelect.value : curBlock.schemeId;
 
           const newBlk = createSessionBlock(pickedEx.id, chosenSchemeId, 0);
           newBlk.swappedToday = true;
-          state.activeSessionExercises[activeSwapBlockIndex] = newBlk;
-
-          document.getElementById('swapExerciseModal').classList.add('hidden');
-          saveState();
-          renderAll();
-          showToast(`Swapped to ${pickedEx.name} for today's workout`);
+          if (swapModalMode === 'add' || activeSwapBlockIndex === null) {
+            newBlk.addedToday = true;
+            state.activeSessionExercises.push(newBlk);
+            document.getElementById('swapExerciseModal').classList.add('hidden');
+            saveState();
+            renderAll();
+            showToast(`Added ${pickedEx.name} to today's workout`);
+          } else {
+            state.activeSessionExercises[activeSwapBlockIndex] = newBlk;
+            document.getElementById('swapExerciseModal').classList.add('hidden');
+            saveState();
+            renderAll();
+            showToast(`Swapped to ${pickedEx.name} for today's workout`);
+          }
         });
       });
 
@@ -7566,13 +7721,43 @@ function doPost(e) {
       });
 
       document.getElementById('labExerciseSelect').addEventListener('change', renderProgressScreen);
-      document.getElementById('progressWindowToggleBtn').addEventListener('click', () => {
-        state.rollingWindow = state.rollingWindow === 'weekly' ? 'monthly' : 'weekly';
-        refreshActiveSessionWeights();
+      document.getElementById('progressTrendRangeSelect').addEventListener('change', e => {
+        state.trendRange = e.target.value;
         saveState();
-        renderAll();
-        handleWriteToGoogleSheet(`Updated rolling window to ${state.rollingWindow}`);
+        renderProgressScreen();
       });
+
+      const scrollTopBtn = document.getElementById('scrollToTopBtn');
+      const scrollBottomBtn = document.getElementById('scrollToBottomBtn');
+      function getPrimaryScrollTargets() {
+        const targets = [window];
+        document.querySelectorAll('.overflow-y-auto').forEach(el => {
+          if (el.offsetParent !== null && el.scrollHeight > el.clientHeight + 20 && !el.closest('.fixed')) {
+            targets.push(el);
+          }
+        });
+        return targets;
+      }
+      if (scrollTopBtn) {
+        scrollTopBtn.addEventListener('click', () => {
+          getPrimaryScrollTargets().forEach(t => {
+            if (t === window) window.scrollTo({ top: 0, behavior: 'smooth' });
+            else t.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+      }
+      if (scrollBottomBtn) {
+        scrollBottomBtn.addEventListener('click', () => {
+          getPrimaryScrollTargets().forEach(t => {
+            if (t === window) {
+              const docH = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+              window.scrollTo({ top: docH, behavior: 'smooth' });
+            } else {
+              t.scrollTo({ top: t.scrollHeight, behavior: 'smooth' });
+            }
+          });
+        });
+      }
 
       document.getElementById('equivMuscleFilter').addEventListener('change', renderEquivalenceEstimator);
 
@@ -7662,8 +7847,30 @@ function doPost(e) {
         showToast(`Updated ${curEx.name} scheme for today's workout`);
       });
 
+      document.getElementById('swapModeReplaceBtn').addEventListener('click', () => {
+        if (activeSwapBlockIndex !== null) {
+          swapModalMode = 'replace';
+          updateSwapModalModeUi();
+        }
+      });
+
+      document.getElementById('swapModeAddBtn').addEventListener('click', () => {
+        swapModalMode = 'add';
+        updateSwapModalModeUi();
+      });
+
+      const logAddBtnEl = document.getElementById('logAddMovementTodayBtn');
+      if (logAddBtnEl) {
+        logAddBtnEl.addEventListener('click', () => {
+          openSwapExerciseModal(null, 'add');
+        });
+      }
+
       document.getElementById('swapModalOpenCustomMovementBtn').addEventListener('click', () => {
-        customLiftContext = { mode: 'log_swap', blockIdx: activeSwapBlockIndex };
+        customLiftContext = {
+          mode: (swapModalMode === 'add' || activeSwapBlockIndex === null) ? 'log_add' : 'log_swap',
+          blockIdx: activeSwapBlockIndex
+        };
         document.getElementById('swapExerciseModal').classList.add('hidden');
         document.getElementById('customMovementModal').classList.remove('hidden');
       });
@@ -7769,7 +7976,16 @@ function doPost(e) {
         const ctx = customLiftContext || { mode: 'library', blockIdx: null };
         customLiftContext = { mode: 'library', blockIdx: null };
 
-        if (ctx.mode === 'log_swap' && ctx.blockIdx !== null && state.activeSessionExercises[ctx.blockIdx]) {
+        if (ctx.mode === 'log_add') {
+          const swapScSelect = document.getElementById('swapModalSchemeSelect');
+          const pickedScheme = (swapScSelect && swapScSelect.value && swapScSelect.value !== '__ADD_NEW_SCHEME__')
+            ? swapScSelect.value
+            : 'normal_3x8';
+          const addedBlk = createSessionBlock(newId, pickedScheme, 0);
+          addedBlk.swappedToday = true;
+          addedBlk.addedToday = true;
+          state.activeSessionExercises.push(addedBlk);
+        } else if (ctx.mode === 'log_swap' && ctx.blockIdx !== null && state.activeSessionExercises[ctx.blockIdx]) {
           const swapScSelect = document.getElementById('swapModalSchemeSelect');
           const pickedScheme = (swapScSelect && swapScSelect.value && swapScSelect.value !== '__ADD_NEW_SCHEME__')
             ? swapScSelect.value
@@ -7794,7 +8010,9 @@ function doPost(e) {
         renderAll();
         handleWriteToGoogleSheet(`Added custom lift ${name}`);
         showToast(
-          ctx.mode === 'log_swap'
+          ctx.mode === 'log_add'
+            ? `Created "${name}" & added to today's workout`
+            : ctx.mode === 'log_swap'
             ? `Added "${name}" & swapped for today's workout`
             : (ctx.mode === 'setup_slot' || ctx.mode === 'add_modal')
               ? `Added "${name}" to Setup draft — tap ✓ Confirm to save`
