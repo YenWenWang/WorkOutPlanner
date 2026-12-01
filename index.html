@@ -14,15 +14,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script>
-    const firebaseConfig = {
-      apiKey: "AIzaSyAr6zZeds0eqzb3w_p0jzYTpTNet6tRaDc",
-      authDomain: "form-workout-b7468.firebaseapp.com",
-      projectId: "form-workout-b7468",
-      storageBucket: "form-workout-b7468.firebasestorage.app",
-      messagingSenderId: "988524163329",
-      appId: "1:988524163329:web:9d731ed4dc7a5f8604ab00",
-      measurementId: "G-4Q3LS96TZ8"
-    };
     if (typeof tailwind !== 'undefined') tailwind.config = {
       darkMode: 'class',
       theme: {
@@ -1417,12 +1408,13 @@
     // Get these values from: Firebase Console -> Project Settings -> Your apps -> Web app
     // =========================================================================
     const FIREBASE_CONFIG = {
-      apiKey: "PASTE_YOUR_API_KEY",
-      authDomain: "PASTE_YOUR_PROJECT_ID.firebaseapp.com",
-      projectId: "PASTE_YOUR_PROJECT_ID",
-      storageBucket: "PASTE_YOUR_PROJECT_ID.firebasestorage.app",
-      messagingSenderId: "PASTE_YOUR_SENDER_ID",
-      appId: "PASTE_YOUR_APP_ID"
+      apiKey: "AIzaSyAr6zZeds0eqzb3w_p0jzYTpTNet6tRaDc",
+      authDomain: "form-workout-b7468.firebaseapp.com",
+      projectId: "form-workout-b7468",
+      storageBucket: "form-workout-b7468.firebasestorage.app",
+      messagingSenderId: "988524163329",
+      appId: "1:988524163329:web:9d731ed4dc7a5f8604ab00",
+      measurementId: "G-4Q3LS96TZ8"
     };
 
     const DEVICE_SESSION_ID = 'dev_' + Math.random().toString(36).slice(2, 10);
@@ -2418,18 +2410,9 @@
         if (savedAuth.onboardingCompleted !== undefined) state.onboardingCompleted = savedAuth.onboardingCompleted;
         if (savedAuth.isLoggedIn !== undefined) state.gdoc.isLoggedIn = savedAuth.isLoggedIn;
       }
-      const hasSavedSheetCredentials = Boolean(state.gdoc && state.gdoc.url && state.gdoc.credential);
-      if (!state.explicitlyLoggedOut && hasSavedSheetCredentials) {
-        state.gdoc.isLoggedIn = true;
-        state.onboardingCompleted = true;
-        state.gdoc.syncState = 'confirmed';
-        if (!state.gdoc.lastSynced || state.gdoc.lastSynced === 'Disconnected' || String(state.gdoc.lastSynced).startsWith('⏳')) {
-          state.gdoc.lastSynced = 'Connected to Google Sheet';
-        }
-      } else if (!hasSavedSheetCredentials) {
+      if (state.explicitlyLoggedOut) {
         state.gdoc.isLoggedIn = false;
         state.gdoc.syncState = 'disconnected';
-        state.onboardingCompleted = false;
       }
     } catch (e) {}
 
