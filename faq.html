@@ -81,7 +81,7 @@
           <span class="text-2xl font-extrabold tracking-tighter text-white">form.</span>
           <span class="px-2.5 py-0.5 rounded-full bg-plum-800 text-plum-300 text-[11px] font-mono font-semibold uppercase tracking-wider">User Guide &amp; FAQ</span>
         </div>
-        <p class="text-xs text-slate-400 mt-1">Scheme-Based 1RM Progression, Multi-Gym Auto-Recalibration &amp; Google Sheet Sync</p>
+        <p class="text-xs text-slate-400 mt-1">Scheme-Based 1RM Progression, Multi-Gym Auto-Recalibration &amp; Cloud Sync</p>
       </div>
       <a href="./index.html" onclick="if(window.opener){window.close();return false;}" class="px-3.5 py-2 rounded-full bg-limeform-400 hover:bg-limeform-300 text-forest-950 font-bold text-xs transition shrink-0">
         ← Back to App
@@ -207,10 +207,13 @@
           <strong>Barbells, dumbbells, and bodyweight lifts</strong> share the same 1RM across all gyms. <strong>Machines and cables</strong> auto-recalibrate via 3 rules as you log in <strong>02 Log</strong>:
         </p>
         <ol class="text-xs text-slate-300 space-y-1.5 leading-relaxed list-decimal list-inside">
-          <li><strong class="text-white">Same gym → Same gym:</strong> Consecutive sessions on a machine at the same gym transfer your <code class="text-limeform-300">%</code> strength gain to all other saved gyms so inactive gyms keep pace with your progress.</li>
-          <li><strong class="text-white">Switching to a new gym:</strong> Your first session on a machine at a new gym sets that gym's 1RM and calibrates its pulley ratio without changing your other gyms.</li>
+          <li><strong class="text-white">Same gym → Same gym:</strong> Consecutive sessions on a machine/cable at the same gym transfer your <code class="text-limeform-300">%</code> strength change to all other saved gyms when it's within <code class="text-white">±15%</code>. Larger single-session jumps (such as correcting an accidental lowball at a new gym) update that gym immediately without inflating your other gyms.</li>
+          <li><strong class="text-white">Switching to a new gym:</strong> Your first session on a machine/cable at a new gym sets that gym's 1RM and calibrates its pulley ratio without changing your other gyms.</li>
           <li><strong class="text-white">Switching back to a previous gym:</strong> Logging after switching back updates that gym's 1RM directly and auto-corrects the pulley ratio between the stacks.</li>
         </ol>
+        <p class="text-xs text-slate-400 leading-relaxed pt-1">
+          <strong class="text-slate-200">Deleting a gym:</strong> All past workout logs remain intact in <strong>03 Records</strong>, and barbell/dumbbell/bodyweight 1RMs are unaffected. Machine and cable logs from deleted gyms are automatically ignored during 1RM and pulley-ratio calibration.
+        </p>
       </div>
 
       <div class="faq-card p-5 space-y-2">
