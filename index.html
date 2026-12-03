@@ -1230,16 +1230,6 @@
         <button id="closeSwapModalBtn" type="button" class="btn-pill !px-2.5 !py-1">✕</button>
       </div>
 
-      <!-- Direct Mode Toggle: Replace Slot vs Add Extra Movement to Today -->
-      <div class="bg-forest-850 p-1 rounded-2xl border border-forest-700 grid grid-cols-2 gap-1 text-xs font-semibold">
-        <button type="button" id="swapModeReplaceBtn" class="py-1.5 rounded-xl bg-forest-900 text-limeform-400 font-bold border border-limeform-400/50 cursor-pointer">
-          ⇄ Replace Slot
-        </button>
-        <button type="button" id="swapModeAddBtn" class="py-1.5 rounded-xl text-slate-300 hover:text-white cursor-pointer">
-          + Add Movement
-        </button>
-      </div>
-
       <!-- Simple Scheme Selector + Quick Create Buttons -->
       <div class="form-card p-3 space-y-2.5 text-xs">
         <div>
@@ -1256,7 +1246,7 @@
               + New Scheme
             </button>
             <button type="button" id="swapModalOpenCustomMovementBtn" class="btn-pill !py-2 !text-xs !text-limeform-400">
-              + New Custom Lift
+              + Add Lift to Library
             </button>
           </div>
         </div>
@@ -6681,28 +6671,15 @@
     }
 
     function updateSwapModalModeUi() {
-      const repBtn = document.getElementById('swapModeReplaceBtn');
-      const addBtn = document.getElementById('swapModeAddBtn');
       const applyBtn = document.getElementById('swapModalApplyCurrentBtn');
       const titleEl = document.getElementById('swapModalTitle');
       const isAdd = swapModalMode === 'add' || activeSwapBlockIndex === null;
-      if (repBtn) {
-        repBtn.disabled = activeSwapBlockIndex === null;
-        repBtn.className = !isAdd
-          ? 'py-1.5 rounded-xl bg-forest-900 text-limeform-400 font-bold border border-limeform-400/50 cursor-pointer'
-          : 'py-1.5 rounded-xl text-slate-300 hover:text-white cursor-pointer' + (activeSwapBlockIndex === null ? ' opacity-40 cursor-not-allowed' : '');
-      }
-      if (addBtn) {
-        addBtn.className = isAdd
-          ? 'py-1.5 rounded-xl bg-forest-900 text-limeform-400 font-bold border border-limeform-400/50 cursor-pointer'
-          : 'py-1.5 rounded-xl text-slate-300 hover:text-white cursor-pointer';
-      }
       if (applyBtn) {
         if (isAdd) applyBtn.classList.add('hidden');
         else applyBtn.classList.remove('hidden');
       }
       if (titleEl) {
-        titleEl.textContent = isAdd ? "Add movement to today's workout" : "Swap movement or scheme";
+        titleEl.textContent = isAdd ? "Add extra movement for today" : "Swap movement or scheme";
       }
     }
 
@@ -7908,18 +7885,6 @@
         showToast(`Updated ${curEx.name} scheme for today's workout`);
       });
 
-      document.getElementById('swapModeReplaceBtn').addEventListener('click', () => {
-        if (activeSwapBlockIndex !== null) {
-          swapModalMode = 'replace';
-          updateSwapModalModeUi();
-        }
-      });
-
-      document.getElementById('swapModeAddBtn').addEventListener('click', () => {
-        swapModalMode = 'add';
-        updateSwapModalModeUi();
-      });
-
       const logAddBtnEl = document.getElementById('logAddMovementTodayBtn');
       if (logAddBtnEl) {
         logAddBtnEl.addEventListener('click', () => {
@@ -7929,8 +7894,9 @@
 
       document.getElementById('swapModalOpenCustomMovementBtn').addEventListener('click', () => {
         customLiftContext = {
-          mode: (swapModalMode === 'add' || activeSwapBlockIndex === null) ? 'log_add' : 'log_swap',
-          blockIdx: activeSwapBlockIndex
+          mode: 'library_from_swap',
+          blockIdx: activeSwapBlockIndex,
+          returnSwapMode: swapModalMode
         };
         document.getElementById('swapExerciseModal').classList.add('hidden');
         document.getElementById('customMovementModal').classList.remove('hidden');
@@ -8070,6 +8036,9 @@
         saveState();
         renderAll();
         handleWriteToGoogleSheet(`Added custom lift ${name}`);
+        if (ctx.mode === 'library_from_swap') {
+          openSwapExerciseModal(ctx.blockIdx, ctx.returnSwapMode || 'replace');
+        }
         showToast(
           ctx.mode === 'log_add'
             ? `Created "${name}" & added to today's workout`
