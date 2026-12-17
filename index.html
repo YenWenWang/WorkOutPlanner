@@ -4205,6 +4205,70 @@
       });
     }
 
+    // =========================================================================
+    // STRENGTH DETRAINING (DEGENERATION) MODEL FOR MUSCLE GROUP WARNINGS
+    // Based on resistance-training detraining meta-analyses (McMaster et al. 2013;
+    // Bosquet et al. 2013):
+    //   - Days 0-13:  Normal recovery / no meaningful 1RM decay
+    //   - Days 14-27: Neural sharpness & submaximal work-capacity drift (2% -> 5%)
+    //   - Days 28+:   Progressive neural + fiber CSA decay tapering toward a ~28% floor
+    //                 (myonuclei / muscle memory retain strength well above untrained baseline)
+    // =========================================================================
+    function getDaysSinceMuscleWorked(muscleGroup, refIsoDate) {
+      if (!muscleGroup) return null;
+      const refStr = refIsoDate || getTodayIsoDate();
+      const refMs = new Date(refStr + 'T00:00:00').getTime();
+      if (isNaN(refMs)) return null;
+
+      const muscleExIds = new Set(
+        (state.exercises || []).filter(e => e.muscle === muscleGroup).map(e => e.id)
+      );
+      let latestMs = null;
+      (state.calendarLogs || []).forEach(l => {
+        if (!l || !l.date) return;
+        const exObj = (state.exercises || []).find(e => e.id === l.exerciseId);
+        const matchesMuscle = muscleExIds.has(l.exerciseId) || (exObj && exObj.muscle === muscleGroup);
+        if (!matchesMuscle) return;
+        const dMs = new Date(String(l.date).slice(0, 10) + 'T00:00:00').getTime();
+        if (!isNaN(dMs) && dMs <= refMs) {
+          if (latestMs === null || dMs > latestMs) latestMs = dMs;
+        }
+      });
+
+      if (latestMs === null) return null;
+      return Math.max(0, Math.floor((refMs - latestMs) / 86400000));
+    }
+
+    function computeMuscleDetrainingSuggestion(daysSince) {
+      if (daysSince === null || daysSince === undefined || daysSince < 14) return null;
+      let lossPct = 0;
+      let phase = '';
+      let severity = 'amber';
+      if (daysSince < 28) {
+        // 2-4 weeks: 2% -> 5% (neural sharpness & work-capacity drift)
+        lossPct = 2 + ((daysSince - 14) / 14) * 3;
+        phase = 'work-capacity & neural sharpness drift';
+        severity = 'amber';
+      } else {
+        // 4+ weeks: asymptotic decay from 5% toward 28% floor
+        const extraWeeks = (daysSince - 28) / 7;
+        lossPct = 5 + 23 * (1 - Math.exp(-0.105 * extraWeeks));
+        phase = daysSince < 56 ? 'neural drive detraining' : 'neural + muscle fiber detraining';
+        severity = 'rose';
+      }
+      const roundedLossPct = Math.round(lossPct);
+      const retentionFactor = Math.max(0.72, 1 - (lossPct / 100));
+      const weeks = Math.round((daysSince / 7) * 10) / 10;
+      return {
+        daysSince,
+        weeks,
+        lossPct: roundedLossPct,
+        retentionFactor,
+        phase,
+        severity
+      };
+    }
+
     function renderWorkoutScreen() {
       const container = document.getElementById('activeWorkoutExercisesList');
       const u = getUnitStr();
@@ -4340,9 +4404,9 @@
 
           return `
             <div class="grid grid-cols-12 items-center gap-1 py-2.5 border-t border-forest-750/80 text-xs">
-              <div class="col-span-3 font-mono text-slate-300">
+              <div class="col-span-2 font-mono text-slate-300 leading-tight">
                 <span class="font-bold text-white">${numStr}</span>
-                <span class="block text-[9px] text-slate-400">${roleTag}</span>
+                <span class="block text-[9px] text-slate-400 truncate">${roleTag}</span>
               </div>
 
               <div class="col-span-4 flex flex-col items-center">
@@ -4371,12 +4435,12 @@
                 }
               </div>
 
-              <div class="col-span-1 flex justify-end">
+              <div class="col-span-2 flex justify-end">
                 <button type="button" data-block="${bIdx}" data-set="${sIdx}"
-                  class="toggle-set-done-btn w-8 h-8 rounded-xl border font-bold text-xs flex items-center justify-center transition cursor-pointer ${
+                  class="toggle-set-done-btn w-11 h-11 rounded-2xl border-2 font-extrabold text-base flex items-center justify-center transition cursor-pointer active:scale-95 ${
                     s.completed
-                      ? 'bg-limeform-400 border-limeform-300 text-forest-950 shadow'
-                      : 'bg-forest-850 border-forest-600 text-slate-300 hover:border-limeform-400'
+                      ? 'bg-limeform-400 border-limeform-300 text-forest-950 shadow-md'
+                      : 'bg-forest-850 border-forest-500 text-slate-300 hover:border-limeform-400'
                   }" title="Mark set done">
                   ✓
                 </button>
@@ -4384,6 +4448,73 @@
             </div>
           `;
         }).join('');
+
+        // Build advisory warning banners (New Movement & Muscle Group Detraining — never alters box weights)
+        const exHasAnyLog = (state.calendarLogs || []).some(l => l.exerciseId === ex.id);
+        const isNewUntested = !exHasAnyLog || isAutoDeducedProvisional(ex);
+        const sessionRefDate = (document.getElementById('workoutSessionDateInput')?.value) || getTodayIsoDate();
+        const daysSinceMuscle = getDaysSinceMuscleWorked(ex.muscle, sessionRefDate);
+        const detraining = computeMuscleDetrainingSuggestion(daysSinceMuscle);
+
+        const warningBanners = [];
+        if (isNewUntested) {
+          const newDesc = isAutoDeducedProvisional(ex)
+            ? `Auto-estimated load (−15% buffer from ${ex.muscle} reference). Start light on Set 1 to gauge form & machine feel.`
+            : `First time logging this lift — double-check the starting weight on Set 1.`;
+          warningBanners.push(`
+            <div class="rounded-xl bg-amber-950/45 border border-amber-500/45 px-3 py-2 flex items-start gap-2 text-[11px] leading-snug">
+              <span class="text-amber-300 text-sm shrink-0 mt-0.5">⚠️</span>
+              <div>
+                <div class="font-bold text-amber-200">New Movement</div>
+                <div class="text-amber-100/80 text-[10px] mt-0.5">${newDesc}</div>
+              </div>
+            </div>
+          `);
+        }
+
+        if (detraining) {
+          const refSet = block.sets[0] || null;
+          let reentryHint = '';
+          if (refSet) {
+            const baseExtLbs = refSet.suggestedExternalLbs !== undefined ? refSet.suggestedExternalLbs : (refSet.prescribedBaseLbs !== undefined ? refSet.prescribedBaseLbs : refSet.actualExternalLbs);
+            if (isBw) {
+              const bwLbs = refSet.sessionBodyweightLbs !== undefined ? refSet.sessionBodyweightLbs : state.bodyweightLbs;
+              const baseTotalLbs = bwLbs + baseExtLbs;
+              const adjExtLbs = (baseTotalLbs * detraining.retentionFactor) - bwLbs;
+              const adjDisp = toDisplayWeight(snapLoadLbs(adjExtLbs, ex.type));
+              const adjTxt = adjDisp > 0 ? `+${adjDisp} ${u}` : (adjDisp < 0 ? `${adjDisp} ${u}` : 'BW');
+              reentryHint = `Suggested Set 1 re-entry: <strong class="text-white">${adjTxt}</strong> (≈ −${detraining.lossPct}% total load; boxes unchanged).`;
+            } else if (baseExtLbs > 0) {
+              const adjLbs = baseExtLbs * detraining.retentionFactor;
+              const adjDisp = toDisplayWeight(snapLoadLbs(adjLbs, ex.type));
+              const origDisp = toDisplayWeight(baseExtLbs);
+              reentryHint = `Suggested Set 1 re-entry: <strong class="text-white">${adjDisp} ${isUni ? `${u}/side` : u}</strong> (≈ −${detraining.lossPct}% from ${origDisp} ${u}; boxes unchanged).`;
+            }
+          }
+          const isRose = detraining.severity === 'rose';
+          warningBanners.push(`
+            <div class="rounded-xl ${isRose ? 'bg-rose-950/45 border-rose-500/45' : 'bg-amber-950/45 border-amber-500/45'} border px-3 py-2 flex items-start gap-2 text-[11px] leading-snug">
+              <span class="${isRose ? 'text-rose-300' : 'text-amber-300'} text-sm shrink-0 mt-0.5">⚠️</span>
+              <div>
+                <div class="font-bold ${isRose ? 'text-rose-200' : 'text-amber-200'}">${ex.muscle} not worked in ${detraining.daysSince}d (${detraining.weeks} wk)</div>
+                <div class="${isRose ? 'text-rose-100/85' : 'text-amber-100/85'} text-[10px] mt-0.5">
+                  Est. ~${detraining.lossPct}% ${detraining.phase}. ${reentryHint}
+                </div>
+              </div>
+            </div>
+          `);
+        } else if (daysSinceMuscle === null && (state.calendarLogs || []).length > 0 && !isNewUntested) {
+          warningBanners.push(`
+            <div class="rounded-xl bg-amber-950/45 border border-amber-500/45 px-3 py-2 flex items-start gap-2 text-[11px] leading-snug">
+              <span class="text-amber-300 text-sm shrink-0 mt-0.5">⚠️</span>
+              <div>
+                <div class="font-bold text-amber-200">${ex.muscle} has no recent logs</div>
+                <div class="text-amber-100/80 text-[10px] mt-0.5">Ease in conservatively on Set 1 — boxes remain at your preset baseline.</div>
+              </div>
+            </div>
+          `);
+        }
+        const warningBannersHtml = warningBanners.length > 0 ? `<div class="space-y-1.5">${warningBanners.join('')}</div>` : '';
 
         return `
           <div class="form-card p-4 space-y-3 overflow-hidden">
@@ -4393,7 +4524,8 @@
                 <div class="flex flex-wrap items-center gap-1.5 text-xs text-slate-400 mt-0.5">
                   <span class="px-2 py-0.5 rounded-md bg-plum-800 text-plum-300 text-[10px] font-semibold">${sc.shortTag}</span>
                   ${isUni ? `<span class="px-2 py-0.5 rounded-md bg-forest-800 text-limeform-400 text-[10px]">Per side</span>` : ''}
-                  ${isAutoDeducedProvisional(ex) ? `<span class="px-2 py-0.5 rounded-md bg-forest-800 text-slate-300 text-[10px]">Provisional load</span>` : ''}
+                  ${isAutoDeducedProvisional(ex) ? `<span class="px-2 py-0.5 rounded-md bg-amber-950/70 border border-amber-500/40 text-amber-300 text-[10px] font-semibold">⚠️ Provisional</span>` : ''}
+                  ${detraining ? `<span class="px-2 py-0.5 rounded-md ${detraining.severity === 'rose' ? 'bg-rose-950/70 border-rose-500/40 text-rose-300' : 'bg-amber-950/70 border-amber-500/40 text-amber-300'} border text-[10px] font-semibold">⚠️ ${detraining.daysSince}d gap</span>` : ''}
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
@@ -4404,6 +4536,7 @@
               </div>
             </div>
 
+            ${warningBannersHtml}
             ${daySelectorHtml}
             ${bwHeaderControlsHtml}
 
@@ -4418,11 +4551,11 @@
             </div>
 
             <div class="grid grid-cols-12 text-[10px] font-mono uppercase tracking-wider text-slate-400 pt-1">
-              <div class="col-span-3">SET · %1RM</div>
+              <div class="col-span-2">SET</div>
               <div class="col-span-4 text-center">${isBw ? `+ADD / −ASSIST (${u.toUpperCase()})` : (isUni ? `${u.toUpperCase()}/SIDE` : u.toUpperCase())}</div>
               <div class="col-span-2 text-center">REPS</div>
               <div class="col-span-2 text-center">EST 1RM</div>
-              <div class="col-span-1 text-right">DONE</div>
+              <div class="col-span-2 text-right pr-1">DONE</div>
             </div>
 
             <div>${setsRowsHtml}</div>
@@ -7233,6 +7366,7 @@
         dateInputEl.value = getTodayIsoDate();
         dateInputEl.addEventListener('change', () => {
           userPinnedSessionDate = (dateInputEl.value !== getTodayIsoDate());
+          renderWorkoutScreen();
         });
       }
       if (timeInputEl) {

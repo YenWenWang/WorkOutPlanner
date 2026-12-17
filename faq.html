@@ -197,7 +197,10 @@
       <div class="faq-card p-5 space-y-2">
         <h2 class="text-base font-bold text-white">11. Why do some movements show a <code class="text-limeform-300">Provisional load</code> badge?</h2>
         <p class="text-xs text-slate-300 leading-relaxed">
-          Each muscle group in <strong>06 Settings → Movement Estimator</strong> has <strong>1 Reference Lift</strong>. Any untested movement in that muscle group whose 1RM is auto-deduced from the reference lift (with a <code class="text-white">-15%</code> conservative buffer) displays <strong>Provisional load</strong> until you log a workout for it or enter a direct 1RM override.
+          Each muscle group in <strong>06 Settings → Movement Estimator</strong> has <strong>1 Reference Lift</strong>. Any untested movement in that muscle group whose 1RM is auto-deduced from the reference lift (with a <code class="text-white">-15%</code> conservative buffer) displays a <strong class="text-amber-300">⚠️ New Movement / Provisional</strong> warning banner in <strong>02 Log</strong> until you log a workout for it or enter a direct 1RM override.
+        </p>
+        <p class="text-xs text-slate-300 leading-relaxed pt-1">
+          <strong class="text-white">Detraining warnings:</strong> If a muscle group hasn't been logged in <strong>14+ days</strong>, <strong>02 Log</strong> displays an advisory warning with a suggested Set 1 re-entry weight (without replacing the prescribed weights in your input boxes), modeled on strength-detraining research (McMaster et al., 2013; Bosquet et al., 2013): <code class="text-limeform-300">2%–5%</code> drift over weeks 2–4, then gradual exponential decay (~<code class="text-limeform-300">9%</code> at 6 wk, ~<code class="text-limeform-300">13%</code> at 8 wk, ~<code class="text-limeform-300">18%</code> at 12 wk) tapering toward a <code class="text-white">28%</code> floor due to muscle memory.
         </p>
       </div>
 
