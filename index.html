@@ -399,6 +399,16 @@
                     <div class="w-2.5 h-6 rounded-full bg-limeform-400/50"></div>
                   </div>
                 </div>
+                <!-- Compact Program Cycle Queue Strip (shown when cycle has 2+ slots) -->
+                <div id="todayCycleStripWrap" class="hidden pt-2.5 border-t border-forest-750 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span id="todayCycleStatusText" class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">CYCLE · 0/3 DONE</span>
+                    <button type="button" id="todayCycleSkipBtn" class="px-2.5 py-1 rounded-lg bg-forest-800 hover:bg-forest-700 border border-forest-600 text-[11px] font-semibold text-slate-200 transition">
+                      Skip →
+                    </button>
+                  </div>
+                  <div id="todayCycleSlotsRow" class="flex flex-wrap gap-1.5"></div>
+                </div>
                 <div class="pt-2 border-t border-forest-750 flex items-center justify-between">
                   <span class="text-xs text-slate-400">Tap to open workout logger</span>
                   <span class="btn-lime !py-1.5 !px-3.5">Start Logging →</span>
@@ -611,6 +621,18 @@
                 <span class="text-limeform-400 font-mono">→</span>
               </button>
             </div>
+
+            <!-- Compact Program Cycle Launcher (1–7 slots, Delayed-Workout Queue & Presets) -->
+            <button type="button" id="openProgramCycleModalBtn" class="w-full form-card hover:border-limeform-400/60 p-3.5 flex items-center justify-between gap-3 text-left cursor-pointer transition">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-white">🔄 Program Cycle</span>
+                  <span id="setupCycleSlotCountBadge" class="px-2 py-0.5 rounded-md bg-forest-800 border border-forest-600 text-[10px] font-mono text-limeform-400">1 slot</span>
+                </div>
+                <div id="setupCycleSummaryText" class="text-[11px] text-slate-400 truncate mt-0.5">Single setup · Repeats every workout</div>
+              </div>
+              <span class="text-xs font-semibold text-limeform-400 shrink-0">Edit / Presets →</span>
+            </button>
 
             <!-- Routine Selector & Edit / Confirm Lock Bar -->
             <div class="form-card p-4 space-y-3">
@@ -1260,6 +1282,57 @@
   <!-- =====================================================================
        MODAL 5: "ARE YOU SURE?" WIPE CONFIRMATION DIALOG
        ===================================================================== -->
+  <!-- Program Cycle & Presets Modal -->
+  <div id="programCycleModal" class="fixed inset-0 z-50 hidden bg-forest-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg max-h-[88vh] overflow-y-auto bg-forest-900 border border-forest-600 rounded-3xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="kicker-text">DELAYED-WORKOUT QUEUE &amp; ROLLING DUP</div>
+          <h3 class="font-display text-xl font-bold text-white mt-0.5">Program Cycle (1–7 Slots)</h3>
+          <p class="text-[11px] text-slate-400 mt-1">Not locked to calendar weekdays. Missed workouts stay queued until done, and multi-day DUP schemes roll automatically across slots.</p>
+        </div>
+        <button type="button" id="closeProgramCycleModalBtn" class="btn-pill !py-1.5 !px-3 !text-xs shrink-0">✕</button>
+      </div>
+
+      <!-- Mode Switch: Custom Cycle vs 1-Tap Presets -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-forest-950 border border-forest-750">
+        <button type="button" id="cycleTabCustomBtn" class="py-2 rounded-xl text-xs font-bold bg-limeform-400 text-forest-950 transition">My Cycle Slots</button>
+        <button type="button" id="cycleTabPresetsBtn" class="py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition">1-Tap Presets</button>
+      </div>
+
+      <!-- Panel A: Custom 1-7 Slot Editor -->
+      <div id="cycleCustomPanel" class="space-y-3">
+        <div class="flex items-center gap-2">
+          <input id="programCycleNameInput" type="text" placeholder="Cycle name (e.g. Upper / Lower)" class="flex-1 bg-forest-950 border border-forest-600 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-limeform-400" />
+          <button type="button" id="resetProgramCycleProgressBtn" class="btn-pill !py-2 !px-3 !text-[11px] shrink-0" title="Reset completed checkmarks">↺ Reset</button>
+        </div>
+
+        <div id="programCycleSlotsEditorList" class="space-y-2"></div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button type="button" id="addProgramCycleSlotBtn" class="btn-pill flex-1 !py-2 !text-xs">+ Add Slot (max 7)</button>
+          <button type="button" id="saveProgramCycleBtn" class="btn-lime !py-2 !px-4 !text-xs">✓ Save Cycle</button>
+        </div>
+      </div>
+
+      <!-- Panel B: 1-Tap Program Presets -->
+      <div id="cyclePresetsPanel" class="hidden space-y-3">
+        <div class="flex items-center justify-between gap-2 bg-forest-950 border border-forest-750 rounded-2xl p-3">
+          <div>
+            <div class="text-xs font-bold text-white">Progression Style</div>
+            <div class="text-[10px] text-slate-400">Simple uses 3×5–3×10; Periodized adds Rolling DUP &amp; 5/3/1</div>
+          </div>
+          <div class="inline-flex rounded-xl bg-forest-900 border border-forest-700 p-0.5 shrink-0">
+            <button type="button" id="presetModeSimpleBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-limeform-400 text-forest-950">Simple</button>
+            <button type="button" id="presetModePeriodizedBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300">Periodized</button>
+          </div>
+        </div>
+
+        <div id="programPresetsList" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
   <div id="confirmWipeModal" class="fixed inset-0 z-50 hidden bg-forest-950/90 backdrop-blur-md flex items-center justify-center p-4">
     <div class="phone-shell rounded-[32px] max-w-sm w-full p-6 space-y-4 border-2 border-rose-500/60 shadow-2xl">
       <div class="flex items-center gap-2.5">
@@ -2025,6 +2098,13 @@
       logMode: 'routine',
       sessionTitle: 'Push — Chest, Shoulders & Triceps',
       activeRoutineId: 'routine_push',
+      programCycle: {
+        name: 'My Cycle',
+        slots: ['routine_push'],
+        completedSlotIndices: [],
+        currentSlotIdx: 0
+      },
+      cycleWeeklyPendingKeys: {},
       unit: 'kg',
       estimationMode: 'program_pct',
       rollingWindow: 'weekly',
@@ -3867,6 +3947,7 @@
 
       Object.keys(state).forEach(k => delete state[k]);
       Object.assign(state, merged);
+      ensureProgramCycleValid();
       if (!state.activeSessionExercises || state.activeSessionExercises.length === 0) {
         loadRoutineIntoActiveSession(state.activeRoutineId, false, true);
       } else {
@@ -3993,6 +4074,609 @@
     // =========================================================================
     // 01 TODAY SCREEN
     // =========================================================================
+    // PROGRAM CYCLE (1-7 SLOTS), DELAYED-WORKOUT QUEUE & ROLLING DUP
+    // =========================================================================
+    let presetProgressionMode = 'simple'; // 'simple' | 'periodized'
+    let draftProgramCycle = null;
+
+    function ensureProgramCycleValid() {
+      const routines = Array.isArray(state.savedRoutines) ? state.savedRoutines : [];
+      const validIds = new Set(routines.map(r => r.id));
+      const fallbackId = (state.activeRoutineId && validIds.has(state.activeRoutineId))
+        ? state.activeRoutineId
+        : (routines[0] ? routines[0].id : 'routine_push');
+
+      if (!state.programCycle || typeof state.programCycle !== 'object') {
+        state.programCycle = {
+          name: 'My Cycle',
+          slots: [fallbackId],
+          completedSlotIndices: [],
+          currentSlotIdx: 0
+        };
+      }
+      if (!state.cycleWeeklyPendingKeys || typeof state.cycleWeeklyPendingKeys !== 'object') {
+        state.cycleWeeklyPendingKeys = {};
+      }
+
+      let slots = Array.isArray(state.programCycle.slots)
+        ? state.programCycle.slots.filter(id => validIds.has(id)).slice(0, 7)
+        : [];
+      if (slots.length === 0) slots = [fallbackId];
+      state.programCycle.slots = slots;
+
+      const doneSet = new Set(
+        (Array.isArray(state.programCycle.completedSlotIndices) ? state.programCycle.completedSlotIndices : [])
+          .filter(i => Number.isInteger(i) && i >= 0 && i < slots.length)
+      );
+      state.programCycle.completedSlotIndices = Array.from(doneSet).sort((a, b) => a - b);
+
+      let curIdx = Number.isInteger(state.programCycle.currentSlotIdx) ? state.programCycle.currentSlotIdx : 0;
+      if (curIdx < 0 || curIdx >= slots.length) curIdx = 0;
+      state.programCycle.currentSlotIdx = curIdx;
+
+      if (!state.programCycle.name || typeof state.programCycle.name !== 'string') {
+        state.programCycle.name = 'My Cycle';
+      }
+      return state.programCycle;
+    }
+
+    function getShortRoutineLabel(routineId) {
+      const r = (state.savedRoutines || []).find(x => x.id === routineId);
+      if (!r || !r.name) return 'Routine';
+      const head = r.name.split('—')[0].split('-')[0].trim();
+      return head.length > 16 ? (head.slice(0, 15).trim() + '…') : head;
+    }
+
+    function selectProgramCycleSlot(slotIdx, { showFeedback = false, toastPrefix = 'Switched to' } = {}) {
+      const cyc = ensureProgramCycleValid();
+      if (slotIdx < 0 || slotIdx >= cyc.slots.length) return;
+      cyc.currentSlotIdx = slotIdx;
+      const targetRoutineId = cyc.slots[slotIdx];
+      loadRoutineIntoActiveSession(targetRoutineId, false, false);
+      saveState();
+      renderAll();
+      if (showFeedback) {
+        showToast(`${toastPrefix} Slot ${slotIdx + 1}: ${getShortRoutineLabel(targetRoutineId)}`);
+      }
+    }
+
+    function skipCurrentCycleSlot() {
+      const cyc = ensureProgramCycleValid();
+      if (cyc.slots.length <= 1) return;
+      const doneSet = new Set(cyc.completedSlotIndices);
+      let nextIdx = -1;
+      for (let offset = 1; offset < cyc.slots.length; offset++) {
+        const cand = (cyc.currentSlotIdx + offset) % cyc.slots.length;
+        if (!doneSet.has(cand)) {
+          nextIdx = cand;
+          break;
+        }
+      }
+      if (nextIdx === -1) {
+        nextIdx = (cyc.currentSlotIdx + 1) % cyc.slots.length;
+      }
+      selectProgramCycleSlot(nextIdx, { showFeedback: true, toastPrefix: 'Skipped to' });
+    }
+
+    function syncDayIdxAcrossAllRoutines(exerciseId, schemeId, nextDayIdx) {
+      (state.savedRoutines || []).forEach(routine => {
+        (routine.blocks || []).forEach(b => {
+          if (b.exerciseId === exerciseId && b.schemeId === schemeId) {
+            b.dayIdx = nextDayIdx;
+          }
+        });
+      });
+      const ex = getExerciseById(exerciseId);
+      if (ex) ex.defaultDayIdx = nextDayIdx;
+    }
+
+    function countExerciseSchemeInCycle(exerciseId, schemeId) {
+      const cyc = ensureProgramCycleValid();
+      let count = 0;
+      cyc.slots.forEach(rId => {
+        const r = (state.savedRoutines || []).find(x => x.id === rId);
+        if (r && (r.blocks || []).some(b => b.exerciseId === exerciseId && b.schemeId === schemeId)) {
+          count += 1;
+        }
+      });
+      return count;
+    }
+
+    function advanceProgramCycleAfterFinish(finishedRoutineId) {
+      const cyc = ensureProgramCycleValid();
+      let finishedSlotIdx = cyc.currentSlotIdx;
+      if (cyc.slots[finishedSlotIdx] !== finishedRoutineId) {
+        const doneSet = new Set(cyc.completedSlotIndices);
+        const matchUnfinished = cyc.slots.findIndex((id, idx) => id === finishedRoutineId && !doneSet.has(idx));
+        if (matchUnfinished >= 0) {
+          finishedSlotIdx = matchUnfinished;
+        } else {
+          const matchAny = cyc.slots.findIndex(id => id === finishedRoutineId);
+          if (matchAny >= 0) finishedSlotIdx = matchAny;
+        }
+      }
+
+      if (!cyc.completedSlotIndices.includes(finishedSlotIdx)) {
+        cyc.completedSlotIndices.push(finishedSlotIdx);
+        cyc.completedSlotIndices.sort((a, b) => a - b);
+      }
+
+      let wrappedCycle = false;
+      if (cyc.completedSlotIndices.length >= cyc.slots.length) {
+        // Full cycle completed — wrap around cleanly!
+        wrappedCycle = true;
+        cyc.completedSlotIndices = [];
+        cyc.currentSlotIdx = 0;
+
+        // Advance any multi-frequency weekly-cadence lifts waiting for cycle wrap
+        const pendingKeys = Object.keys(state.cycleWeeklyPendingKeys || {});
+        pendingKeys.forEach(progKey => {
+          const entry = state.cycleWeeklyPendingKeys[progKey];
+          if (!entry) return;
+          const scObj = getScheme(entry.schemeId);
+          const totalDays = (Array.isArray(scObj.days) && scObj.days.length > 0) ? scObj.days.length : 1;
+          if (totalDays > 1) {
+            const nextIdx = ((entry.dayIdx || 0) + 1) % totalDays;
+            syncDayIdxAcrossAllRoutines(entry.exerciseId, entry.schemeId, nextIdx);
+          }
+        });
+        state.cycleWeeklyPendingKeys = {};
+      } else {
+        // Queue next uncompleted slot (delayed workouts stay queued until done!)
+        const doneSet = new Set(cyc.completedSlotIndices);
+        let nextIdx = 0;
+        for (let offset = 1; offset <= cyc.slots.length; offset++) {
+          const cand = (finishedSlotIdx + offset) % cyc.slots.length;
+          if (!doneSet.has(cand)) {
+            nextIdx = cand;
+            break;
+          }
+        }
+        cyc.currentSlotIdx = nextIdx;
+      }
+
+      const nextRoutineId = cyc.slots[cyc.currentSlotIdx];
+      state.activeRoutineId = nextRoutineId;
+      return { wrappedCycle, nextSlotIdx: cyc.currentSlotIdx, nextRoutineId, totalSlots: cyc.slots.length };
+    }
+
+    function getProgramPresetDefinitions(mode = 'simple') {
+      const isPer = mode === 'periodized';
+      const mainComp = isPer ? 'dup_3day' : 'normal_3x5';
+      const weeklyComp = isPer ? 'wendler_bbb' : 'normal_3x5';
+      const prilepinComp = isPer ? 'prilepin_optimal' : 'normal_3x5';
+      const secComp = isPer ? 'gzclp_t2' : 'normal_3x8';
+      const acc = 'normal_3x10';
+      const mid = 'normal_3x8';
+
+      return [
+        {
+          id: 'preset_single',
+          name: 'Single Full Body (1-Slot)',
+          badge: '1 DAY',
+          desc: 'One repeating setup every session—zero extra slots.',
+          routines: [
+            {
+              id: 'preset_fb_single',
+              name: 'Full Body — Core Lifts',
+              blocks: [
+                { exerciseId: 'ex_squat', schemeId: mainComp, dayIdx: 0 },
+                { exerciseId: 'ex_bench', schemeId: mainComp, dayIdx: 0 },
+                { exerciseId: 'ex_pullups', schemeId: isPer ? weeklyComp : mid, dayIdx: 0 },
+                { exerciseId: 'ex_rdl', schemeId: mid, dayIdx: 0 },
+                { exerciseId: 'ex_ohp', schemeId: mid, dayIdx: 0 }
+              ]
+            }
+          ],
+          slots: ['preset_fb_single']
+        },
+        {
+          id: 'preset_fb_ab',
+          name: 'Full Body A / B (2-Slot)',
+          badge: '2 DAYS',
+          desc: 'Alternating A & B full-body sessions; great for 2–3×/week.',
+          routines: [
+            {
+              id: 'preset_fb_a',
+              name: 'Full Body A — Squat & Bench',
+              blocks: [
+                { exerciseId: 'ex_squat', schemeId: prilepinComp, dayIdx: 0 },
+                { exerciseId: 'ex_bench', schemeId: mainComp, dayIdx: 0 },
+                { exerciseId: 'ex_db_row', schemeId: mid, dayIdx: 0 },
+                { exerciseId: 'ex_tricep_pushdown', schemeId: acc, dayIdx: 0 }
+              ]
+            },
+            {
+              id: 'preset_fb_b',
+              name: 'Full Body B — Hinge & OHP',
+              blocks: [
+                { exerciseId: 'ex_deadlift', schemeId: weeklyComp, dayIdx: 0 },
+                { exerciseId: 'ex_ohp', schemeId: prilepinComp, dayIdx: 0 },
+                { exerciseId: 'ex_pullups', schemeId: mid, dayIdx: 0 },
+                { exerciseId: 'ex_db_curl', schemeId: acc, dayIdx: 0 }
+              ]
+            }
+          ],
+          slots: ['preset_fb_a', 'preset_fb_b']
+        },
+        {
+          id: 'preset_ppl',
+          name: 'Push / Pull / Legs (3-Slot)',
+          badge: '3 DAYS',
+          desc: 'Classic 3-way split rotating smoothly regardless of weekdays.',
+          routines: [
+            {
+              id: 'preset_ppl_push',
+              name: 'Push — Chest, Shoulders & Triceps',
+              blocks: [
+                { exerciseId: 'ex_bench', schemeId: weeklyComp, dayIdx: 0 },
+                { exerciseId: 'ex_ohp', schemeId: prilepinComp, dayIdx: 0 },
+                { exerciseId: 'ex_db_bench', schemeId: mid, dayIdx: 0 },
+                { exerciseId: 'ex_tricep_pushdown', schemeId: acc, dayIdx: 0 }
+              ]
+            },
+            {
+              id: 'preset_ppl_pull',
+              name: 'Pull — Back & Biceps',
+              blocks: [
+                { exerciseId: 'ex_pullups', schemeId: weeklyComp, dayIdx: 0 },
+                { exerciseId: 'ex_lat_pulldown', schemeId: mid, dayIdx: 0 },
+                { exerciseId: 'ex_db_row', schemeId: mid, dayIdx: 0 },
+                { exerciseId: 'ex_db_curl', schemeId: acc, dayIdx: 0 }
+              ]
+            },
+            {
+              id: 'preset_ppl_legs',
+              name: 'Legs — Quads, Hamstrings & Glutes',
+              blocks: [
+                { exerciseId: 'ex_squat', schemeId: prilepinComp, dayIdx: 0 },
+                { exerciseId: 'ex_rdl', schemeId: secComp, dayIdx: 0 },
+                { exerciseId: 'ex_split_squat', schemeId: acc, dayIdx: 0 }
+              ]
+            }
+          ],
+          slots: ['preset_ppl_push', 'preset_ppl_pull', 'preset_ppl_legs']
+        },
+        {
+          id: 'preset_ul',
+          name: 'Upper / Lower (4-Slot)',
+          badge: '4 DAYS',
+          desc: isPer
+            ? 'Upper A, Lower A, Upper B, Lower B with Rolling DUP across slots.'
+            : 'Upper A, Lower A, Upper B, Lower B balanced 2×/cycle frequency.',
+          routines: [
+            {
+              id: 'preset_ul_u1',
+              name: 'Upper A — Bench & Pull-ups',
+              blocks: [
+                { exerciseId: 'ex_bench', schemeId: mainComp, dayIdx: 0 },
+                { exerciseId: 'ex_pullups', schemeId: mainComp, dayIdx: 0 },
+                { exerciseId: 'ex_ohp', schemeId: mid, dayIdx: 0 },
+                { exerciseId: 'ex_db_curl', schemeId: acc, dayIdx: 0 }
+              ]
+            },
+            {
+              id: 'preset_ul_l1',
+              name: 'Lower A — Squat Focus',
+              blocks: [
+                { exerciseId: 'ex_squat', schemeId: mainComp, dayIdx: 0 },
+                { exerciseId: 'ex_rdl', schemeId: mid, dayIdx: 0 },
+                { exerciseId: 'ex_split_squat', schemeId: acc, dayIdx: 0 }
+              ]
+            },
+            {
+              id: 'preset_ul_u2',
+              name: 'Upper B — OHP & Rows',
+              blocks: [
+                { exerciseId: 'ex_bench', schemeId: mainComp, dayIdx: 0 },
+                { exerciseId: 'ex_db_row', schemeId: mid, dayIdx: 0 },
+                { exerciseId: 'ex_lat_pulldown', schemeId: mid, dayIdx: 0 },
+                { exerciseId: 'ex_tricep_pushdown', schemeId: acc, dayIdx: 0 }
+              ]
+            },
+            {
+              id: 'preset_ul_l2',
+              name: 'Lower B — Deadlift Focus',
+              blocks: [
+                { exerciseId: 'ex_deadlift', schemeId: weeklyComp, dayIdx: 0 },
+                { exerciseId: 'ex_squat', schemeId: mainComp, dayIdx: 0 },
+                { exerciseId: 'ex_split_squat', schemeId: acc, dayIdx: 0 }
+              ]
+            }
+          ],
+          slots: ['preset_ul_u1', 'preset_ul_l1', 'preset_ul_u2', 'preset_ul_l2']
+        },
+        {
+          id: 'preset_abac',
+          name: 'Glute & Lower ABAC (4-Slot)',
+          badge: 'A·B·A·C',
+          desc: 'Strong Curves–style repeating Slot A (A → B → A → C).',
+          routines: [
+            {
+              id: 'preset_sc_a',
+              name: 'Workout A — Squat & Push',
+              blocks: [
+                { exerciseId: 'ex_squat', schemeId: mainComp, dayIdx: 0 },
+                { exerciseId: 'ex_db_bench', schemeId: mid, dayIdx: 0 },
+                { exerciseId: 'ex_db_row', schemeId: mid, dayIdx: 0 },
+                { exerciseId: 'ex_split_squat', schemeId: acc, dayIdx: 0 }
+              ]
+            },
+            {
+              id: 'preset_sc_b',
+              name: 'Workout B — Hinge & Pull',
+              blocks: [
+                { exerciseId: 'ex_rdl', schemeId: prilepinComp, dayIdx: 0 },
+                { exerciseId: 'ex_ohp', schemeId: mid, dayIdx: 0 },
+                { exerciseId: 'ex_lat_pulldown', schemeId: mid, dayIdx: 0 }
+              ]
+            },
+            {
+              id: 'preset_sc_c',
+              name: 'Workout C — Deadlift & Upper',
+              blocks: [
+                { exerciseId: 'ex_deadlift', schemeId: weeklyComp, dayIdx: 0 },
+                { exerciseId: 'ex_bench', schemeId: mid, dayIdx: 0 },
+                { exerciseId: 'ex_pullups', schemeId: mid, dayIdx: 0 }
+              ]
+            }
+          ],
+          slots: ['preset_sc_a', 'preset_sc_b', 'preset_sc_a', 'preset_sc_c']
+        },
+        {
+          id: 'preset_bro',
+          name: '5-Day Bro Split (5-Slot)',
+          badge: '5 DAYS',
+          desc: 'Dedicated Chest, Back, Legs, Shoulders, and Arms days.',
+          routines: [
+            {
+              id: 'preset_bro_chest',
+              name: 'Chest Day',
+              blocks: [
+                { exerciseId: 'ex_bench', schemeId: weeklyComp, dayIdx: 0 },
+                { exerciseId: 'ex_db_bench', schemeId: mid, dayIdx: 0 },
+                { exerciseId: 'ex_machine_chest', schemeId: acc, dayIdx: 0 }
+              ]
+            },
+            {
+              id: 'preset_bro_back',
+              name: 'Back Day',
+              blocks: [
+                { exerciseId: 'ex_pullups', schemeId: weeklyComp, dayIdx: 0 },
+                { exerciseId: 'ex_lat_pulldown', schemeId: mid, dayIdx: 0 },
+                { exerciseId: 'ex_db_row', schemeId: mid, dayIdx: 0 }
+              ]
+            },
+            {
+              id: 'preset_bro_legs',
+              name: 'Leg Day',
+              blocks: [
+                { exerciseId: 'ex_squat', schemeId: prilepinComp, dayIdx: 0 },
+                { exerciseId: 'ex_rdl', schemeId: mid, dayIdx: 0 },
+                { exerciseId: 'ex_split_squat', schemeId: acc, dayIdx: 0 }
+              ]
+            },
+            {
+              id: 'preset_bro_shoulders',
+              name: 'Shoulder Day',
+              blocks: [
+                { exerciseId: 'ex_ohp', schemeId: weeklyComp, dayIdx: 0 },
+                { exerciseId: 'ex_db_bench', schemeId: mid, dayIdx: 0 }
+              ]
+            },
+            {
+              id: 'preset_bro_arms',
+              name: 'Arms Day',
+              blocks: [
+                { exerciseId: 'ex_db_curl', schemeId: acc, dayIdx: 0 },
+                { exerciseId: 'ex_tricep_pushdown', schemeId: acc, dayIdx: 0 }
+              ]
+            }
+          ],
+          slots: ['preset_bro_chest', 'preset_bro_back', 'preset_bro_legs', 'preset_bro_shoulders', 'preset_bro_arms']
+        }
+      ];
+    }
+
+    function applyProgramPreset(presetId) {
+      const presets = getProgramPresetDefinitions(presetProgressionMode);
+      const preset = presets.find(p => p.id === presetId);
+      if (!preset) return;
+
+      if (!Array.isArray(state.savedRoutines)) state.savedRoutines = [];
+      // Filter blocks to exercises that actually exist in user's library (fallback safely to first available exercise)
+      const validExIds = new Set((state.exercises || []).map(e => e.id));
+      const fallbackExId = (state.exercises && state.exercises[0]) ? state.exercises[0].id : 'ex_bench';
+
+      preset.routines.forEach(pr => {
+        const cleanBlocks = pr.blocks
+          .filter(b => validExIds.has(b.exerciseId))
+          .map(b => ({ exerciseId: b.exerciseId, schemeId: b.schemeId, dayIdx: 0 }));
+        if (cleanBlocks.length === 0) {
+          cleanBlocks.push({ exerciseId: fallbackExId, schemeId: 'normal_3x8', dayIdx: 0 });
+        }
+        const existingIdx = state.savedRoutines.findIndex(r => r.id === pr.id);
+        const newRoutineObj = { id: pr.id, name: pr.name, blocks: cleanBlocks };
+        if (existingIdx >= 0) {
+          state.savedRoutines[existingIdx] = newRoutineObj;
+        } else {
+          state.savedRoutines.push(newRoutineObj);
+        }
+      });
+
+      state.programCycle = {
+        name: preset.name,
+        slots: preset.slots.slice(0, 7),
+        completedSlotIndices: [],
+        currentSlotIdx: 0
+      };
+      state.cycleWeeklyPendingKeys = {};
+      state.activeRoutineId = state.programCycle.slots[0];
+      isSetupEditMode = false;
+      setupEditDraft = null;
+      loadRoutineIntoActiveSession(state.activeRoutineId, false, true);
+      closeProgramCycleModal();
+      renderAll();
+      handleWriteToGoogleSheet(`Applied preset: ${preset.name}`);
+      showToast(`Loaded ${preset.name} (${presetProgressionMode})`, true);
+    }
+
+    function renderSetupProgramCycleSummary() {
+      const cyc = ensureProgramCycleValid();
+      const badgeEl = document.getElementById('setupCycleSlotCountBadge');
+      const subEl = document.getElementById('setupCycleSummaryText');
+      if (badgeEl) {
+        badgeEl.textContent = `${cyc.slots.length} ${cyc.slots.length === 1 ? 'slot' : 'slots'}`;
+      }
+      if (subEl) {
+        if (cyc.slots.length === 1) {
+          subEl.textContent = `${getShortRoutineLabel(cyc.slots[0])} · Repeats every workout`;
+        } else {
+          const chain = cyc.slots.map((id, idx) => `${idx === cyc.currentSlotIdx ? '▶' : ''}${getShortRoutineLabel(id)}`).join(' → ');
+          subEl.textContent = `${cyc.name}: ${chain}`;
+        }
+      }
+    }
+
+    function openProgramCycleModal() {
+      const cyc = ensureProgramCycleValid();
+      draftProgramCycle = JSON.parse(JSON.stringify(cyc));
+      const modal = document.getElementById('programCycleModal');
+      if (!modal) return;
+      const nameInput = document.getElementById('programCycleNameInput');
+      if (nameInput) nameInput.value = draftProgramCycle.name || 'My Cycle';
+      switchProgramCycleModalTab('custom');
+      renderProgramCycleSlotsEditor();
+      renderProgramPresetsList();
+      modal.classList.remove('hidden');
+    }
+
+    function closeProgramCycleModal() {
+      const modal = document.getElementById('programCycleModal');
+      if (modal) modal.classList.add('hidden');
+      draftProgramCycle = null;
+    }
+
+    function switchProgramCycleModalTab(tab) {
+      const customPanel = document.getElementById('cycleCustomPanel');
+      const presetsPanel = document.getElementById('cyclePresetsPanel');
+      const customBtn = document.getElementById('cycleTabCustomBtn');
+      const presetsBtn = document.getElementById('cycleTabPresetsBtn');
+      if (!customPanel || !presetsPanel) return;
+      if (tab === 'presets') {
+        customPanel.classList.add('hidden');
+        presetsPanel.classList.remove('hidden');
+        customBtn.className = 'py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition';
+        presetsBtn.className = 'py-2 rounded-xl text-xs font-bold bg-limeform-400 text-forest-950 transition';
+      } else {
+        presetsPanel.classList.add('hidden');
+        customPanel.classList.remove('hidden');
+        presetsBtn.className = 'py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition';
+        customBtn.className = 'py-2 rounded-xl text-xs font-bold bg-limeform-400 text-forest-950 transition';
+      }
+    }
+
+    function renderProgramCycleSlotsEditor() {
+      const listEl = document.getElementById('programCycleSlotsEditorList');
+      const addBtn = document.getElementById('addProgramCycleSlotBtn');
+      if (!listEl || !draftProgramCycle) return;
+      const routines = state.savedRoutines || [];
+      const doneSet = new Set(draftProgramCycle.completedSlotIndices || []);
+
+      listEl.innerHTML = draftProgramCycle.slots.map((rId, idx) => {
+        const isDone = doneSet.has(idx);
+        const isCur = idx === draftProgramCycle.currentSlotIdx;
+        const statusIcon = isDone ? '✓' : (isCur ? '▶' : '○');
+        const badgeCls = isCur
+          ? 'bg-limeform-400/20 text-limeform-400 border-limeform-400/50'
+          : (isDone ? 'bg-forest-800 text-limeform-400/70 border-forest-600' : 'bg-forest-950 text-slate-400 border-forest-700');
+
+        const optsHtml = routines.map(r => `<option value="${r.id}" ${r.id === rId ? 'selected' : ''}>${escapeHtml(r.name)}</option>`).join('');
+        return `
+          <div class="flex items-center gap-1.5 bg-forest-950 border border-forest-750 rounded-xl p-2">
+            <span class="px-2 py-1 rounded-lg border text-[10px] font-mono font-bold shrink-0 ${badgeCls}">${statusIcon} D${idx + 1}</span>
+            <select data-cycle-slot-select="${idx}" class="flex-1 min-w-0 bg-forest-900 border border-forest-600 rounded-lg px-2 py-1.5 text-xs font-semibold text-white">
+              ${optsHtml}
+            </select>
+            <button type="button" data-cycle-move-up="${idx}" ${idx === 0 ? 'disabled' : ''} class="px-2 py-1 rounded-lg bg-forest-800 text-xs text-slate-300 disabled:opacity-30">↑</button>
+            <button type="button" data-cycle-move-down="${idx}" ${idx === draftProgramCycle.slots.length - 1 ? 'disabled' : ''} class="px-2 py-1 rounded-lg bg-forest-800 text-xs text-slate-300 disabled:opacity-30">↓</button>
+            <button type="button" data-cycle-remove="${idx}" ${draftProgramCycle.slots.length <= 1 ? 'disabled' : ''} class="px-2 py-1 rounded-lg bg-red-950/60 border border-red-800/50 text-xs text-red-300 disabled:opacity-30">✕</button>
+          </div>
+        `;
+      }).join('');
+
+      if (addBtn) {
+        addBtn.disabled = draftProgramCycle.slots.length >= 7;
+        addBtn.textContent = draftProgramCycle.slots.length >= 7 ? 'Max 7 Slots Reached' : `+ Add Slot (${draftProgramCycle.slots.length}/7)`;
+      }
+
+      listEl.querySelectorAll('[data-cycle-slot-select]').forEach(sel => {
+        sel.addEventListener('change', e => {
+          const i = parseInt(sel.getAttribute('data-cycle-slot-select'), 10);
+          draftProgramCycle.slots[i] = e.target.value;
+        });
+      });
+      listEl.querySelectorAll('[data-cycle-move-up]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = parseInt(btn.getAttribute('data-cycle-move-up'), 10);
+          if (i > 0) {
+            const tmp = draftProgramCycle.slots[i - 1];
+            draftProgramCycle.slots[i - 1] = draftProgramCycle.slots[i];
+            draftProgramCycle.slots[i] = tmp;
+            renderProgramCycleSlotsEditor();
+          }
+        });
+      });
+      listEl.querySelectorAll('[data-cycle-move-down]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = parseInt(btn.getAttribute('data-cycle-move-down'), 10);
+          if (i < draftProgramCycle.slots.length - 1) {
+            const tmp = draftProgramCycle.slots[i + 1];
+            draftProgramCycle.slots[i + 1] = draftProgramCycle.slots[i];
+            draftProgramCycle.slots[i] = tmp;
+            renderProgramCycleSlotsEditor();
+          }
+        });
+      });
+      listEl.querySelectorAll('[data-cycle-remove]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = parseInt(btn.getAttribute('data-cycle-remove'), 10);
+          if (draftProgramCycle.slots.length <= 1) return;
+          draftProgramCycle.slots.splice(i, 1);
+          draftProgramCycle.completedSlotIndices = (draftProgramCycle.completedSlotIndices || [])
+            .filter(idx => idx !== i)
+            .map(idx => (idx > i ? idx - 1 : idx));
+          if (draftProgramCycle.currentSlotIdx >= draftProgramCycle.slots.length) {
+            draftProgramCycle.currentSlotIdx = 0;
+          }
+          renderProgramCycleSlotsEditor();
+        });
+      });
+    }
+
+    function renderProgramPresetsList() {
+      const container = document.getElementById('programPresetsList');
+      if (!container) return;
+      const presets = getProgramPresetDefinitions(presetProgressionMode);
+      container.innerHTML = presets.map(p => `
+        <div class="bg-forest-950 border border-forest-750 hover:border-limeform-400/50 rounded-2xl p-3 flex items-center justify-between gap-3 transition">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-white">${escapeHtml(p.name)}</span>
+              <span class="px-1.5 py-0.5 rounded bg-forest-800 text-[10px] font-mono text-limeform-400">${escapeHtml(p.badge)}</span>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(p.desc)}</div>
+          </div>
+          <button type="button" data-apply-preset="${p.id}" class="btn-lime !py-1.5 !px-3 !text-[11px] shrink-0">Use</button>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('[data-apply-preset]').forEach(btn => {
+        btn.addEventListener('click', () => applyProgramPreset(btn.getAttribute('data-apply-preset')));
+      });
+    }
+
+    // =========================================================================
     function renderTodayScreen() {
       const u = getUnitStr();
       const heroSel = document.getElementById('todayHeroLiftSelect');
@@ -4067,6 +4751,48 @@
         return `${e.name.split(' ')[0]} (${dayObj.shortDay})`;
       });
       document.getElementById('todayUpNextSub').textContent = names.join(' · ');
+
+      // Render compact Program Cycle Strip when 2+ slots are configured
+      const cyc = ensureProgramCycleValid();
+      const badgeEl = document.getElementById('todayUpNextBadge');
+      const stripWrap = document.getElementById('todayCycleStripWrap');
+      const statusTextEl = document.getElementById('todayCycleStatusText');
+      const slotsRowEl = document.getElementById('todayCycleSlotsRow');
+
+      if (cyc.slots.length > 1) {
+        if (badgeEl) {
+          badgeEl.textContent = `SLOT ${cyc.currentSlotIdx + 1} OF ${cyc.slots.length} · ${cyc.name.toUpperCase().slice(0, 18)}`;
+        }
+        if (stripWrap) stripWrap.classList.remove('hidden');
+        if (statusTextEl) {
+          statusTextEl.textContent = `CYCLE · ${cyc.completedSlotIndices.length}/${cyc.slots.length} DONE · TAP ANY SLOT TO SWITCH`;
+        }
+        if (slotsRowEl) {
+          const doneSet = new Set(cyc.completedSlotIndices);
+          slotsRowEl.innerHTML = cyc.slots.map((rId, idx) => {
+            const isDone = doneSet.has(idx);
+            const isCur = idx === cyc.currentSlotIdx;
+            const icon = isDone ? '✓' : (isCur ? '▶' : '○');
+            const cls = isCur
+              ? 'bg-limeform-400/20 border-limeform-400 text-limeform-300 font-bold'
+              : (isDone
+                ? 'bg-forest-800/80 border-forest-600 text-limeform-400/75 line-through decoration-limeform-400/40'
+                : 'bg-forest-900 border-forest-700 text-slate-300 hover:border-forest-500');
+            return `<button type="button" data-today-cycle-slot="${idx}" class="px-2.5 py-1 rounded-xl border text-[11px] transition ${cls}">${icon} D${idx + 1} · ${escapeHtml(getShortRoutineLabel(rId))}</button>`;
+          }).join('');
+
+          slotsRowEl.querySelectorAll('[data-today-cycle-slot]').forEach(btn => {
+            btn.addEventListener('click', e => {
+              e.stopPropagation();
+              const idx = parseInt(btn.getAttribute('data-today-cycle-slot'), 10);
+              selectProgramCycleSlot(idx, { showFeedback: true });
+            });
+          });
+        }
+      } else {
+        if (badgeEl) badgeEl.textContent = 'ACTIVE ROUTINE';
+        if (stripWrap) stripWrap.classList.add('hidden');
+      }
     }
 
     // =========================================================================
@@ -6179,6 +6905,7 @@
     function renderWorkoutSetupScreen() {
       const u = getUnitStr();
       const allSchemes = getAllSchemes();
+      renderSetupProgramCycleSummary();
 
       const routineSel = document.getElementById('savedRoutineSelect');
       const routines = state.savedRoutines || [];
@@ -7375,6 +8102,7 @@
           userPinnedSessionTime = (timeInputEl.value !== getCurrentTimeHHMM());
         });
       }
+      ensureProgramCycleValid();
       checkAndApplyWeeklyProgressionRollovers();
       setInterval(syncLiveSessionDateTimeInputs, 1000);
 
@@ -7426,6 +8154,72 @@
       document.getElementById('quickSettingsGearBtn').addEventListener('click', () => switchScreen('settings'));
       document.getElementById('todayGoProgressBtn').addEventListener('click', () => switchScreen('progress'));
       document.getElementById('todayUpNextCard').addEventListener('click', () => switchScreen('workout'));
+      const todayCycleSkipBtn = document.getElementById('todayCycleSkipBtn');
+      if (todayCycleSkipBtn) {
+        todayCycleSkipBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          skipCurrentCycleSlot();
+        });
+      }
+      const openProgramCycleModalBtn = document.getElementById('openProgramCycleModalBtn');
+      if (openProgramCycleModalBtn) openProgramCycleModalBtn.addEventListener('click', openProgramCycleModal);
+      const closeProgramCycleModalBtn = document.getElementById('closeProgramCycleModalBtn');
+      if (closeProgramCycleModalBtn) closeProgramCycleModalBtn.addEventListener('click', closeProgramCycleModal);
+      const cycleTabCustomBtn = document.getElementById('cycleTabCustomBtn');
+      if (cycleTabCustomBtn) cycleTabCustomBtn.addEventListener('click', () => switchProgramCycleModalTab('custom'));
+      const cycleTabPresetsBtn = document.getElementById('cycleTabPresetsBtn');
+      if (cycleTabPresetsBtn) cycleTabPresetsBtn.addEventListener('click', () => switchProgramCycleModalTab('presets'));
+      const presetModeSimpleBtn = document.getElementById('presetModeSimpleBtn');
+      const presetModePeriodizedBtn = document.getElementById('presetModePeriodizedBtn');
+      if (presetModeSimpleBtn && presetModePeriodizedBtn) {
+        presetModeSimpleBtn.addEventListener('click', () => {
+          presetProgressionMode = 'simple';
+          presetModeSimpleBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-limeform-400 text-forest-950';
+          presetModePeriodizedBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300';
+          renderProgramPresetsList();
+        });
+        presetModePeriodizedBtn.addEventListener('click', () => {
+          presetProgressionMode = 'periodized';
+          presetModePeriodizedBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-limeform-400 text-forest-950';
+          presetModeSimpleBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300';
+          renderProgramPresetsList();
+        });
+      }
+      const addProgramCycleSlotBtn = document.getElementById('addProgramCycleSlotBtn');
+      if (addProgramCycleSlotBtn) {
+        addProgramCycleSlotBtn.addEventListener('click', () => {
+          if (!draftProgramCycle || draftProgramCycle.slots.length >= 7) return;
+          const fallbackId = state.activeRoutineId || (state.savedRoutines[0] && state.savedRoutines[0].id);
+          draftProgramCycle.slots.push(fallbackId);
+          renderProgramCycleSlotsEditor();
+        });
+      }
+      const resetProgramCycleProgressBtn = document.getElementById('resetProgramCycleProgressBtn');
+      if (resetProgramCycleProgressBtn) {
+        resetProgramCycleProgressBtn.addEventListener('click', () => {
+          if (!draftProgramCycle) return;
+          draftProgramCycle.completedSlotIndices = [];
+          draftProgramCycle.currentSlotIdx = 0;
+          renderProgramCycleSlotsEditor();
+          showToast('Reset cycle progress to Slot 1');
+        });
+      }
+      const saveProgramCycleBtn = document.getElementById('saveProgramCycleBtn');
+      if (saveProgramCycleBtn) {
+        saveProgramCycleBtn.addEventListener('click', () => {
+          if (!draftProgramCycle) return;
+          const nameInput = document.getElementById('programCycleNameInput');
+          draftProgramCycle.name = (nameInput && nameInput.value.trim()) ? nameInput.value.trim() : 'My Cycle';
+          state.programCycle = JSON.parse(JSON.stringify(draftProgramCycle));
+          ensureProgramCycleValid();
+          state.activeRoutineId = state.programCycle.slots[state.programCycle.currentSlotIdx];
+          loadRoutineIntoActiveSession(state.activeRoutineId, false, false);
+          closeProgramCycleModal();
+          renderAll();
+          handleWriteToGoogleSheet('Updated Program Cycle');
+          showToast(`Saved cycle (${state.programCycle.slots.length} ${state.programCycle.slots.length === 1 ? 'slot' : 'slots'})`, true);
+        });
+      }
       document.getElementById('todayEditSetupLink').addEventListener('click', () => switchScreen('programs'));
       document.getElementById('goToWorkoutSetupBtn').addEventListener('click', () => switchScreen('programs'));
       document.getElementById('setupGoToLogBtn').addEventListener('click', () => switchScreen('workout'));
@@ -7668,7 +8462,8 @@
             isSetupEditMode = false;
             setupEditDraft = null;
             state.savedRoutines = state.savedRoutines.filter(r => r.id !== rId);
-            loadRoutineIntoActiveSession(state.savedRoutines[0].id);
+            ensureProgramCycleValid();
+            loadRoutineIntoActiveSession(state.programCycle.slots[state.programCycle.currentSlotIdx] || state.savedRoutines[0].id);
             renderAll();
             handleWriteToGoogleSheet('Deleted routine');
             showToast('Deleted routine');
@@ -8363,14 +9158,14 @@
                 shouldAdvanceNow = true;
               }
             } else if (cadence === 'weekly') {
-              // Weekly wave (5/3/1 BBB, RPT, GVT): only advances if all prescribed sets were completed!
+              // Weekly wave (5/3/1 BBB, etc.): advances immediately if lift appears <=1× in the active cycle,
+              // or waits cleanly for the cycle wrap if it appears 2+ times in the cycle (so delayed workouts never skip weeks!)
               if (completedAllPrescribedSets) {
                 if (!state.exerciseWeeklyProgress) state.exerciseWeeklyProgress = {};
+                if (!state.cycleWeeklyPendingKeys) state.cycleWeeklyPendingKeys = {};
                 const progKey = `${ex.id}_${blk.schemeId}`;
                 const curWeekStr = getIsoWeekYear(todayStr);
-
-                // Check if exercise is scheduled multiple times across saved routines in the same week
-                const isMultiDayInWeek = (state.savedRoutines || []).filter(r => (r.blocks || []).some(b => b.exerciseId === ex.id)).length > 1;
+                const appearancesInCycle = countExerciseSchemeInCycle(ex.id, blk.schemeId);
 
                 state.exerciseWeeklyProgress[progKey] = {
                   isoWeek: curWeekStr,
@@ -8379,10 +9174,15 @@
                   advancedForNewWeek: false
                 };
 
-                // If lift appears once per week, advance it immediately for next week's session!
-                // If it appears multiple times per week, keep it on the current week until the calendar week rolls over.
-                if (!isMultiDayInWeek) {
+                if (appearancesInCycle <= 1) {
                   shouldAdvanceNow = true;
+                  delete state.cycleWeeklyPendingKeys[progKey];
+                } else {
+                  state.cycleWeeklyPendingKeys[progKey] = {
+                    exerciseId: ex.id,
+                    schemeId: blk.schemeId,
+                    dayIdx: curDayIdx
+                  };
                 }
               }
             }
@@ -8390,13 +9190,8 @@
             if (shouldAdvanceNow) {
               const nextDayIdx = (curDayIdx + 1) % totalDays;
               blk.dayIdx = nextDayIdx;
-              ex.defaultDayIdx = nextDayIdx;
-
-              const activeR = getActiveRoutineTemplate();
-              if (activeR && activeR.blocks) {
-                const matchBlock = activeR.blocks.find(b => b.exerciseId === blk.exerciseId && b.schemeId === blk.schemeId);
-                if (matchBlock) matchBlock.dayIdx = nextDayIdx;
-              }
+              // Rolling DUP & multi-slot sync: advance dayIdx across ALL routines sharing (exerciseId, schemeId)
+              syncDayIdxAcrossAllRoutines(blk.exerciseId, blk.schemeId, nextDayIdx);
             }
           }
 
@@ -8405,9 +9200,13 @@
         });
 
         // Clear any stashed unfinished session for this routine now that it's finished
-        if (state.unfinishedSessionsByRoutine && state.unfinishedSessionsByRoutine[state.activeRoutineId]) {
-          delete state.unfinishedSessionsByRoutine[state.activeRoutineId];
+        const finishedRoutineId = state.activeRoutineId;
+        if (state.unfinishedSessionsByRoutine && state.unfinishedSessionsByRoutine[finishedRoutineId]) {
+          delete state.unfinishedSessionsByRoutine[finishedRoutineId];
         }
+
+        // Advance Delayed-Workout Program Cycle queue (wraps cleanly when all slots are completed)
+        const cycleAdvance = advanceProgramCycleAfterFinish(finishedRoutineId);
 
         state.draftSessionNote = '';
         if (document.getElementById('workoutSessionNoteInput')) {
@@ -8418,12 +9217,17 @@
         syncLiveSessionDateTimeInputs();
         state.workoutInProgress = false;
         state.selectedCalendarDate = todayStr;
-        // Rebuild 02 Log cleanly from the saved 04 Setup routine template (clearing any today-only swaps or off-day toggles)
+        // Rebuild 02 Log cleanly from the next queued routine template
         loadRoutineIntoActiveSession(state.activeRoutineId, false, true);
         handleWriteToGoogleSheet(`Finished ${routineName} (${committedSetsCount} sets)`);
         renderAll();
         switchScreen('progress');
-        showToast(`Saved ${committedSetsCount} checked set(s) to 03 Records`, true);
+        const nextHint = cycleAdvance.totalSlots > 1
+          ? (cycleAdvance.wrappedCycle
+            ? ` · Cycle complete! Next: Slot 1 (${getShortRoutineLabel(cycleAdvance.nextRoutineId)})`
+            : ` · Up next: Slot ${cycleAdvance.nextSlotIdx + 1} (${getShortRoutineLabel(cycleAdvance.nextRoutineId)})`)
+          : '';
+        showToast(`Saved ${committedSetsCount} checked set(s)${nextHint}`, true);
       }
 
       document.getElementById('finishAndSyncWorkoutBtn').addEventListener('click', () => {
