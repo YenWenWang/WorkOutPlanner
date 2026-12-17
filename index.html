@@ -602,7 +602,7 @@
           <section id="screen-programs" class="app-screen hidden space-y-4">
             <div class="flex items-end justify-between">
               <div>
-                <div class="kicker-text">ROUTINES &amp; MOVEMENTS</div>
+                <div class="kicker-text">WEEKLY PROGRAMS &amp; LIBRARIES</div>
                 <h2 class="font-display text-3xl font-bold text-white mt-1">Workout setup.</h2>
               </div>
               <button type="button" id="setupGoToLogBtn" class="btn-lime">
@@ -610,7 +610,7 @@
               </button>
             </div>
 
-            <!-- Always-Unlocked Libraries Bar (Edit, Add & Delete Schemes or Lifts without touching Setup/Log) -->
+            <!-- Libraries Bar: Schemes & Lifts -->
             <div class="grid grid-cols-2 gap-2.5">
               <button type="button" id="openSchemesPageBtn" class="form-card hover:border-limeform-400/60 p-3 flex items-center justify-between text-xs font-bold text-white cursor-pointer transition">
                 <span>📐 Scheme Library</span>
@@ -622,67 +622,55 @@
               </button>
             </div>
 
-            <!-- Compact Program Cycle Launcher (1–7 slots, Delayed-Workout Queue & Presets) -->
-            <button type="button" id="openProgramCycleModalBtn" class="w-full form-card hover:border-limeform-400/60 p-3.5 flex items-center justify-between gap-3 text-left cursor-pointer transition">
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-white">🔄 Program Cycle</span>
-                  <span id="setupCycleSlotCountBadge" class="px-2 py-0.5 rounded-md bg-forest-800 border border-forest-600 text-[10px] font-mono text-limeform-400">1 slot</span>
-                </div>
-                <div id="setupCycleSummaryText" class="text-[11px] text-slate-400 truncate mt-0.5">Single setup · Repeats every workout</div>
-              </div>
-              <span class="text-xs font-semibold text-limeform-400 shrink-0">Edit / Presets →</span>
-            </button>
-
-            <!-- Routine Selector & Edit / Confirm Lock Bar -->
+            <!-- HERO: Weekly Program Selector & Lock / Edit / Confirm Bar (Routines merged directly into Days!) -->
             <div class="form-card p-4 space-y-3">
-              <!-- Edit / Confirm Mode Banner -->
               <div class="flex items-center justify-between gap-2 bg-forest-900 border border-forest-700 rounded-xl px-3 py-2">
                 <div class="min-w-0">
-                  <div id="setupLockStatusBadge" class="text-xs font-bold text-slate-200">🔒 Setup Locked (View Only)</div>
-                  <div id="setupLockStatusSub" class="text-[10px] text-slate-400">Tap Edit to modify movements, schemes, or 1RMs</div>
+                  <div id="cycleLockStatusBadge" class="text-xs font-bold text-slate-200">🔒 Program Locked (View Only)</div>
+                  <div id="cycleLockStatusSub" class="text-[10px] text-slate-400">Tap Edit to modify days, movements, or schemes</div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" id="enterSetupEditModeBtn" class="btn-lime !py-1.5 !px-3 !text-xs">
-                    ✎ Edit Setup
+                  <button type="button" id="enterCycleEditModeBtn" class="btn-lime !py-1.5 !px-3 !text-xs">
+                    ✎ Edit Program
                   </button>
-                  <button type="button" id="cancelSetupEditBtn" class="hidden btn-pill !py-1.5 !px-2.5 !text-xs">
+                  <button type="button" id="cancelCycleEditBtn" class="hidden btn-pill !py-1.5 !px-2.5 !text-xs">
                     ✕ Cancel
                   </button>
-                  <button type="button" id="confirmSetupEditBtn" class="hidden btn-lime !py-1.5 !px-3 !text-xs">
+                  <button type="button" id="confirmCycleEditBtn" class="hidden btn-lime !py-1.5 !px-3 !text-xs">
                     ✓ Confirm
                   </button>
                 </div>
               </div>
 
               <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-300">Routine</span>
-                <span class="text-[11px] text-slate-400" id="savedRoutinesCountLabel">4 routines</span>
-              </div>
-
-              <div class="flex items-center gap-2">
-                <select id="savedRoutineSelect" class="flex-1 bg-forest-900 border border-forest-600 rounded-xl px-3 py-2 text-xs font-bold text-white cursor-pointer"></select>
-                <button type="button" id="deleteSavedRoutineBtn" class="btn-danger !py-2 !px-2.5 shrink-0" title="Delete routine">🗑️</button>
-              </div>
-
-              <div id="setupEditableHeaderControls" class="space-y-2.5 pt-1 border-t border-forest-800">
                 <div class="flex items-center gap-2">
-                  <input id="setupSessionNameInput" type="text" value="Push — Chest, Shoulders & Triceps" placeholder="Routine name" class="flex-1 bg-forest-900 border border-forest-600 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-limeform-400" />
-                  <button type="button" id="saveCurrentRoutineBtn" class="hidden btn-lime !py-2 !px-3 shrink-0">
-                    <span>💾 Save Routine</span>
-                  </button>
+                  <span class="text-xs font-bold text-slate-300">Weekly Program</span>
+                  <span id="setupCycleSlotCountBadge" class="px-2 py-0.5 rounded-md bg-forest-800 border border-forest-600 text-[10px] font-mono text-limeform-400">3 days</span>
                 </div>
+                <span class="text-[11px] text-slate-400" id="savedCyclesCountLabel">4 programs</span>
+              </div>
 
+              <div class="flex items-center gap-1.5">
+                <select id="savedCycleSelect" class="flex-1 min-w-0 bg-forest-900 border border-forest-600 rounded-xl px-3 py-2 text-xs font-bold text-white cursor-pointer"></select>
+                <button type="button" id="createNewCycleBtn" class="btn-pill !py-2 !px-3 !text-xs shrink-0" title="Create a new weekly program">+ New</button>
+                <button type="button" id="deleteSavedCycleBtn" class="btn-danger !py-2 !px-2.5 shrink-0" title="Delete weekly program">🗑️</button>
+              </div>
+
+              <!-- Editable Program Controls (only visible in Edit mode) -->
+              <div id="cycleEditableHeaderControls" class="hidden space-y-2.5 pt-2 border-t border-forest-800">
                 <div>
-                  <button type="button" id="openAddExerciseModalBtn" class="btn-pill w-full !py-2">
-                    <span>+ Add Movement to Routine</span>
+                  <input id="programCycleNameInput" type="text" placeholder="Weekly program name" class="w-full bg-forest-900 border border-forest-600 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-limeform-400" />
+                </div>
+                <div>
+                  <button type="button" id="addProgramCycleSlotBtn" class="btn-pill w-full !py-2 !text-xs">
+                    <span>+ Add Day (max 7)</span>
                   </button>
                 </div>
               </div>
             </div>
 
-            <!-- Compact Per-Exercise Cards -->
-            <div id="workoutSetupExercisesList" class="space-y-3">
+            <!-- Day Cards (Clean View-Only cards when locked; full Day + Movement editor when unlocked) -->
+            <div id="programCycleSlotsEditorList" class="space-y-3">
               <!-- Populated by JS -->
             </div>
           </section>
@@ -691,18 +679,55 @@
                04B DEDICATED SCHEMES PAGE (SEPARATE PAGE FOR SAVED & NEW SCHEMES)
                =============================================================== -->
           <section id="screen-schemes" class="app-screen hidden space-y-4">
-            <div class="flex items-end justify-between">
+            <div class="flex items-end justify-between gap-2">
               <div>
                 <div class="kicker-text">SET &amp; REP PRESCRIPTIONS</div>
                 <h2 class="font-display text-3xl font-bold text-white mt-1">Schemes.</h2>
               </div>
-              <button type="button" id="backToWorkoutSetupBtn" class="btn-pill !border-limeform-400/50 !text-limeform-400">
-                <span>← Back to Setup</span>
+              <button type="button" id="backToWorkoutSetupBtn" class="btn-pill !py-2 !px-3 !text-xs">
+                <span>← Back</span>
               </button>
             </div>
 
-            <!-- Create / Edit Multi-Day / Multi-Stage Scheme Card -->
-            <div id="schemeBuilderCard" class="form-card p-4 space-y-3.5">
+            <!-- Unified Scheme Selector & Lock / Edit / Confirm Card (Matches Weekly Program & Routines) -->
+            <div class="form-card p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2 bg-forest-900 border border-forest-700 rounded-xl px-3 py-2">
+                <div class="min-w-0">
+                  <div id="schemeLockStatusBadge" class="text-xs font-bold text-slate-200">🔒 Scheme Locked (View Only)</div>
+                  <div id="schemeLockStatusSub" class="text-[10px] text-slate-400">Tap Edit to customize stages, %1RM, or cadence</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" id="enterSchemeEditModeBtn" class="btn-lime !py-1.5 !px-3 !text-xs">
+                    ✎ Edit Scheme
+                  </button>
+                  <button type="button" id="cancelSchemeEditTopBtn" class="hidden btn-pill !py-1.5 !px-2.5 !text-xs">
+                    ✕ Cancel
+                  </button>
+                  <button type="button" id="confirmSchemeEditTopBtn" class="hidden btn-lime !py-1.5 !px-3 !text-xs">
+                    ✓ Confirm
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-300">Scheme</span>
+                <span class="text-[11px] text-slate-400" id="savedSchemesCountLabel">13 schemes</span>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <select id="savedSchemeSelect" class="flex-1 min-w-0 bg-forest-900 border border-forest-600 rounded-xl px-3 py-2 text-xs font-bold text-white cursor-pointer"></select>
+                <button type="button" id="createNewSchemeTopBtn" class="btn-pill !py-2 !px-3 !text-xs shrink-0" title="Create a new custom scheme">+ New</button>
+                <button type="button" id="resetSelectedSchemeBtn" class="hidden btn-pill !py-2 !px-2.5 !text-xs !text-amber-300 shrink-0" title="Reset built-in scheme to default">↺</button>
+                <button type="button" id="deleteSelectedSchemeBtn" class="btn-danger !py-2 !px-2.5 shrink-0" title="Delete scheme">🗑️</button>
+              </div>
+
+              <button type="button" id="useSelectedSchemeForBlockBtn" class="hidden btn-lime w-full !py-2 !text-xs">
+                ✓ Use This Scheme
+              </button>
+            </div>
+
+            <!-- Create / Edit Multi-Day / Multi-Stage Scheme Card (shown only in Edit mode) -->
+            <div id="schemeBuilderCard" class="hidden form-card p-4 space-y-3.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span id="schemeBuilderHeaderTitle" class="text-xs font-bold text-limeform-400 uppercase tracking-wider">Create Custom Scheme</span>
@@ -773,10 +798,9 @@
               </button>
             </div>
 
-            <!-- Saved Schemes Library -->
-            <div class="form-card p-4 space-y-2.5">
-              <div class="text-xs font-bold text-slate-300">Saved Schemes Library</div>
-              <div id="programCardsGrid" class="space-y-2">
+            <!-- Selected Scheme Info (View-Only, matches Weekly Program & Routines) -->
+            <div id="schemeViewOnlyContainer" class="space-y-2.5">
+              <div id="programCardsGrid" class="space-y-2.5">
                 <!-- Populated by JS -->
               </div>
             </div>
@@ -791,7 +815,7 @@
                 <div class="kicker-text">EXERCISE DATABASE</div>
                 <h2 class="font-display text-3xl font-bold text-white mt-1">Lift Library.</h2>
               </div>
-              <button type="button" id="backFromLiftsToSetupBtn" class="btn-pill">
+              <button type="button" id="backFromLiftsToSetupBtn" class="btn-pill !py-2 !px-3 !text-xs">
                 <span>← Back</span>
               </button>
             </div>
@@ -1282,53 +1306,22 @@
   <!-- =====================================================================
        MODAL 5: "ARE YOU SURE?" WIPE CONFIRMATION DIALOG
        ===================================================================== -->
-  <!-- Program Cycle & Presets Modal -->
-  <div id="programCycleModal" class="fixed inset-0 z-50 hidden bg-forest-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-lg max-h-[88vh] overflow-y-auto bg-forest-900 border border-forest-600 rounded-3xl p-5 space-y-4 shadow-2xl">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <div class="kicker-text">DELAYED-WORKOUT QUEUE &amp; ROLLING DUP</div>
-          <h3 class="font-display text-xl font-bold text-white mt-0.5">Program Cycle (1–7 Slots)</h3>
-          <p class="text-[11px] text-slate-400 mt-1">Not locked to calendar weekdays. Missed workouts stay queued until done, and multi-day DUP schemes roll automatically across slots.</p>
-        </div>
-        <button type="button" id="closeProgramCycleModalBtn" class="btn-pill !py-1.5 !px-3 !text-xs shrink-0">✕</button>
+  <!-- Unsaved Edits Navigation Guard Modal (prevents losing edits when clicking away) -->
+  <div id="unsavedEditsGuardModal" class="fixed inset-0 z-[80] hidden bg-forest-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-forest-900 border-2 border-amber-400/60 rounded-3xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl">⚠️</span>
+        <h3 class="text-lg font-bold text-white">Unsaved Edits</h3>
       </div>
-
-      <!-- Mode Switch: Custom Cycle vs 1-Tap Presets -->
-      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-forest-950 border border-forest-750">
-        <button type="button" id="cycleTabCustomBtn" class="py-2 rounded-xl text-xs font-bold bg-limeform-400 text-forest-950 transition">My Cycle Slots</button>
-        <button type="button" id="cycleTabPresetsBtn" class="py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition">1-Tap Presets</button>
-      </div>
-
-      <!-- Panel A: Custom 1-7 Slot Editor -->
-      <div id="cycleCustomPanel" class="space-y-3">
-        <div class="flex items-center gap-2">
-          <input id="programCycleNameInput" type="text" placeholder="Cycle name (e.g. Upper / Lower)" class="flex-1 bg-forest-950 border border-forest-600 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-limeform-400" />
-          <button type="button" id="resetProgramCycleProgressBtn" class="btn-pill !py-2 !px-3 !text-[11px] shrink-0" title="Reset completed checkmarks">↺ Reset</button>
+      <p id="unsavedEditsGuardMsg" class="text-xs text-slate-300 leading-relaxed">
+        You have unconfirmed edits. Confirm or cancel your edits before leaving this screen.
+      </p>
+      <div class="space-y-2 pt-1">
+        <button type="button" id="unsavedGuardConfirmBtn" class="btn-lime w-full !py-2.5 !text-xs">✓ Confirm Edits &amp; Leave</button>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="unsavedGuardStayBtn" class="btn-pill !py-2 !text-xs !justify-center">Keep Editing</button>
+          <button type="button" id="unsavedGuardDiscardBtn" class="btn-danger !py-2 !text-xs !justify-center">✕ Discard &amp; Leave</button>
         </div>
-
-        <div id="programCycleSlotsEditorList" class="space-y-2"></div>
-
-        <div class="flex items-center justify-between gap-2 pt-1">
-          <button type="button" id="addProgramCycleSlotBtn" class="btn-pill flex-1 !py-2 !text-xs">+ Add Slot (max 7)</button>
-          <button type="button" id="saveProgramCycleBtn" class="btn-lime !py-2 !px-4 !text-xs">✓ Save Cycle</button>
-        </div>
-      </div>
-
-      <!-- Panel B: 1-Tap Program Presets -->
-      <div id="cyclePresetsPanel" class="hidden space-y-3">
-        <div class="flex items-center justify-between gap-2 bg-forest-950 border border-forest-750 rounded-2xl p-3">
-          <div>
-            <div class="text-xs font-bold text-white">Progression Style</div>
-            <div class="text-[10px] text-slate-400">Simple uses 3×5–3×10; Periodized adds Rolling DUP &amp; 5/3/1</div>
-          </div>
-          <div class="inline-flex rounded-xl bg-forest-900 border border-forest-700 p-0.5 shrink-0">
-            <button type="button" id="presetModeSimpleBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-limeform-400 text-forest-950">Simple</button>
-            <button type="button" id="presetModePeriodizedBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300">Periodized</button>
-          </div>
-        </div>
-
-        <div id="programPresetsList" class="space-y-2"></div>
       </div>
     </div>
   </div>
@@ -1453,6 +1446,53 @@
         <input id="customEx1Rm" type="number" step="2.5" placeholder="Direct 1RM (optional — leave blank to auto-estimate −15%)" class="w-full bg-forest-900 border border-forest-600 rounded-xl px-3 py-2.5 font-mono text-white" />
         <button id="saveCustomMovementBtn" type="button" class="btn-lime w-full !py-3">
           💾 Save &amp; Add to Routine
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Scheme Modal (mirrors New Custom Movement modal — stays right in place!) -->
+  <div id="customSchemeModal" class="fixed inset-0 z-50 hidden bg-forest-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="phone-shell rounded-[32px] max-w-md w-full p-5 space-y-3.5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">New custom scheme</h3>
+        <button id="closeCustomSchemeModalBtn" type="button" class="btn-pill !px-2.5 !py-1">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <input id="modalSchemeNameInput" type="text" placeholder="Scheme name (e.g. Hepburn 8×2, 3-Week Wave)" class="w-full bg-forest-900 border border-forest-600 rounded-xl px-3 py-2.5 font-bold text-white focus:outline-none focus:border-limeform-400" />
+        <div class="flex items-center justify-between bg-forest-900 border border-forest-700 rounded-xl px-3 py-2">
+          <span class="text-[11px] text-slate-300 font-medium">Auto-advance:</span>
+          <select id="modalSchemeCadenceSelect" class="bg-forest-850 border border-forest-600 rounded-lg px-2 py-1 text-limeform-400 font-semibold text-[11px] cursor-pointer">
+            <option value="single" selected>Single stage (Fixed)</option>
+            <option value="weekly">Weekly wave (New week)</option>
+            <option value="session">Every session (D1 → D2 → D3)</option>
+            <option value="stage_pass">Performance stage (On fail)</option>
+          </select>
+        </div>
+        <div class="space-y-2 bg-forest-850/70 border border-forest-750 rounded-xl p-3">
+          <div class="flex items-center justify-between gap-2">
+            <div id="modalSchemeDayTabs" class="flex flex-wrap gap-1"></div>
+            <button type="button" id="modalSchemeAddDayBtn" class="btn-pill !py-1 !px-2 !text-[10px] shrink-0">+ Stage</button>
+          </div>
+          <div class="grid grid-cols-12 gap-2 items-center">
+            <div class="col-span-8">
+              <input id="modalSchemeDayLabelInput" type="text" placeholder="Stage label (e.g. Day 1: Heavy)" class="w-full bg-forest-900 border border-forest-600 rounded-lg px-2.5 py-1.5 text-xs text-white font-semibold focus:outline-none focus:border-limeform-400" />
+            </div>
+            <div class="col-span-4">
+              <button type="button" id="modalSchemeDeloadToggleBtn" class="w-full py-1.5 px-2 rounded-lg border text-[10px] font-mono font-semibold border-forest-600 bg-forest-900 text-slate-300 cursor-pointer">1RM Day ✓</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-12 text-[9px] font-mono uppercase tracking-wider text-slate-400 pt-1">
+            <div class="col-span-3">SET</div>
+            <div class="col-span-4 text-center">% 1RM</div>
+            <div class="col-span-4 text-center">REPS</div>
+            <div class="col-span-1"></div>
+          </div>
+          <div id="modalSchemeSetRows" class="space-y-1.5 max-h-44 overflow-y-auto pr-0.5"></div>
+          <button type="button" id="modalSchemeAddSetBtn" class="btn-pill w-full !py-1.5 !text-[11px]">+ Add Set</button>
+        </div>
+        <button id="saveCustomSchemeModalBtn" type="button" class="btn-lime w-full !py-3">
+          💾 Save &amp; Assign Scheme
         </button>
       </div>
     </div>
@@ -2098,12 +2138,11 @@
       logMode: 'routine',
       sessionTitle: 'Push — Chest, Shoulders & Triceps',
       activeRoutineId: 'routine_push',
-      programCycle: {
-        name: 'My Cycle',
-        slots: ['routine_push'],
-        completedSlotIndices: [],
-        currentSlotIdx: 0
-      },
+      activeCycleId: 'starter_v2_ppl_abc',
+      starterCyclesSeeded: false,
+      starterCyclesSeededV2: false,
+      savedCycles: [],
+      programCycle: null,
       cycleWeeklyPendingKeys: {},
       unit: 'kg',
       estimationMode: 'program_pct',
@@ -3426,6 +3465,20 @@
       );
     }
 
+    function findRoutineOrProgramDayById(dayId) {
+      if (state.programCycle && Array.isArray(state.programCycle.days)) {
+        const hit = state.programCycle.days.find(d => d.id === dayId);
+        if (hit) return hit;
+      }
+      for (const cyc of (state.savedCycles || [])) {
+        if (Array.isArray(cyc.days)) {
+          const hit = cyc.days.find(d => d.id === dayId);
+          if (hit) return hit;
+        }
+      }
+      return (state.savedRoutines || []).find(item => item.id === dayId) || null;
+    }
+
     function loadRoutineIntoActiveSession(routineId, preserveCustomTitle = false, forceFresh = false) {
       if (!state.unfinishedSessionsByRoutine) state.unfinishedSessionsByRoutine = {};
       // Stash current unfinished session before switching away
@@ -3436,7 +3489,8 @@
         };
       }
 
-      const r = (state.savedRoutines || []).find(item => item.id === routineId) || state.savedRoutines[0];
+      const activeDays = (state.programCycle && Array.isArray(state.programCycle.days)) ? state.programCycle.days : [];
+      const r = findRoutineOrProgramDayById(routineId) || activeDays[0] || (state.savedRoutines && state.savedRoutines[0]);
       if (!r) return;
       state.activeRoutineId = r.id;
 
@@ -4008,10 +4062,93 @@
     // =========================================================================
     // NAVIGATION & GLOBAL TOP BAR
     // =========================================================================
-    function switchScreen(screenId) {
-      if (state.activeScreen === 'programs' && screenId !== 'programs' && screenId !== 'schemes' && screenId !== 'lifts') {
-        isSetupEditMode = false;
-        setupEditDraft = null;
+    let pendingGuardedScreen = null;
+
+    function getActiveEditModeInfo() {
+      if (typeof isCycleEditMode !== 'undefined' && isCycleEditMode && state.activeScreen === 'programs') {
+        return {
+          key: 'cycle',
+          label: 'Weekly Program',
+          confirm: () => confirmCycleEditMode(),
+          cancel: () => cancelCycleEditMode()
+        };
+      }
+      if (typeof isSetupEditMode !== 'undefined' && isSetupEditMode && state.activeScreen === 'routines') {
+        return {
+          key: 'routine',
+          label: 'Routine',
+          confirm: () => confirmSetupEditMode(),
+          cancel: () => cancelSetupEditMode()
+        };
+      }
+      if (typeof isSchemeEditMode !== 'undefined' && isSchemeEditMode && state.activeScreen === 'schemes') {
+        return {
+          key: 'scheme',
+          label: 'Scheme',
+          confirm: () => {
+            const btn = document.getElementById('saveNewCustomSchemeBtn');
+            if (btn) btn.click();
+            isSchemeEditMode = false;
+            renderSchemesPage();
+          },
+          cancel: () => setSchemeEditMode(false)
+        };
+      }
+      if (typeof editingLiftLibId !== 'undefined' && editingLiftLibId && state.activeScreen === 'lifts') {
+        return {
+          key: 'lift',
+          label: 'Lift',
+          confirm: () => {
+            const btn = document.getElementById('saveLiftLibBtn');
+            if (btn) btn.click();
+          },
+          cancel: () => {
+            if (typeof cancelLiftLibEditMode === 'function') cancelLiftLibEditMode();
+            else editingLiftLibId = null;
+          }
+        };
+      }
+      return null;
+    }
+
+    function openUnsavedEditsGuard(targetScreen, activeEdit) {
+      pendingGuardedScreen = targetScreen;
+      const msgEl = document.getElementById('unsavedEditsGuardMsg');
+      if (msgEl) {
+        msgEl.textContent = `You have unconfirmed edits in your ${activeEdit.label}. Confirm or cancel your edits before leaving.`;
+      }
+      const modal = document.getElementById('unsavedEditsGuardModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.style.display = 'flex';
+      }
+    }
+
+    function closeUnsavedEditsGuard() {
+      pendingGuardedScreen = null;
+      const modal = document.getElementById('unsavedEditsGuardModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.style.display = '';
+      }
+    }
+
+    function switchScreen(screenId, { bypassEditGuard = false } = {}) {
+      if (!bypassEditGuard && screenId !== state.activeScreen) {
+        const activeEdit = getActiveEditModeInfo();
+        const isIntentionalSchemePicker = activeEdit && activeEdit.key === 'cycle' && screenId === 'schemes' && pendingSchemeAssignMode === 'program';
+        if (activeEdit && !isIntentionalSchemePicker) {
+          openUnsavedEditsGuard(screenId, activeEdit);
+          return;
+        }
+      }
+
+      if (state.activeScreen === 'programs' && screenId !== 'programs' && !(screenId === 'schemes' && pendingSchemeAssignMode === 'program')) {
+        isCycleEditMode = false;
+        cycleEditDraft = null;
+      }
+      if (state.activeScreen === 'schemes' && screenId !== 'schemes') {
+        isSchemeEditMode = false;
       }
       state.activeScreen = screenId;
       document.querySelectorAll('.app-screen').forEach(el => el.classList.add('hidden'));
@@ -4020,7 +4157,7 @@
 
       document.querySelectorAll('.screen-nav-btn').forEach(btn => {
         const s = btn.getAttribute('data-screen');
-        const active = s === screenId || ((screenId === 'schemes' || screenId === 'lifts') && s === 'programs');
+        const active = s === screenId || ((screenId === 'routines' || screenId === 'schemes' || screenId === 'lifts') && s === 'programs');
         if (btn.classList.contains('flex')) {
           if (active) {
             btn.className = 'screen-nav-btn w-full flex items-center gap-4 px-5 py-3.5 rounded-2xl bg-cream-100 text-forest-950 font-semibold text-sm transition shadow-md cursor-pointer';
@@ -4074,96 +4211,440 @@
     // =========================================================================
     // 01 TODAY SCREEN
     // =========================================================================
-    // PROGRAM CYCLE (1-7 SLOTS), DELAYED-WORKOUT QUEUE & ROLLING DUP
+    // WEEKLY PROGRAMS (MERGED ROUTINES + 1–7 DAYS, DELAYED QUEUE & ROLLING DUP)
     // =========================================================================
-    let presetProgressionMode = 'simple'; // 'simple' | 'periodized'
-    let draftProgramCycle = null;
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
-    function ensureProgramCycleValid() {
-      const routines = Array.isArray(state.savedRoutines) ? state.savedRoutines : [];
-      const validIds = new Set(routines.map(r => r.id));
-      const fallbackId = (state.activeRoutineId && validIds.has(state.activeRoutineId))
-        ? state.activeRoutineId
-        : (routines[0] ? routines[0].id : 'routine_push');
+    let isCycleEditMode = false;
+    let cycleEditDraft = null;
+    let pendingSchemeAssignDayIdx = null;
+    let customLiftCycleTarget = null;
 
-      if (!state.programCycle || typeof state.programCycle !== 'object') {
-        state.programCycle = {
-          name: 'My Cycle',
-          slots: [fallbackId],
+    function buildFourStarterWeeklyPrograms() {
+      const validExIds = new Set((state.exercises || []).map(e => e.id));
+      const fallbackExId = (state.exercises && state.exercises[0]) ? state.exercises[0].id : 'ex_bench';
+      const cleanBlocks = blocks => {
+        const filtered = blocks
+          .filter(b => validExIds.has(b.exerciseId))
+          .map(b => ({ exerciseId: b.exerciseId, schemeId: b.schemeId, dayIdx: 0 }));
+        return filtered.length ? filtered : [{ exerciseId: fallbackExId, schemeId: 'normal_3x8', dayIdx: 0 }];
+      };
+
+      const fbBlocks = () => cleanBlocks([
+        { exerciseId: 'ex_squat', schemeId: 'dup_3day' },
+        { exerciseId: 'ex_bench', schemeId: 'dup_3day' },
+        { exerciseId: 'ex_pullups', schemeId: 'wendler_bbb' },
+        { exerciseId: 'ex_rdl', schemeId: 'normal_3x8' },
+        { exerciseId: 'ex_ohp', schemeId: 'normal_3x8' }
+      ]);
+      const pushBlocks = () => cleanBlocks([
+        { exerciseId: 'ex_bench', schemeId: 'normal_3x5' },
+        { exerciseId: 'ex_ohp', schemeId: 'prilepin_optimal' },
+        { exerciseId: 'ex_db_bench', schemeId: 'normal_3x8' },
+        { exerciseId: 'ex_tricep_pushdown', schemeId: 'normal_3x10' }
+      ]);
+      const pullBlocks = () => cleanBlocks([
+        { exerciseId: 'ex_pullups', schemeId: 'wendler_bbb' },
+        { exerciseId: 'ex_lat_pulldown', schemeId: 'normal_3x8' },
+        { exerciseId: 'ex_db_row', schemeId: 'normal_3x8' },
+        { exerciseId: 'ex_db_curl', schemeId: 'normal_3x10' }
+      ]);
+      const legsBlocks = () => cleanBlocks([
+        { exerciseId: 'ex_squat', schemeId: 'prilepin_optimal' },
+        { exerciseId: 'ex_rdl', schemeId: 'normal_3x8' },
+        { exerciseId: 'ex_split_squat', schemeId: 'normal_3x10' }
+      ]);
+      const upperBlocks = () => cleanBlocks([
+        { exerciseId: 'ex_bench', schemeId: 'dup_3day' },
+        { exerciseId: 'ex_pullups', schemeId: 'normal_3x8' },
+        { exerciseId: 'ex_ohp', schemeId: 'prilepin_optimal' },
+        { exerciseId: 'ex_db_row', schemeId: 'normal_3x8' }
+      ]);
+      const lowerSquatBlocks = () => cleanBlocks([
+        { exerciseId: 'ex_squat', schemeId: 'dup_3day' },
+        { exerciseId: 'ex_rdl', schemeId: 'normal_3x8' },
+        { exerciseId: 'ex_split_squat', schemeId: 'normal_3x10' }
+      ]);
+      const lowerDeadliftBlocks = () => cleanBlocks([
+        { exerciseId: 'ex_deadlift', schemeId: 'wendler_bbb' },
+        { exerciseId: 'ex_squat', schemeId: 'dup_3day' },
+        { exerciseId: 'ex_split_squat', schemeId: 'normal_3x10' }
+      ]);
+
+      return [
+        {
+          id: 'prog_fb_aaa',
+          name: 'Full Body (A · A · A)',
+          days: [
+            { id: 'prog_fb_aaa_d1', name: 'Full Body A', blocks: fbBlocks() },
+            { id: 'prog_fb_aaa_d2', name: 'Full Body A', blocks: fbBlocks() },
+            { id: 'prog_fb_aaa_d3', name: 'Full Body A', blocks: fbBlocks() }
+          ],
           completedSlotIndices: [],
           currentSlotIdx: 0
-        };
+        },
+        {
+          id: 'prog_ppl_abc',
+          name: 'Push / Pull / Legs (A · B · C)',
+          days: [
+            { id: 'prog_ppl_d1', name: 'Push — Chest, Shoulders & Triceps', blocks: pushBlocks() },
+            { id: 'prog_ppl_d2', name: 'Pull — Back & Biceps', blocks: pullBlocks() },
+            { id: 'prog_ppl_d3', name: 'Legs — Quads, Hamstrings & Glutes', blocks: legsBlocks() }
+          ],
+          completedSlotIndices: [],
+          currentSlotIdx: 0
+        },
+        {
+          id: 'prog_ul_abab',
+          name: 'Upper / Lower (A · B · A · B)',
+          days: [
+            { id: 'prog_ul_d1', name: 'Upper A', blocks: upperBlocks() },
+            { id: 'prog_ul_d2', name: 'Lower A', blocks: lowerSquatBlocks() },
+            { id: 'prog_ul_d3', name: 'Upper B', blocks: upperBlocks() },
+            { id: 'prog_ul_d4', name: 'Lower B', blocks: lowerSquatBlocks() }
+          ],
+          completedSlotIndices: [],
+          currentSlotIdx: 0
+        },
+        {
+          id: 'prog_ul_abac',
+          name: 'Upper / Lower Powerbuilding (A · B · A · C)',
+          days: [
+            { id: 'prog_pb_d1', name: 'Upper A', blocks: upperBlocks() },
+            { id: 'prog_pb_d2', name: 'Lower A — Squat Focus', blocks: lowerSquatBlocks() },
+            { id: 'prog_pb_d3', name: 'Upper B', blocks: upperBlocks() },
+            { id: 'prog_pb_d4', name: 'Lower B — Deadlift Focus', blocks: lowerDeadliftBlocks() }
+          ],
+          completedSlotIndices: [],
+          currentSlotIdx: 0
+        }
+      ];
+    }
+
+    function migrateToMergedProgramsV3() {
+      if (state.mergedProgramsV3) return;
+      if (!Array.isArray(state.savedCycles)) state.savedCycles = [];
+      const legacyRoutines = Array.isArray(state.savedRoutines) ? state.savedRoutines : [];
+      const defaultLegacyRoutineIds = new Set([
+        'routine_push', 'routine_pull', 'routine_legs', 'routine_upper', 'routine_fullbody', 'routine_lower_hinge',
+        'preset_fb_a', 'preset_fb_b', 'preset_ppl_push', 'preset_ppl_pull', 'preset_ppl_legs',
+        'preset_ul_u1', 'preset_ul_l1', 'preset_ul_u2', 'preset_ul_l2',
+        'preset_sc_a', 'preset_sc_b', 'preset_sc_c',
+        'preset_bro_chest', 'preset_bro_back', 'preset_bro_legs', 'preset_bro_shoulders', 'preset_bro_arms'
+      ]);
+      const oldStarterCycleIds = new Set([
+        'cycle_default', 'starter_preset_fb_ab', 'starter_preset_ppl', 'starter_preset_ul',
+        'starter_preset_abac', 'starter_preset_bro',
+        'starter_v2_fb_aaa', 'starter_v2_ppl_abc', 'starter_v2_ul_abab', 'starter_v2_ul_abac'
+      ]);
+
+      const starterIds = new Set(['prog_fb_aaa', 'prog_ppl_abc', 'prog_ul_abab', 'prog_ul_abac']);
+      const migratedCustomPrograms = [];
+      state.savedCycles.forEach((cyc, cIdx) => {
+        if (!cyc || oldStarterCycleIds.has(cyc.id) || starterIds.has(cyc.id)) return;
+        const cleanName = (cyc.name || '').trim();
+        if (/^my cycle(\s*\(\d+d\))?$/i.test(cleanName)) return;
+        if (Array.isArray(cyc.days) && cyc.days.length > 0) {
+          migratedCustomPrograms.push(cyc);
+          return;
+        }
+        const days = (Array.isArray(cyc.slots) ? cyc.slots : []).map((rId, dIdx) => {
+          const r = legacyRoutines.find(x => x.id === rId);
+          return {
+            id: `${cyc.id}_d${dIdx + 1}`,
+            name: r ? r.name : `Day ${dIdx + 1}`,
+            blocks: r && Array.isArray(r.blocks) ? JSON.parse(JSON.stringify(r.blocks)) : []
+          };
+        }).filter(d => d.blocks.length > 0);
+        if (days.length > 0) {
+          migratedCustomPrograms.push({
+            id: cyc.id || `prog_migrated_${cIdx}`,
+            name: cyc.name || 'My Program',
+            days,
+            completedSlotIndices: cyc.completedSlotIndices || [],
+            currentSlotIdx: cyc.currentSlotIdx || 0
+          });
+        }
+      });
+
+      const customLegacyRoutines = legacyRoutines.filter(r => r && !defaultLegacyRoutineIds.has(r.id) && Array.isArray(r.blocks) && r.blocks.length > 0);
+      if (customLegacyRoutines.length > 0 && migratedCustomPrograms.length === 0) {
+        migratedCustomPrograms.push({
+          id: 'prog_my_imported',
+          name: customLegacyRoutines.length === 1 ? customLegacyRoutines[0].name : 'My Custom Program',
+          days: customLegacyRoutines.slice(0, 7).map((r, i) => ({
+            id: r.id || `prog_imp_d${i + 1}`,
+            name: r.name || `Day ${i + 1}`,
+            blocks: JSON.parse(JSON.stringify(r.blocks))
+          })),
+          completedSlotIndices: [],
+          currentSlotIdx: 0
+        });
       }
+
+      const starters = buildFourStarterWeeklyPrograms();
+      state.savedCycles = [...migratedCustomPrograms, ...starters];
+      if (!state.savedCycles.some(c => c.id === state.activeCycleId)) {
+        state.activeCycleId = migratedCustomPrograms.length > 0 ? migratedCustomPrograms[0].id : 'prog_ppl_abc';
+      }
+      state.mergedProgramsV3 = true;
+      state.starterCyclesSeeded = true;
+      state.starterCyclesSeededV2 = true;
+    }
+
+    function sanitizeProgramObject(cyc, fallbackIdx = 0) {
+      const obj = (cyc && typeof cyc === 'object') ? cyc : {};
+      if (!obj.id || typeof obj.id !== 'string') obj.id = `prog_${Date.now()}_${fallbackIdx}`;
+      if (!obj.name || typeof obj.name !== 'string') obj.name = 'Weekly Program';
+      const fallbackExId = (state.exercises && state.exercises[0]) ? state.exercises[0].id : 'ex_bench';
+
+      if (!Array.isArray(obj.days) || obj.days.length === 0) {
+        const legacyRoutines = Array.isArray(state.savedRoutines) ? state.savedRoutines : [];
+        obj.days = (Array.isArray(obj.slots) && obj.slots.length > 0 ? obj.slots : [null]).slice(0, 7).map((rId, dIdx) => {
+          const r = rId ? legacyRoutines.find(x => x.id === rId) : null;
+          return {
+            id: `${obj.id}_d${dIdx + 1}`,
+            name: r ? r.name : `Day ${dIdx + 1}`,
+            blocks: (r && Array.isArray(r.blocks) && r.blocks.length > 0)
+              ? JSON.parse(JSON.stringify(r.blocks))
+              : [{ exerciseId: fallbackExId, schemeId: 'normal_3x8', dayIdx: 0 }]
+          };
+        });
+      }
+
+      obj.days = obj.days.slice(0, 7).map((d, dIdx) => {
+        const dayObj = (d && typeof d === 'object') ? d : {};
+        if (!dayObj.id || typeof dayObj.id !== 'string') dayObj.id = `${obj.id}_d${dIdx + 1}_${Date.now()}`;
+        if (!dayObj.name || typeof dayObj.name !== 'string') dayObj.name = `Day ${dIdx + 1}`;
+        if (!Array.isArray(dayObj.blocks) || dayObj.blocks.length === 0) {
+          dayObj.blocks = [{ exerciseId: fallbackExId, schemeId: 'normal_3x8', dayIdx: 0 }];
+        }
+        return dayObj;
+      });
+
+      obj.slots = obj.days.map(d => d.id);
+
+      const doneSet = new Set(
+        (Array.isArray(obj.completedSlotIndices) ? obj.completedSlotIndices : [])
+          .filter(i => Number.isInteger(i) && i >= 0 && i < obj.days.length)
+      );
+      obj.completedSlotIndices = Array.from(doneSet).sort((a, b) => a - b);
+
+      let curIdx = Number.isInteger(obj.currentSlotIdx) ? obj.currentSlotIdx : 0;
+      if (curIdx < 0 || curIdx >= obj.days.length) curIdx = 0;
+      obj.currentSlotIdx = curIdx;
+      return obj;
+    }
+
+    function ensureProgramCycleValid() {
       if (!state.cycleWeeklyPendingKeys || typeof state.cycleWeeklyPendingKeys !== 'object') {
         state.cycleWeeklyPendingKeys = {};
       }
-
-      let slots = Array.isArray(state.programCycle.slots)
-        ? state.programCycle.slots.filter(id => validIds.has(id)).slice(0, 7)
-        : [];
-      if (slots.length === 0) slots = [fallbackId];
-      state.programCycle.slots = slots;
-
-      const doneSet = new Set(
-        (Array.isArray(state.programCycle.completedSlotIndices) ? state.programCycle.completedSlotIndices : [])
-          .filter(i => Number.isInteger(i) && i >= 0 && i < slots.length)
-      );
-      state.programCycle.completedSlotIndices = Array.from(doneSet).sort((a, b) => a - b);
-
-      let curIdx = Number.isInteger(state.programCycle.currentSlotIdx) ? state.programCycle.currentSlotIdx : 0;
-      if (curIdx < 0 || curIdx >= slots.length) curIdx = 0;
-      state.programCycle.currentSlotIdx = curIdx;
-
-      if (!state.programCycle.name || typeof state.programCycle.name !== 'string') {
-        state.programCycle.name = 'My Cycle';
+      migrateToMergedProgramsV3();
+      if (!Array.isArray(state.savedCycles) || state.savedCycles.length === 0) {
+        state.savedCycles = buildFourStarterWeeklyPrograms();
       }
-      return state.programCycle;
+      state.savedCycles = state.savedCycles.map((c, idx) => sanitizeProgramObject(c, idx));
+
+      let activeCycle = state.savedCycles.find(c => c.id === state.activeCycleId);
+      if (!activeCycle) {
+        activeCycle = state.savedCycles[0];
+        state.activeCycleId = activeCycle.id;
+      }
+      state.programCycle = activeCycle;
+      if (!activeCycle.days.some(d => d.id === state.activeRoutineId)) {
+        state.activeRoutineId = activeCycle.days[activeCycle.currentSlotIdx].id;
+      }
+      return activeCycle;
     }
 
-    function getShortRoutineLabel(routineId) {
-      const r = (state.savedRoutines || []).find(x => x.id === routineId);
-      if (!r || !r.name) return 'Routine';
-      const head = r.name.split('—')[0].split('-')[0].trim();
+    function getShortRoutineLabel(dayId) {
+      const d = findRoutineOrProgramDayById(dayId);
+      if (!d || !d.name) return 'Day';
+      const head = d.name.split('—')[0].split('-')[0].trim();
       return head.length > 16 ? (head.slice(0, 15).trim() + '…') : head;
+    }
+
+    function switchActiveCycleById(cycleId, { showFeedback = true } = {}) {
+      ensureProgramCycleValid();
+      const target = state.savedCycles.find(c => c.id === cycleId);
+      if (!target) return;
+      state.activeCycleId = target.id;
+      state.programCycle = target;
+      const targetDay = target.days[target.currentSlotIdx] || target.days[0];
+      state.activeRoutineId = targetDay.id;
+      loadRoutineIntoActiveSession(state.activeRoutineId, false, false);
+      saveState();
+      renderAll();
+      handleWriteToGoogleSheet(`Switched program: ${target.name}`);
+      if (showFeedback) showToast(`Active program: ${target.name}`);
+    }
+
+    function beginCycleEditMode() {
+      const cyc = ensureProgramCycleValid();
+      isCycleEditMode = true;
+      cycleEditDraft = JSON.parse(JSON.stringify(cyc));
+      renderSetupProgramCycleSummary();
+    }
+
+    function cancelCycleEditMode() {
+      isCycleEditMode = false;
+      cycleEditDraft = null;
+      pendingSchemeAssignDayIdx = null;
+      customLiftCycleTarget = null;
+      renderSetupProgramCycleSummary();
+      showToast('Cancelled program edits');
+    }
+
+    function confirmCycleEditMode() {
+      if (!isCycleEditMode || !cycleEditDraft) return;
+      const nameInput = document.getElementById('programCycleNameInput');
+      cycleEditDraft.name = (nameInput && nameInput.value.trim()) ? nameInput.value.trim() : 'Weekly Program';
+
+      const cleanProgram = {
+        id: cycleEditDraft.id,
+        name: cycleEditDraft.name,
+        days: JSON.parse(JSON.stringify(cycleEditDraft.days)),
+        slots: cycleEditDraft.days.map(d => d.id),
+        completedSlotIndices: cycleEditDraft.completedSlotIndices || [],
+        currentSlotIdx: Math.min(cycleEditDraft.currentSlotIdx || 0, Math.max(0, cycleEditDraft.days.length - 1))
+      };
+
+      cleanProgram.days.forEach(day => {
+        (day.blocks || []).forEach(b => {
+          const ex = getExerciseById(b.exerciseId);
+          if (ex) {
+            ex.defaultScheme = b.schemeId;
+            ex.defaultDayIdx = b.dayIdx || 0;
+          }
+        });
+      });
+
+      const idx = state.savedCycles.findIndex(c => c.id === cleanProgram.id);
+      if (idx >= 0) {
+        state.savedCycles[idx] = cleanProgram;
+      } else {
+        state.savedCycles.push(cleanProgram);
+      }
+
+      isCycleEditMode = false;
+      cycleEditDraft = null;
+      pendingSchemeAssignDayIdx = null;
+      customLiftCycleTarget = null;
+      ensureProgramCycleValid();
+      state.activeRoutineId = state.programCycle.days[state.programCycle.currentSlotIdx].id;
+      loadRoutineIntoActiveSession(state.activeRoutineId, false, true);
+      saveState();
+      renderAll();
+      handleWriteToGoogleSheet(`Saved weekly program: ${state.programCycle.name}`);
+      showToast(`Saved "${state.programCycle.name}"`, true);
+    }
+
+    function createNewBlankCycle() {
+      ensureProgramCycleValid();
+      const defaultEx = (state.exercises && state.exercises[0]) ? state.exercises[0].id : 'ex_bench';
+      const count = state.savedCycles.length + 1;
+      const newProgId = 'prog_custom_' + Date.now();
+      const newDayId = newProgId + '_d1';
+      const newCycle = {
+        id: newProgId,
+        name: `Weekly Program ${count}`,
+        days: [
+          {
+            id: newDayId,
+            name: 'Day 1',
+            blocks: [{ exerciseId: defaultEx, schemeId: 'normal_3x8', dayIdx: 0 }]
+          }
+        ],
+        slots: [newDayId],
+        completedSlotIndices: [],
+        currentSlotIdx: 0
+      };
+      state.savedCycles.push(newCycle);
+      state.activeCycleId = newCycle.id;
+      state.programCycle = newCycle;
+      state.activeRoutineId = newDayId;
+      loadRoutineIntoActiveSession(newDayId, false, false);
+      beginCycleEditMode();
+      renderAll();
+      handleWriteToGoogleSheet(`Created weekly program: ${newCycle.name}`);
+      showToast(`Created "${newCycle.name}" — add days & movements, then tap ✓ Confirm`);
+    }
+
+    function deleteActiveCycle() {
+      if (!isCycleEditMode) {
+        showToast('Tap ✎ Edit Program first');
+        return;
+      }
+      const cyc = ensureProgramCycleValid();
+      if (state.savedCycles.length <= 1) {
+        showToast('Keep at least 1 weekly program');
+        return;
+      }
+      requestRemovalConfirmation(
+        'Delete weekly program?',
+        `Delete "${cyc.name}"? Your workout logs and 1RMs in 03 Records will not be affected.`,
+        '🗑️ Delete Program',
+        () => {
+          isCycleEditMode = false;
+          cycleEditDraft = null;
+          state.savedCycles = state.savedCycles.filter(c => c.id !== cyc.id);
+          state.activeCycleId = state.savedCycles[0].id;
+          ensureProgramCycleValid();
+          state.activeRoutineId = state.programCycle.days[state.programCycle.currentSlotIdx].id;
+          loadRoutineIntoActiveSession(state.activeRoutineId, false, false);
+          saveState();
+          renderAll();
+          handleWriteToGoogleSheet(`Deleted weekly program: ${cyc.name}`);
+          showToast(`Deleted "${cyc.name}"`);
+        }
+      );
     }
 
     function selectProgramCycleSlot(slotIdx, { showFeedback = false, toastPrefix = 'Switched to' } = {}) {
       const cyc = ensureProgramCycleValid();
-      if (slotIdx < 0 || slotIdx >= cyc.slots.length) return;
+      if (slotIdx < 0 || slotIdx >= cyc.days.length) return;
       cyc.currentSlotIdx = slotIdx;
-      const targetRoutineId = cyc.slots[slotIdx];
-      loadRoutineIntoActiveSession(targetRoutineId, false, false);
+      const targetDay = cyc.days[slotIdx];
+      loadRoutineIntoActiveSession(targetDay.id, false, false);
       saveState();
       renderAll();
       if (showFeedback) {
-        showToast(`${toastPrefix} Slot ${slotIdx + 1}: ${getShortRoutineLabel(targetRoutineId)}`);
+        showToast(`${toastPrefix} Day ${slotIdx + 1}: ${getShortRoutineLabel(targetDay.id)}`);
       }
     }
 
     function skipCurrentCycleSlot() {
       const cyc = ensureProgramCycleValid();
-      if (cyc.slots.length <= 1) return;
+      if (cyc.days.length <= 1) return;
       const doneSet = new Set(cyc.completedSlotIndices);
       let nextIdx = -1;
-      for (let offset = 1; offset < cyc.slots.length; offset++) {
-        const cand = (cyc.currentSlotIdx + offset) % cyc.slots.length;
+      for (let offset = 1; offset < cyc.days.length; offset++) {
+        const cand = (cyc.currentSlotIdx + offset) % cyc.days.length;
         if (!doneSet.has(cand)) {
           nextIdx = cand;
           break;
         }
       }
-      if (nextIdx === -1) {
-        nextIdx = (cyc.currentSlotIdx + 1) % cyc.slots.length;
-      }
+      if (nextIdx === -1) nextIdx = (cyc.currentSlotIdx + 1) % cyc.days.length;
       selectProgramCycleSlot(nextIdx, { showFeedback: true, toastPrefix: 'Skipped to' });
     }
 
     function syncDayIdxAcrossAllRoutines(exerciseId, schemeId, nextDayIdx) {
-      (state.savedRoutines || []).forEach(routine => {
-        (routine.blocks || []).forEach(b => {
-          if (b.exerciseId === exerciseId && b.schemeId === schemeId) {
-            b.dayIdx = nextDayIdx;
-          }
+      (state.savedCycles || []).forEach(cyc => {
+        (cyc.days || []).forEach(day => {
+          (day.blocks || []).forEach(b => {
+            if (b.exerciseId === exerciseId && b.schemeId === schemeId) {
+              b.dayIdx = nextDayIdx;
+            }
+          });
         });
       });
       const ex = getExerciseById(exerciseId);
@@ -4173,25 +4654,23 @@
     function countExerciseSchemeInCycle(exerciseId, schemeId) {
       const cyc = ensureProgramCycleValid();
       let count = 0;
-      cyc.slots.forEach(rId => {
-        const r = (state.savedRoutines || []).find(x => x.id === rId);
-        if (r && (r.blocks || []).some(b => b.exerciseId === exerciseId && b.schemeId === schemeId)) {
+      cyc.days.forEach(day => {
+        if ((day.blocks || []).some(b => b.exerciseId === exerciseId && b.schemeId === schemeId)) {
           count += 1;
         }
       });
       return count;
     }
 
-    function advanceProgramCycleAfterFinish(finishedRoutineId) {
+    function advanceProgramCycleAfterFinish(finishedDayId) {
       const cyc = ensureProgramCycleValid();
       let finishedSlotIdx = cyc.currentSlotIdx;
-      if (cyc.slots[finishedSlotIdx] !== finishedRoutineId) {
+      if (!cyc.days[finishedSlotIdx] || cyc.days[finishedSlotIdx].id !== finishedDayId) {
         const doneSet = new Set(cyc.completedSlotIndices);
-        const matchUnfinished = cyc.slots.findIndex((id, idx) => id === finishedRoutineId && !doneSet.has(idx));
-        if (matchUnfinished >= 0) {
-          finishedSlotIdx = matchUnfinished;
-        } else {
-          const matchAny = cyc.slots.findIndex(id => id === finishedRoutineId);
+        const matchUnfinished = cyc.days.findIndex((d, idx) => d.id === finishedDayId && !doneSet.has(idx));
+        if (matchUnfinished >= 0) finishedSlotIdx = matchUnfinished;
+        else {
+          const matchAny = cyc.days.findIndex(d => d.id === finishedDayId);
           if (matchAny >= 0) finishedSlotIdx = matchAny;
         }
       }
@@ -4202,15 +4681,12 @@
       }
 
       let wrappedCycle = false;
-      if (cyc.completedSlotIndices.length >= cyc.slots.length) {
-        // Full cycle completed — wrap around cleanly!
+      if (cyc.completedSlotIndices.length >= cyc.days.length) {
         wrappedCycle = true;
         cyc.completedSlotIndices = [];
         cyc.currentSlotIdx = 0;
 
-        // Advance any multi-frequency weekly-cadence lifts waiting for cycle wrap
-        const pendingKeys = Object.keys(state.cycleWeeklyPendingKeys || {});
-        pendingKeys.forEach(progKey => {
+        Object.keys(state.cycleWeeklyPendingKeys || {}).forEach(progKey => {
           const entry = state.cycleWeeklyPendingKeys[progKey];
           if (!entry) return;
           const scObj = getScheme(entry.schemeId);
@@ -4222,11 +4698,10 @@
         });
         state.cycleWeeklyPendingKeys = {};
       } else {
-        // Queue next uncompleted slot (delayed workouts stay queued until done!)
         const doneSet = new Set(cyc.completedSlotIndices);
         let nextIdx = 0;
-        for (let offset = 1; offset <= cyc.slots.length; offset++) {
-          const cand = (finishedSlotIdx + offset) % cyc.slots.length;
+        for (let offset = 1; offset <= cyc.days.length; offset++) {
+          const cand = (finishedSlotIdx + offset) % cyc.days.length;
           if (!doneSet.has(cand)) {
             nextIdx = cand;
             break;
@@ -4235,445 +4710,327 @@
         cyc.currentSlotIdx = nextIdx;
       }
 
-      const nextRoutineId = cyc.slots[cyc.currentSlotIdx];
-      state.activeRoutineId = nextRoutineId;
-      return { wrappedCycle, nextSlotIdx: cyc.currentSlotIdx, nextRoutineId, totalSlots: cyc.slots.length };
-    }
-
-    function getProgramPresetDefinitions(mode = 'simple') {
-      const isPer = mode === 'periodized';
-      const mainComp = isPer ? 'dup_3day' : 'normal_3x5';
-      const weeklyComp = isPer ? 'wendler_bbb' : 'normal_3x5';
-      const prilepinComp = isPer ? 'prilepin_optimal' : 'normal_3x5';
-      const secComp = isPer ? 'gzclp_t2' : 'normal_3x8';
-      const acc = 'normal_3x10';
-      const mid = 'normal_3x8';
-
-      return [
-        {
-          id: 'preset_single',
-          name: 'Single Full Body (1-Slot)',
-          badge: '1 DAY',
-          desc: 'One repeating setup every session—zero extra slots.',
-          routines: [
-            {
-              id: 'preset_fb_single',
-              name: 'Full Body — Core Lifts',
-              blocks: [
-                { exerciseId: 'ex_squat', schemeId: mainComp, dayIdx: 0 },
-                { exerciseId: 'ex_bench', schemeId: mainComp, dayIdx: 0 },
-                { exerciseId: 'ex_pullups', schemeId: isPer ? weeklyComp : mid, dayIdx: 0 },
-                { exerciseId: 'ex_rdl', schemeId: mid, dayIdx: 0 },
-                { exerciseId: 'ex_ohp', schemeId: mid, dayIdx: 0 }
-              ]
-            }
-          ],
-          slots: ['preset_fb_single']
-        },
-        {
-          id: 'preset_fb_ab',
-          name: 'Full Body A / B (2-Slot)',
-          badge: '2 DAYS',
-          desc: 'Alternating A & B full-body sessions; great for 2–3×/week.',
-          routines: [
-            {
-              id: 'preset_fb_a',
-              name: 'Full Body A — Squat & Bench',
-              blocks: [
-                { exerciseId: 'ex_squat', schemeId: prilepinComp, dayIdx: 0 },
-                { exerciseId: 'ex_bench', schemeId: mainComp, dayIdx: 0 },
-                { exerciseId: 'ex_db_row', schemeId: mid, dayIdx: 0 },
-                { exerciseId: 'ex_tricep_pushdown', schemeId: acc, dayIdx: 0 }
-              ]
-            },
-            {
-              id: 'preset_fb_b',
-              name: 'Full Body B — Hinge & OHP',
-              blocks: [
-                { exerciseId: 'ex_deadlift', schemeId: weeklyComp, dayIdx: 0 },
-                { exerciseId: 'ex_ohp', schemeId: prilepinComp, dayIdx: 0 },
-                { exerciseId: 'ex_pullups', schemeId: mid, dayIdx: 0 },
-                { exerciseId: 'ex_db_curl', schemeId: acc, dayIdx: 0 }
-              ]
-            }
-          ],
-          slots: ['preset_fb_a', 'preset_fb_b']
-        },
-        {
-          id: 'preset_ppl',
-          name: 'Push / Pull / Legs (3-Slot)',
-          badge: '3 DAYS',
-          desc: 'Classic 3-way split rotating smoothly regardless of weekdays.',
-          routines: [
-            {
-              id: 'preset_ppl_push',
-              name: 'Push — Chest, Shoulders & Triceps',
-              blocks: [
-                { exerciseId: 'ex_bench', schemeId: weeklyComp, dayIdx: 0 },
-                { exerciseId: 'ex_ohp', schemeId: prilepinComp, dayIdx: 0 },
-                { exerciseId: 'ex_db_bench', schemeId: mid, dayIdx: 0 },
-                { exerciseId: 'ex_tricep_pushdown', schemeId: acc, dayIdx: 0 }
-              ]
-            },
-            {
-              id: 'preset_ppl_pull',
-              name: 'Pull — Back & Biceps',
-              blocks: [
-                { exerciseId: 'ex_pullups', schemeId: weeklyComp, dayIdx: 0 },
-                { exerciseId: 'ex_lat_pulldown', schemeId: mid, dayIdx: 0 },
-                { exerciseId: 'ex_db_row', schemeId: mid, dayIdx: 0 },
-                { exerciseId: 'ex_db_curl', schemeId: acc, dayIdx: 0 }
-              ]
-            },
-            {
-              id: 'preset_ppl_legs',
-              name: 'Legs — Quads, Hamstrings & Glutes',
-              blocks: [
-                { exerciseId: 'ex_squat', schemeId: prilepinComp, dayIdx: 0 },
-                { exerciseId: 'ex_rdl', schemeId: secComp, dayIdx: 0 },
-                { exerciseId: 'ex_split_squat', schemeId: acc, dayIdx: 0 }
-              ]
-            }
-          ],
-          slots: ['preset_ppl_push', 'preset_ppl_pull', 'preset_ppl_legs']
-        },
-        {
-          id: 'preset_ul',
-          name: 'Upper / Lower (4-Slot)',
-          badge: '4 DAYS',
-          desc: isPer
-            ? 'Upper A, Lower A, Upper B, Lower B with Rolling DUP across slots.'
-            : 'Upper A, Lower A, Upper B, Lower B balanced 2×/cycle frequency.',
-          routines: [
-            {
-              id: 'preset_ul_u1',
-              name: 'Upper A — Bench & Pull-ups',
-              blocks: [
-                { exerciseId: 'ex_bench', schemeId: mainComp, dayIdx: 0 },
-                { exerciseId: 'ex_pullups', schemeId: mainComp, dayIdx: 0 },
-                { exerciseId: 'ex_ohp', schemeId: mid, dayIdx: 0 },
-                { exerciseId: 'ex_db_curl', schemeId: acc, dayIdx: 0 }
-              ]
-            },
-            {
-              id: 'preset_ul_l1',
-              name: 'Lower A — Squat Focus',
-              blocks: [
-                { exerciseId: 'ex_squat', schemeId: mainComp, dayIdx: 0 },
-                { exerciseId: 'ex_rdl', schemeId: mid, dayIdx: 0 },
-                { exerciseId: 'ex_split_squat', schemeId: acc, dayIdx: 0 }
-              ]
-            },
-            {
-              id: 'preset_ul_u2',
-              name: 'Upper B — OHP & Rows',
-              blocks: [
-                { exerciseId: 'ex_bench', schemeId: mainComp, dayIdx: 0 },
-                { exerciseId: 'ex_db_row', schemeId: mid, dayIdx: 0 },
-                { exerciseId: 'ex_lat_pulldown', schemeId: mid, dayIdx: 0 },
-                { exerciseId: 'ex_tricep_pushdown', schemeId: acc, dayIdx: 0 }
-              ]
-            },
-            {
-              id: 'preset_ul_l2',
-              name: 'Lower B — Deadlift Focus',
-              blocks: [
-                { exerciseId: 'ex_deadlift', schemeId: weeklyComp, dayIdx: 0 },
-                { exerciseId: 'ex_squat', schemeId: mainComp, dayIdx: 0 },
-                { exerciseId: 'ex_split_squat', schemeId: acc, dayIdx: 0 }
-              ]
-            }
-          ],
-          slots: ['preset_ul_u1', 'preset_ul_l1', 'preset_ul_u2', 'preset_ul_l2']
-        },
-        {
-          id: 'preset_abac',
-          name: 'Glute & Lower ABAC (4-Slot)',
-          badge: 'A·B·A·C',
-          desc: 'Strong Curves–style repeating Slot A (A → B → A → C).',
-          routines: [
-            {
-              id: 'preset_sc_a',
-              name: 'Workout A — Squat & Push',
-              blocks: [
-                { exerciseId: 'ex_squat', schemeId: mainComp, dayIdx: 0 },
-                { exerciseId: 'ex_db_bench', schemeId: mid, dayIdx: 0 },
-                { exerciseId: 'ex_db_row', schemeId: mid, dayIdx: 0 },
-                { exerciseId: 'ex_split_squat', schemeId: acc, dayIdx: 0 }
-              ]
-            },
-            {
-              id: 'preset_sc_b',
-              name: 'Workout B — Hinge & Pull',
-              blocks: [
-                { exerciseId: 'ex_rdl', schemeId: prilepinComp, dayIdx: 0 },
-                { exerciseId: 'ex_ohp', schemeId: mid, dayIdx: 0 },
-                { exerciseId: 'ex_lat_pulldown', schemeId: mid, dayIdx: 0 }
-              ]
-            },
-            {
-              id: 'preset_sc_c',
-              name: 'Workout C — Deadlift & Upper',
-              blocks: [
-                { exerciseId: 'ex_deadlift', schemeId: weeklyComp, dayIdx: 0 },
-                { exerciseId: 'ex_bench', schemeId: mid, dayIdx: 0 },
-                { exerciseId: 'ex_pullups', schemeId: mid, dayIdx: 0 }
-              ]
-            }
-          ],
-          slots: ['preset_sc_a', 'preset_sc_b', 'preset_sc_a', 'preset_sc_c']
-        },
-        {
-          id: 'preset_bro',
-          name: '5-Day Bro Split (5-Slot)',
-          badge: '5 DAYS',
-          desc: 'Dedicated Chest, Back, Legs, Shoulders, and Arms days.',
-          routines: [
-            {
-              id: 'preset_bro_chest',
-              name: 'Chest Day',
-              blocks: [
-                { exerciseId: 'ex_bench', schemeId: weeklyComp, dayIdx: 0 },
-                { exerciseId: 'ex_db_bench', schemeId: mid, dayIdx: 0 },
-                { exerciseId: 'ex_machine_chest', schemeId: acc, dayIdx: 0 }
-              ]
-            },
-            {
-              id: 'preset_bro_back',
-              name: 'Back Day',
-              blocks: [
-                { exerciseId: 'ex_pullups', schemeId: weeklyComp, dayIdx: 0 },
-                { exerciseId: 'ex_lat_pulldown', schemeId: mid, dayIdx: 0 },
-                { exerciseId: 'ex_db_row', schemeId: mid, dayIdx: 0 }
-              ]
-            },
-            {
-              id: 'preset_bro_legs',
-              name: 'Leg Day',
-              blocks: [
-                { exerciseId: 'ex_squat', schemeId: prilepinComp, dayIdx: 0 },
-                { exerciseId: 'ex_rdl', schemeId: mid, dayIdx: 0 },
-                { exerciseId: 'ex_split_squat', schemeId: acc, dayIdx: 0 }
-              ]
-            },
-            {
-              id: 'preset_bro_shoulders',
-              name: 'Shoulder Day',
-              blocks: [
-                { exerciseId: 'ex_ohp', schemeId: weeklyComp, dayIdx: 0 },
-                { exerciseId: 'ex_db_bench', schemeId: mid, dayIdx: 0 }
-              ]
-            },
-            {
-              id: 'preset_bro_arms',
-              name: 'Arms Day',
-              blocks: [
-                { exerciseId: 'ex_db_curl', schemeId: acc, dayIdx: 0 },
-                { exerciseId: 'ex_tricep_pushdown', schemeId: acc, dayIdx: 0 }
-              ]
-            }
-          ],
-          slots: ['preset_bro_chest', 'preset_bro_back', 'preset_bro_legs', 'preset_bro_shoulders', 'preset_bro_arms']
-        }
-      ];
-    }
-
-    function applyProgramPreset(presetId) {
-      const presets = getProgramPresetDefinitions(presetProgressionMode);
-      const preset = presets.find(p => p.id === presetId);
-      if (!preset) return;
-
-      if (!Array.isArray(state.savedRoutines)) state.savedRoutines = [];
-      // Filter blocks to exercises that actually exist in user's library (fallback safely to first available exercise)
-      const validExIds = new Set((state.exercises || []).map(e => e.id));
-      const fallbackExId = (state.exercises && state.exercises[0]) ? state.exercises[0].id : 'ex_bench';
-
-      preset.routines.forEach(pr => {
-        const cleanBlocks = pr.blocks
-          .filter(b => validExIds.has(b.exerciseId))
-          .map(b => ({ exerciseId: b.exerciseId, schemeId: b.schemeId, dayIdx: 0 }));
-        if (cleanBlocks.length === 0) {
-          cleanBlocks.push({ exerciseId: fallbackExId, schemeId: 'normal_3x8', dayIdx: 0 });
-        }
-        const existingIdx = state.savedRoutines.findIndex(r => r.id === pr.id);
-        const newRoutineObj = { id: pr.id, name: pr.name, blocks: cleanBlocks };
-        if (existingIdx >= 0) {
-          state.savedRoutines[existingIdx] = newRoutineObj;
-        } else {
-          state.savedRoutines.push(newRoutineObj);
-        }
-      });
-
-      state.programCycle = {
-        name: preset.name,
-        slots: preset.slots.slice(0, 7),
-        completedSlotIndices: [],
-        currentSlotIdx: 0
-      };
-      state.cycleWeeklyPendingKeys = {};
-      state.activeRoutineId = state.programCycle.slots[0];
-      isSetupEditMode = false;
-      setupEditDraft = null;
-      loadRoutineIntoActiveSession(state.activeRoutineId, false, true);
-      closeProgramCycleModal();
-      renderAll();
-      handleWriteToGoogleSheet(`Applied preset: ${preset.name}`);
-      showToast(`Loaded ${preset.name} (${presetProgressionMode})`, true);
+      const nextDay = cyc.days[cyc.currentSlotIdx];
+      state.activeRoutineId = nextDay.id;
+      return { wrappedCycle, nextSlotIdx: cyc.currentSlotIdx, nextRoutineId: nextDay.id, totalSlots: cyc.days.length };
     }
 
     function renderSetupProgramCycleSummary() {
       const cyc = ensureProgramCycleValid();
+      if (isCycleEditMode && (!cycleEditDraft || cycleEditDraft.id !== cyc.id)) {
+        beginCycleEditMode();
+        return;
+      }
+      const activeObj = (isCycleEditMode && cycleEditDraft) ? cycleEditDraft : cyc;
+
+      const statusBadge = document.getElementById('cycleLockStatusBadge');
+      const statusSub = document.getElementById('cycleLockStatusSub');
+      const editBtn = document.getElementById('enterCycleEditModeBtn');
+      const cancelBtn = document.getElementById('cancelCycleEditBtn');
+      const confirmBtn = document.getElementById('confirmCycleEditBtn');
+      const editableHeader = document.getElementById('cycleEditableHeaderControls');
       const badgeEl = document.getElementById('setupCycleSlotCountBadge');
-      const subEl = document.getElementById('setupCycleSummaryText');
-      if (badgeEl) {
-        badgeEl.textContent = `${cyc.slots.length} ${cyc.slots.length === 1 ? 'slot' : 'slots'}`;
-      }
-      if (subEl) {
-        if (cyc.slots.length === 1) {
-          subEl.textContent = `${getShortRoutineLabel(cyc.slots[0])} · Repeats every workout`;
-        } else {
-          const chain = cyc.slots.map((id, idx) => `${idx === cyc.currentSlotIdx ? '▶' : ''}${getShortRoutineLabel(id)}`).join(' → ');
-          subEl.textContent = `${cyc.name}: ${chain}`;
-        }
-      }
-    }
-
-    function openProgramCycleModal() {
-      const cyc = ensureProgramCycleValid();
-      draftProgramCycle = JSON.parse(JSON.stringify(cyc));
-      const modal = document.getElementById('programCycleModal');
-      if (!modal) return;
       const nameInput = document.getElementById('programCycleNameInput');
-      if (nameInput) nameInput.value = draftProgramCycle.name || 'My Cycle';
-      switchProgramCycleModalTab('custom');
-      renderProgramCycleSlotsEditor();
-      renderProgramPresetsList();
-      modal.classList.remove('hidden');
-    }
+      const cycleSel = document.getElementById('savedCycleSelect');
+      const cyclesCountEl = document.getElementById('savedCyclesCountLabel');
+      const delCycleBtn = document.getElementById('deleteSavedCycleBtn');
+      const newCycleBtn = document.getElementById('createNewCycleBtn');
 
-    function closeProgramCycleModal() {
-      const modal = document.getElementById('programCycleModal');
-      if (modal) modal.classList.add('hidden');
-      draftProgramCycle = null;
-    }
-
-    function switchProgramCycleModalTab(tab) {
-      const customPanel = document.getElementById('cycleCustomPanel');
-      const presetsPanel = document.getElementById('cyclePresetsPanel');
-      const customBtn = document.getElementById('cycleTabCustomBtn');
-      const presetsBtn = document.getElementById('cycleTabPresetsBtn');
-      if (!customPanel || !presetsPanel) return;
-      if (tab === 'presets') {
-        customPanel.classList.add('hidden');
-        presetsPanel.classList.remove('hidden');
-        customBtn.className = 'py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition';
-        presetsBtn.className = 'py-2 rounded-xl text-xs font-bold bg-limeform-400 text-forest-950 transition';
+      if (isCycleEditMode) {
+        if (statusBadge) {
+          statusBadge.textContent = '✎ Editing Weekly Program (Unconfirmed)';
+          statusBadge.className = 'text-xs font-bold text-limeform-400';
+        }
+        if (statusSub) statusSub.textContent = 'Edit days, movements, schemes, or 1RMs below, then tap ✓ Confirm';
+        if (editBtn) editBtn.classList.add('hidden');
+        if (cancelBtn) cancelBtn.classList.remove('hidden');
+        if (confirmBtn) confirmBtn.classList.remove('hidden');
+        if (editableHeader) editableHeader.classList.remove('hidden');
+        if (cycleSel) cycleSel.disabled = true;
+        if (newCycleBtn) newCycleBtn.classList.add('hidden');
       } else {
-        presetsPanel.classList.add('hidden');
-        customPanel.classList.remove('hidden');
-        presetsBtn.className = 'py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition';
-        customBtn.className = 'py-2 rounded-xl text-xs font-bold bg-limeform-400 text-forest-950 transition';
+        if (statusBadge) {
+          statusBadge.textContent = '🔒 Program Locked (View Only)';
+          statusBadge.className = 'text-xs font-bold text-slate-200';
+        }
+        if (statusSub) statusSub.textContent = 'Tap Edit to modify days, movements, schemes, or 1RMs';
+        if (editBtn) editBtn.classList.remove('hidden');
+        if (cancelBtn) cancelBtn.classList.add('hidden');
+        if (confirmBtn) confirmBtn.classList.add('hidden');
+        if (editableHeader) editableHeader.classList.add('hidden');
+        if (cycleSel) cycleSel.disabled = false;
+        if (newCycleBtn) newCycleBtn.classList.remove('hidden');
       }
+
+      if (badgeEl) {
+        badgeEl.textContent = `${activeObj.days.length} ${activeObj.days.length === 1 ? 'day' : 'days'}`;
+      }
+      if (cyclesCountEl) {
+        const cn = state.savedCycles.length;
+        cyclesCountEl.textContent = `${cn} ${cn === 1 ? 'program' : 'programs'}`;
+      }
+      if (cycleSel) {
+        cycleSel.innerHTML = state.savedCycles.map(c =>
+          `<option value="${escapeHtml(c.id)}" ${c.id === cyc.id ? 'selected' : ''}>${escapeHtml(c.name)} (${c.days.length}d)</option>`
+        ).join('');
+      }
+      if (delCycleBtn) {
+        const disableDel = !isCycleEditMode || state.savedCycles.length <= 1;
+        delCycleBtn.disabled = disableDel;
+        delCycleBtn.classList.toggle('opacity-40', disableDel);
+      }
+      if (nameInput && document.activeElement !== nameInput) {
+        nameInput.value = activeObj.name || 'Weekly Program';
+      }
+      renderProgramCycleSlotsEditor(activeObj);
     }
 
-    function renderProgramCycleSlotsEditor() {
+    function renderProgramCycleSlotsEditor(activeObj) {
       const listEl = document.getElementById('programCycleSlotsEditorList');
       const addBtn = document.getElementById('addProgramCycleSlotBtn');
-      if (!listEl || !draftProgramCycle) return;
-      const routines = state.savedRoutines || [];
-      const doneSet = new Set(draftProgramCycle.completedSlotIndices || []);
+      if (!listEl || !activeObj) return;
+      const u = getUnitStr();
+      const allSchemes = getAllSchemes();
+      const doneSet = new Set(activeObj.completedSlotIndices || []);
 
-      listEl.innerHTML = draftProgramCycle.slots.map((rId, idx) => {
-        const isDone = doneSet.has(idx);
-        const isCur = idx === draftProgramCycle.currentSlotIdx;
-        const statusIcon = isDone ? '✓' : (isCur ? '▶' : '○');
-        const badgeCls = isCur
-          ? 'bg-limeform-400/20 text-limeform-400 border-limeform-400/50'
-          : (isDone ? 'bg-forest-800 text-limeform-400/70 border-forest-600' : 'bg-forest-950 text-slate-400 border-forest-700');
+      if (!isCycleEditMode) {
+        listEl.innerHTML = activeObj.days.map((dayObj, dIdx) => {
+          const isDone = doneSet.has(dIdx);
+          const isCur = dIdx === activeObj.currentSlotIdx;
+          const statusIcon = isDone ? '✓' : (isCur ? '▶' : '○');
+          const badgeCls = isCur
+            ? 'bg-limeform-400/20 text-limeform-400 border-limeform-400/60'
+            : (isDone ? 'bg-forest-800 text-limeform-400/75 border-forest-600' : 'bg-forest-950 text-slate-400 border-forest-700 hover:border-limeform-400/40');
 
-        const optsHtml = routines.map(r => `<option value="${r.id}" ${r.id === rId ? 'selected' : ''}>${escapeHtml(r.name)}</option>`).join('');
-        return `
-          <div class="flex items-center gap-1.5 bg-forest-950 border border-forest-750 rounded-xl p-2">
-            <span class="px-2 py-1 rounded-lg border text-[10px] font-mono font-bold shrink-0 ${badgeCls}">${statusIcon} D${idx + 1}</span>
-            <select data-cycle-slot-select="${idx}" class="flex-1 min-w-0 bg-forest-900 border border-forest-600 rounded-lg px-2 py-1.5 text-xs font-semibold text-white">
-              ${optsHtml}
-            </select>
-            <button type="button" data-cycle-move-up="${idx}" ${idx === 0 ? 'disabled' : ''} class="px-2 py-1 rounded-lg bg-forest-800 text-xs text-slate-300 disabled:opacity-30">↑</button>
-            <button type="button" data-cycle-move-down="${idx}" ${idx === draftProgramCycle.slots.length - 1 ? 'disabled' : ''} class="px-2 py-1 rounded-lg bg-forest-800 text-xs text-slate-300 disabled:opacity-30">↓</button>
-            <button type="button" data-cycle-remove="${idx}" ${draftProgramCycle.slots.length <= 1 ? 'disabled' : ''} class="px-2 py-1 rounded-lg bg-red-950/60 border border-red-800/50 text-xs text-red-300 disabled:opacity-30">✕</button>
-          </div>
-        `;
-      }).join('');
+          const blocksHtml = (dayObj.blocks || []).map(b => {
+            const ex = getExerciseById(b.exerciseId);
+            if (!ex) return '';
+            const sc = getScheme(b.schemeId);
+            const { dayObj: scDay } = getSchemeDayObj(b.schemeId, b.dayIdx || 0);
+            const cur1RmLbs = getExerciseE1RmLbs(ex);
+            const isBw = ex.type === 'bodyweight';
+            const previewSets = generateSetsFromPatternOrScheme(ex, b.schemeId, b.dayIdx || 0, null, 0);
+            const setsStr = previewSets.map(s => {
+              const rawBase = isBw
+                ? snapLoadLbs((cur1RmLbs * (s.prescribedPctOf1Rm / 100)) - state.bodyweightLbs, ex, true)
+                : snapLoadLbs(cur1RmLbs * (s.prescribedPctOf1Rm / 100), ex, false);
+              const w = toDisplayWeight(rawBase);
+              const wTxt = isBw ? (w > 0 ? `+${w}${u}` : (w < 0 ? `${w}${u}` : 'BW')) : `${w}${u}`;
+              return `${wTxt}×${s.targetRepsNum}`;
+            }).join(' · ');
 
-      if (addBtn) {
-        addBtn.disabled = draftProgramCycle.slots.length >= 7;
-        addBtn.textContent = draftProgramCycle.slots.length >= 7 ? 'Max 7 Slots Reached' : `+ Add Slot (${draftProgramCycle.slots.length}/7)`;
-      }
+            return `
+              <div class="bg-forest-950/80 border border-forest-800 rounded-xl px-3 py-2 space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-white truncate">${escapeHtml(ex.name)}</span>
+                  <div class="flex items-center gap-1.5 shrink-0 font-mono text-[10px]">
+                    <span class="text-limeform-400 font-bold">${escapeHtml(sc.shortTag || scDay.shortDay)}</span>
+                    <span class="text-slate-400">· ${toDisplayWeight(cur1RmLbs)}${u}</span>
+                  </div>
+                </div>
+                <div class="text-[10px] font-mono text-slate-400 truncate">${escapeHtml(setsStr || scDay.shortDay)}</div>
+              </div>
+            `;
+          }).join('');
 
-      listEl.querySelectorAll('[data-cycle-slot-select]').forEach(sel => {
-        sel.addEventListener('change', e => {
-          const i = parseInt(sel.getAttribute('data-cycle-slot-select'), 10);
-          draftProgramCycle.slots[i] = e.target.value;
-        });
-      });
-      listEl.querySelectorAll('[data-cycle-move-up]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const i = parseInt(btn.getAttribute('data-cycle-move-up'), 10);
-          if (i > 0) {
-            const tmp = draftProgramCycle.slots[i - 1];
-            draftProgramCycle.slots[i - 1] = draftProgramCycle.slots[i];
-            draftProgramCycle.slots[i] = tmp;
-            renderProgramCycleSlotsEditor();
-          }
-        });
-      });
-      listEl.querySelectorAll('[data-cycle-move-down]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const i = parseInt(btn.getAttribute('data-cycle-move-down'), 10);
-          if (i < draftProgramCycle.slots.length - 1) {
-            const tmp = draftProgramCycle.slots[i + 1];
-            draftProgramCycle.slots[i + 1] = draftProgramCycle.slots[i];
-            draftProgramCycle.slots[i] = tmp;
-            renderProgramCycleSlotsEditor();
-          }
-        });
-      });
-      listEl.querySelectorAll('[data-cycle-remove]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const i = parseInt(btn.getAttribute('data-cycle-remove'), 10);
-          if (draftProgramCycle.slots.length <= 1) return;
-          draftProgramCycle.slots.splice(i, 1);
-          draftProgramCycle.completedSlotIndices = (draftProgramCycle.completedSlotIndices || [])
-            .filter(idx => idx !== i)
-            .map(idx => (idx > i ? idx - 1 : idx));
-          if (draftProgramCycle.currentSlotIdx >= draftProgramCycle.slots.length) {
-            draftProgramCycle.currentSlotIdx = 0;
-          }
-          renderProgramCycleSlotsEditor();
-        });
-      });
-    }
-
-    function renderProgramPresetsList() {
-      const container = document.getElementById('programPresetsList');
-      if (!container) return;
-      const presets = getProgramPresetDefinitions(presetProgressionMode);
-      container.innerHTML = presets.map(p => `
-        <div class="bg-forest-950 border border-forest-750 hover:border-limeform-400/50 rounded-2xl p-3 flex items-center justify-between gap-3 transition">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-bold text-white">${escapeHtml(p.name)}</span>
-              <span class="px-1.5 py-0.5 rounded bg-forest-800 text-[10px] font-mono text-limeform-400">${escapeHtml(p.badge)}</span>
+          return `
+            <div class="form-card p-3.5 ${isCur ? '!border-limeform-400/50' : ''} space-y-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <button type="button" data-cycle-set-active="${dIdx}" title="Set Day ${dIdx + 1} as Up Next" class="px-2 py-1 rounded-lg border text-[10px] font-mono font-bold shrink-0 cursor-pointer transition ${badgeCls}">${statusIcon} Day ${dIdx + 1}</button>
+                <span class="text-sm font-bold text-white truncate">${escapeHtml(dayObj.name)}</span>
+              </div>
+              <div class="pt-1 border-t border-forest-800 space-y-1.5">${blocksHtml}</div>
             </div>
-            <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(p.desc)}</div>
-          </div>
-          <button type="button" data-apply-preset="${p.id}" class="btn-lime !py-1.5 !px-3 !text-[11px] shrink-0">Use</button>
-        </div>
-      `).join('');
+          `;
+        }).join('');
 
-      container.querySelectorAll('[data-apply-preset]').forEach(btn => {
-        btn.addEventListener('click', () => applyProgramPreset(btn.getAttribute('data-apply-preset')));
-      });
+        listEl.querySelectorAll('[data-cycle-set-active]').forEach(btn => {
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            const i = parseInt(btn.getAttribute('data-cycle-set-active'), 10);
+            selectProgramCycleSlot(i, { showFeedback: true, toastPrefix: 'Queued' });
+          });
+        });
+      } else {
+        listEl.innerHTML = activeObj.days.map((dayObj, dIdx) => {
+          const blocksHtml = (dayObj.blocks || []).map((b, bIdx) => {
+            const ex = getExerciseById(b.exerciseId);
+            const sc = getScheme(b.schemeId);
+            const { dayIdx: curScDayIdx, totalDays } = getSchemeDayObj(b.schemeId, b.dayIdx || 0);
+            const exOptions = buildGroupedExerciseOptionsHtml(ex.id) + `<option value="__ADD_NEW_LIFT__" class="bg-forest-900 text-limeform-400 font-bold">+ Add New Custom Lift...</option>`;
+            const schemeOptions = Object.values(allSchemes).map(sOpt =>
+              `<option value="${escapeHtml(sOpt.id)}" ${sOpt.id === b.schemeId ? 'selected' : ''} class="bg-forest-900">${escapeHtml(sOpt.name)}</option>`
+            ).join('') + `<option value="__ADD_NEW_SCHEME__" class="bg-forest-900 text-limeform-400 font-bold">+ Add New Custom Scheme...</option>`;
+
+            const stagePills = (totalDays > 1 && Array.isArray(sc.days))
+              ? `<div class="flex flex-wrap items-center gap-1 pt-0.5">${sc.days.map((sd, sdIdx) =>
+                  `<button type="button" data-prog-stage-day="${dIdx}" data-prog-stage-blk="${bIdx}" data-prog-stage-idx="${sdIdx}" class="px-2 py-0.5 rounded-lg font-mono text-[10px] border cursor-pointer ${
+                    sdIdx === curScDayIdx
+                      ? 'bg-limeform-400 text-forest-950 font-bold border-limeform-300'
+                      : 'bg-forest-900 text-slate-300 border-forest-700 hover:border-limeform-400'
+                  }">${escapeHtml(sd.shortDay)}</button>`
+                ).join('')}</div>`
+              : '';
+
+            return `
+              <div class="bg-forest-950 border border-forest-750 rounded-2xl p-2.5 space-y-2 text-xs">
+                <div class="flex items-center gap-1.5">
+                  <select data-prog-ex-day="${dIdx}" data-prog-ex-blk="${bIdx}" class="flex-1 min-w-0 bg-forest-900 border border-forest-600 rounded-xl px-2.5 py-1.5 text-xs font-bold text-white cursor-pointer">
+                    ${exOptions}
+                  </select>
+                  <button type="button" data-prog-rm-day="${dIdx}" data-prog-rm-blk="${bIdx}" ${(dayObj.blocks || []).length <= 1 ? 'disabled' : ''} class="btn-danger !py-1.5 !px-2 shrink-0 disabled:opacity-30" title="Remove movement">🗑️</button>
+                </div>
+                <div>
+                  <select data-prog-sc-day="${dIdx}" data-prog-sc-blk="${bIdx}" class="w-full bg-forest-900 border border-forest-600 rounded-xl px-2.5 py-1.5 text-[11px] text-limeform-400 font-semibold cursor-pointer">
+                    ${schemeOptions}
+                  </select>
+                </div>
+                ${stagePills}
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="form-card p-3.5 space-y-2.5">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-1 rounded-lg bg-forest-900 border border-forest-700 text-[10px] font-mono font-bold text-limeform-400 shrink-0">Day ${dIdx + 1}</span>
+                <input type="text" data-prog-day-name="${dIdx}" value="${escapeHtml(dayObj.name)}" placeholder="Day name (e.g. Push, Upper A)" class="flex-1 min-w-0 bg-forest-900 border border-forest-600 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-limeform-400" />
+                <button type="button" data-cycle-dup="${dIdx}" ${activeObj.days.length >= 7 ? 'disabled' : ''} class="px-2 py-1.5 rounded-lg bg-forest-800 hover:bg-forest-700 text-xs text-limeform-400 disabled:opacity-30 cursor-pointer" title="Duplicate this Day">⧉</button>
+                <button type="button" data-cycle-move-up="${dIdx}" ${dIdx === 0 ? 'disabled' : ''} class="px-1.5 py-1.5 rounded-lg bg-forest-800 text-xs text-slate-300 disabled:opacity-30 cursor-pointer">↑</button>
+                <button type="button" data-cycle-move-down="${dIdx}" ${dIdx === activeObj.days.length - 1 ? 'disabled' : ''} class="px-1.5 py-1.5 rounded-lg bg-forest-800 text-xs text-slate-300 disabled:opacity-30 cursor-pointer">↓</button>
+                <button type="button" data-cycle-remove="${dIdx}" ${activeObj.days.length <= 1 ? 'disabled' : ''} class="px-1.5 py-1.5 rounded-lg bg-red-950/60 border border-red-800/50 text-xs text-red-300 disabled:opacity-30 cursor-pointer">✕</button>
+              </div>
+              <div class="space-y-2">${blocksHtml}</div>
+              <button type="button" data-prog-add-mv="${dIdx}" class="btn-pill w-full !py-1.5 !text-[11px]">+ Add Movement to Day ${dIdx + 1}</button>
+            </div>
+          `;
+        }).join('');
+
+        if (addBtn) {
+          addBtn.disabled = activeObj.days.length >= 7;
+          addBtn.textContent = activeObj.days.length >= 7 ? 'Max 7 Days Reached' : `+ Add Day (${activeObj.days.length}/7)`;
+        }
+
+        listEl.querySelectorAll('[data-prog-day-name]').forEach(inp => {
+          inp.addEventListener('input', e => {
+            const dIdx = parseInt(inp.getAttribute('data-prog-day-name'), 10);
+            if (cycleEditDraft && cycleEditDraft.days[dIdx]) cycleEditDraft.days[dIdx].name = e.target.value;
+          });
+        });
+        listEl.querySelectorAll('[data-cycle-dup]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const dIdx = parseInt(btn.getAttribute('data-cycle-dup'), 10);
+            if (!cycleEditDraft || cycleEditDraft.days.length >= 7) return;
+            const copy = JSON.parse(JSON.stringify(cycleEditDraft.days[dIdx]));
+            copy.id = `${cycleEditDraft.id}_d${Date.now()}`;
+            cycleEditDraft.days.splice(dIdx + 1, 0, copy);
+            renderSetupProgramCycleSummary();
+            showToast(`Duplicated Day ${dIdx + 1}`);
+          });
+        });
+        listEl.querySelectorAll('[data-cycle-move-up]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const i = parseInt(btn.getAttribute('data-cycle-move-up'), 10);
+            if (!cycleEditDraft || i <= 0) return;
+            const tmp = cycleEditDraft.days[i - 1];
+            cycleEditDraft.days[i - 1] = cycleEditDraft.days[i];
+            cycleEditDraft.days[i] = tmp;
+            renderProgramCycleSlotsEditor(cycleEditDraft);
+          });
+        });
+        listEl.querySelectorAll('[data-cycle-move-down]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const i = parseInt(btn.getAttribute('data-cycle-move-down'), 10);
+            if (!cycleEditDraft || i >= cycleEditDraft.days.length - 1) return;
+            const tmp = cycleEditDraft.days[i + 1];
+            cycleEditDraft.days[i + 1] = cycleEditDraft.days[i];
+            cycleEditDraft.days[i] = tmp;
+            renderProgramCycleSlotsEditor(cycleEditDraft);
+          });
+        });
+        listEl.querySelectorAll('[data-cycle-remove]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const i = parseInt(btn.getAttribute('data-cycle-remove'), 10);
+            if (!cycleEditDraft || cycleEditDraft.days.length <= 1) return;
+            cycleEditDraft.days.splice(i, 1);
+            cycleEditDraft.completedSlotIndices = (cycleEditDraft.completedSlotIndices || [])
+              .filter(idx => idx !== i)
+              .map(idx => (idx > i ? idx - 1 : idx));
+            if (cycleEditDraft.currentSlotIdx >= cycleEditDraft.days.length) cycleEditDraft.currentSlotIdx = 0;
+            renderSetupProgramCycleSummary();
+          });
+        });
+        listEl.querySelectorAll('[data-prog-add-mv]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const dIdx = parseInt(btn.getAttribute('data-prog-add-mv'), 10);
+            if (!cycleEditDraft || !cycleEditDraft.days[dIdx]) return;
+            const usedIds = new Set((cycleEditDraft.days[dIdx].blocks || []).map(b => b.exerciseId));
+            const nextEx = (state.exercises || []).find(e => !usedIds.has(e.id)) || state.exercises[0];
+            cycleEditDraft.days[dIdx].blocks.push({
+              exerciseId: nextEx.id,
+              schemeId: nextEx.defaultScheme || 'normal_3x8',
+              dayIdx: nextEx.defaultDayIdx || 0
+            });
+            renderProgramCycleSlotsEditor(cycleEditDraft);
+          });
+        });
+        listEl.querySelectorAll('[data-prog-ex-day]').forEach(sel => {
+          sel.addEventListener('change', e => {
+            const dIdx = parseInt(sel.getAttribute('data-prog-ex-day'), 10);
+            const bIdx = parseInt(sel.getAttribute('data-prog-ex-blk'), 10);
+            if (!cycleEditDraft || !cycleEditDraft.days[dIdx]) return;
+            if (e.target.value === '__ADD_NEW_LIFT__') {
+              customLiftContext = { mode: 'cycle_slot', dayIdx: dIdx, blockIdx: bIdx };
+              renderProgramCycleSlotsEditor(cycleEditDraft);
+              document.getElementById('customMovementModal').classList.remove('hidden');
+              return;
+            }
+            const newEx = getExerciseById(e.target.value);
+            cycleEditDraft.days[dIdx].blocks[bIdx] = {
+              exerciseId: newEx.id,
+              schemeId: newEx.defaultScheme || 'normal_3x8',
+              dayIdx: newEx.defaultDayIdx || 0
+            };
+            renderProgramCycleSlotsEditor(cycleEditDraft);
+          });
+        });
+        listEl.querySelectorAll('[data-prog-sc-day]').forEach(sel => {
+          sel.addEventListener('change', e => {
+            const dIdx = parseInt(sel.getAttribute('data-prog-sc-day'), 10);
+            const bIdx = parseInt(sel.getAttribute('data-prog-sc-blk'), 10);
+            if (!cycleEditDraft || !cycleEditDraft.days[dIdx]) return;
+            if (e.target.value === '__ADD_NEW_SCHEME__') {
+              renderProgramCycleSlotsEditor(cycleEditDraft);
+              openCustomSchemeModal({ mode: 'program', dayIdx: dIdx, blockIdx: bIdx });
+              return;
+            }
+            cycleEditDraft.days[dIdx].blocks[bIdx].schemeId = e.target.value;
+            cycleEditDraft.days[dIdx].blocks[bIdx].dayIdx = 0;
+            renderProgramCycleSlotsEditor(cycleEditDraft);
+          });
+        });
+        listEl.querySelectorAll('[data-prog-stage-day]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const dIdx = parseInt(btn.getAttribute('data-prog-stage-day'), 10);
+            const bIdx = parseInt(btn.getAttribute('data-prog-stage-blk'), 10);
+            const sIdx = parseInt(btn.getAttribute('data-prog-stage-idx'), 10);
+            if (cycleEditDraft && cycleEditDraft.days[dIdx] && cycleEditDraft.days[dIdx].blocks[bIdx]) {
+              cycleEditDraft.days[dIdx].blocks[bIdx].dayIdx = sIdx;
+              renderProgramCycleSlotsEditor(cycleEditDraft);
+            }
+          });
+        });
+        listEl.querySelectorAll('[data-prog-rm-day]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const dIdx = parseInt(btn.getAttribute('data-prog-rm-day'), 10);
+            const bIdx = parseInt(btn.getAttribute('data-prog-rm-blk'), 10);
+            if (!cycleEditDraft || !cycleEditDraft.days[dIdx] || cycleEditDraft.days[dIdx].blocks.length <= 1) return;
+            cycleEditDraft.days[dIdx].blocks.splice(bIdx, 1);
+            renderProgramCycleSlotsEditor(cycleEditDraft);
+          });
+        });
+
+      }
     }
 
     // =========================================================================
@@ -4761,11 +5118,11 @@
 
       if (cyc.slots.length > 1) {
         if (badgeEl) {
-          badgeEl.textContent = `SLOT ${cyc.currentSlotIdx + 1} OF ${cyc.slots.length} · ${cyc.name.toUpperCase().slice(0, 18)}`;
+          badgeEl.textContent = `DAY ${cyc.currentSlotIdx + 1} OF ${cyc.slots.length} · ${cyc.name.toUpperCase().slice(0, 18)}`;
         }
         if (stripWrap) stripWrap.classList.remove('hidden');
         if (statusTextEl) {
-          statusTextEl.textContent = `CYCLE · ${cyc.completedSlotIndices.length}/${cyc.slots.length} DONE · TAP ANY SLOT TO SWITCH`;
+          statusTextEl.textContent = `WEEKLY PROGRAM · ${cyc.completedSlotIndices.length}/${cyc.slots.length} DONE · TAP ANY DAY TO SWITCH`;
         }
         if (slotsRowEl) {
           const doneSet = new Set(cyc.completedSlotIndices);
@@ -6282,16 +6639,22 @@
       if (editingSchemeId) {
         const sc = getScheme(editingSchemeId);
         if (titleEl) titleEl.textContent = `✎ Editing Scheme: ${sc.shortTag || sc.name}`;
-        if (subEl) subEl.textContent = `Modify stages, %1RM, or target reps below and tap Save Changes`;
-        if (cancelBtn) cancelBtn.classList.remove('hidden');
-        if (saveLbl) saveLbl.textContent = `💾 Save Changes to "${sc.shortTag || sc.name}"`;
-        if (cardEl) cardEl.className = 'form-card-active p-4 space-y-3.5';
+        if (subEl) subEl.textContent = `Modify stages, %1RM, or target reps below, then tap ✓ Confirm`;
+        if (cancelBtn) cancelBtn.classList.add('hidden');
+        if (saveLbl) saveLbl.textContent = `✓ Save Changes to "${sc.shortTag || sc.name}"`;
+        if (cardEl) {
+          cardEl.classList.add('form-card-active');
+          cardEl.classList.remove('form-card');
+        }
       } else {
         if (titleEl) titleEl.textContent = 'Create Custom Scheme';
-        if (subEl) subEl.textContent = 'Build a new scheme or tap ✎ Edit on any scheme below to customize it';
+        if (subEl) subEl.textContent = 'Configure stages, %1RM, and target reps, then tap ✓ Confirm';
         if (cancelBtn) cancelBtn.classList.add('hidden');
-        if (saveLbl) saveLbl.textContent = '💾 Save Multi-Day / Stage Scheme';
-        if (cardEl) cardEl.className = 'form-card p-4 space-y-3.5';
+        if (saveLbl) saveLbl.textContent = '✓ Save Custom Scheme';
+        if (cardEl) {
+          cardEl.classList.add('form-card');
+          cardEl.classList.remove('form-card-active');
+        }
       }
     }
 
@@ -6497,12 +6860,101 @@
       return groups.map(g => g.count > 1 ? `${g.count}×(${g.pct}%×${g.reps})` : `${g.pct}%×${g.reps}`).join(' → ');
     }
 
+    let isSchemeEditMode = false;
+    let selectedSchemeId = 'normal_3x8';
+
+    function setSchemeEditMode(enabled, { isNew = false } = {}) {
+      isSchemeEditMode = Boolean(enabled);
+      if (isSchemeEditMode) {
+        if (isNew) {
+          if (typeof cancelSchemeEditorMode === 'function') cancelSchemeEditorMode();
+        } else {
+          loadSchemeIntoEditor(selectedSchemeId);
+        }
+      } else {
+        editingSchemeId = null;
+      }
+      renderSchemesPage();
+    }
+
     function renderSchemesPage() {
+      const allSchemes = getAllSchemes();
+      const schemeList = Object.values(allSchemes);
+      if (!allSchemes[selectedSchemeId] && schemeList.length > 0) {
+        selectedSchemeId = schemeList[0].id;
+      }
+      const sc = allSchemes[selectedSchemeId] || schemeList[0];
+
+      const statusBadge = document.getElementById('schemeLockStatusBadge');
+      const statusSub = document.getElementById('schemeLockStatusSub');
+      const enterBtn = document.getElementById('enterSchemeEditModeBtn');
+      const cancelTopBtn = document.getElementById('cancelSchemeEditTopBtn');
+      const confirmTopBtn = document.getElementById('confirmSchemeEditTopBtn');
+      const newSchemeBtn = document.getElementById('createNewSchemeTopBtn');
+      const schemeSel = document.getElementById('savedSchemeSelect');
+      const countLbl = document.getElementById('savedSchemesCountLabel');
+      const resetBtn = document.getElementById('resetSelectedSchemeBtn');
+      const delBtn = document.getElementById('deleteSelectedSchemeBtn');
+      const useBtn = document.getElementById('useSelectedSchemeForBlockBtn');
+      const builderCard = document.getElementById('schemeBuilderCard');
+      const viewOnlyWrap = document.getElementById('schemeViewOnlyContainer');
+
+      const isBuiltIn = Boolean(sc && BASE_SCHEME_CATALOG[sc.id]);
+      const isEditedBuiltIn = isBuiltIn && Boolean(state.customSchemes && state.customSchemes[sc.id]);
+
+      if (isSchemeEditMode) {
+        if (statusBadge) {
+          statusBadge.textContent = editingSchemeId ? '✎ Editing Scheme (Unconfirmed)' : '✎ Creating New Scheme';
+          statusBadge.className = 'text-xs font-bold text-limeform-400';
+        }
+        if (statusSub) statusSub.textContent = 'Make your changes below, then tap ✓ Confirm to save';
+        if (enterBtn) enterBtn.classList.add('hidden');
+        if (cancelTopBtn) cancelTopBtn.classList.remove('hidden');
+        if (confirmTopBtn) confirmTopBtn.classList.remove('hidden');
+        if (newSchemeBtn) newSchemeBtn.classList.add('hidden');
+        if (schemeSel) schemeSel.disabled = true;
+        if (builderCard) builderCard.classList.remove('hidden');
+        if (viewOnlyWrap) viewOnlyWrap.classList.add('hidden');
+      } else {
+        if (statusBadge) {
+          statusBadge.textContent = '🔒 Scheme Locked (View Only)';
+          statusBadge.className = 'text-xs font-bold text-slate-200';
+        }
+        if (statusSub) statusSub.textContent = 'Tap Edit to customize stages, %1RM, or cadence';
+        if (enterBtn) enterBtn.classList.remove('hidden');
+        if (cancelTopBtn) cancelTopBtn.classList.add('hidden');
+        if (confirmTopBtn) confirmTopBtn.classList.add('hidden');
+        if (newSchemeBtn) newSchemeBtn.classList.remove('hidden');
+        if (schemeSel) schemeSel.disabled = false;
+        if (builderCard) builderCard.classList.add('hidden');
+        if (viewOnlyWrap) viewOnlyWrap.classList.remove('hidden');
+      }
+
+      if (countLbl) countLbl.textContent = `${schemeList.length} schemes`;
+      if (schemeSel) {
+        schemeSel.innerHTML = schemeList.map(item =>
+          `<option value="${escapeHtml(item.id)}" ${sc && item.id === sc.id ? 'selected' : ''}>${escapeHtml(item.shortTag || item.name)} — ${escapeHtml(item.name)}</option>`
+        ).join('');
+      }
+      if (resetBtn) {
+        if (isSchemeEditMode && isEditedBuiltIn) resetBtn.classList.remove('hidden');
+        else resetBtn.classList.add('hidden');
+      }
+      if (delBtn) {
+        const disableDel = !isSchemeEditMode || schemeList.length <= 1;
+        delBtn.disabled = disableDel;
+        delBtn.classList.toggle('opacity-40', disableDel);
+      }
+      if (useBtn) {
+        if (!isSchemeEditMode && pendingSchemeAssignBlockIdx !== null) useBtn.classList.remove('hidden');
+        else useBtn.classList.add('hidden');
+      }
+
       updateSchemeBuilderModeHeader();
       renderCustomSchemeBuilderRows();
-      const allSchemes = getAllSchemes();
+
       const pGrid = document.getElementById('programCardsGrid');
-      if (!pGrid) return;
+      if (!pGrid || !sc) return;
 
       const cadenceLabels = {
         single: 'Single stage',
@@ -6510,157 +6962,40 @@
         session: 'Every session',
         stage_pass: 'Performance stage'
       };
+      const cadText = cadenceLabels[sc.progressionCadence] || 'Single stage';
+      const isCustomOnly = !isBuiltIn;
+      const daysList = Array.isArray(sc.days) && sc.days.length > 0
+        ? sc.days
+        : [{ dayLabel: sc.name, shortDay: sc.shortTag, setPattern: sc.setPattern || [] }];
 
-      pGrid.innerHTML = Object.values(allSchemes).map(sc => {
-        const isBuiltIn = Boolean(BASE_SCHEME_CATALOG[sc.id]);
-        const isEditedBuiltIn = isBuiltIn && Boolean(state.customSchemes && state.customSchemes[sc.id]);
-        const isCustomOnly = !isBuiltIn;
-        const isBeingEdited = editingSchemeId === sc.id;
-        const cadText = cadenceLabels[sc.progressionCadence] || 'Single stage';
-
-        const daysList = Array.isArray(sc.days) && sc.days.length > 0
-          ? sc.days
-          : [{ dayLabel: sc.name, shortDay: sc.shortTag, setPattern: sc.setPattern || [] }];
-
-        const stagesDetailHtml = daysList.map((d, idx) => {
-          const patSummary = summarizeSetPatternCompact(d.setPattern || []);
-          return `
-            <div class="flex flex-wrap items-baseline justify-between gap-1 bg-forest-900/80 border border-forest-750 rounded-lg px-2 py-1 text-[10px] font-mono">
-              <span class="text-slate-200 font-semibold break-words">${d.dayLabel || d.shortDay || `Stage ${idx + 1}`}</span>
-              <span class="text-limeform-400 font-bold shrink-0">${patSummary}</span>
-            </div>
-          `;
-        }).join('');
-
+      const stagesDetailHtml = daysList.map((d, idx) => {
+        const patSummary = summarizeSetPatternCompact(d.setPattern || []);
         return `
-          <div class="${isBeingEdited ? 'form-card-active' : 'form-subcard'} p-3.5 space-y-2 text-xs overflow-hidden">
-            <div class="flex flex-wrap items-start justify-between gap-2">
-              <div class="min-w-0 flex-1 space-y-1">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="px-1.5 py-0.5 rounded bg-plum-800 text-plum-200 font-mono text-[9px] font-bold uppercase">${sc.shortTag || 'Scheme'}</span>
-                  <span class="px-1.5 py-0.5 rounded bg-forest-800 text-slate-300 font-mono text-[9px]">${cadText}</span>
-                  ${isEditedBuiltIn ? `<span class="px-1.5 py-0.5 rounded bg-limeform-400/20 text-limeform-300 font-mono text-[9px] font-bold">Edited</span>` : ''}
-                  ${isCustomOnly ? `<span class="px-1.5 py-0.5 rounded bg-limeform-400/20 text-limeform-300 font-mono text-[9px] font-bold">Custom</span>` : ''}
-                </div>
-                <div class="font-bold text-white break-words leading-snug">${sc.name}</div>
-              </div>
-              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-                ${pendingSchemeAssignBlockIdx !== null ? `<button type="button" data-pick-scheme="${sc.id}" class="pick-scheme-for-block-btn btn-lime !py-1 !px-2.5 !text-[11px]">Use</button>` : ''}
-                <button type="button" data-edit-scheme="${sc.id}" class="edit-existing-scheme-btn btn-pill !py-1 !px-2.5 !text-[11px] !text-limeform-400">
-                  ✎ Edit
-                </button>
-                ${isEditedBuiltIn ? `<button type="button" data-reset-scheme="${sc.id}" class="reset-builtin-scheme-btn btn-pill !py-1 !px-2 !text-[10px] !text-amber-300" title="Reset to default preset">↺ Reset</button>` : ''}
-                ${Object.keys(allSchemes).length > 1 ? `<button type="button" data-del-scheme="${sc.id}" class="del-custom-scheme-btn btn-danger !px-2 !py-1" title="Delete scheme">🗑️</button>` : ''}
-              </div>
+          <div class="form-card p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-white">${escapeHtml(d.dayLabel || d.shortDay || `Stage ${idx + 1}`)}</span>
+              <span class="px-2 py-0.5 rounded-lg bg-forest-900 border border-forest-700 text-[10px] font-mono text-limeform-400 font-bold shrink-0">${escapeHtml(patSummary)}</span>
             </div>
-            <div class="space-y-1">${stagesDetailHtml}</div>
+            ${d.isDeload ? `<div class="text-[10px] font-mono text-amber-300">Deload / Recovery stage (skips 1RM update)</div>` : ''}
           </div>
         `;
       }).join('');
 
-      pGrid.querySelectorAll('.edit-existing-scheme-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          loadSchemeIntoEditor(btn.getAttribute('data-edit-scheme'));
-        });
-      });
-
-      pGrid.querySelectorAll('.reset-builtin-scheme-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const scId = btn.getAttribute('data-reset-scheme');
-          const defSc = BASE_SCHEME_CATALOG[scId];
-          if (!defSc) return;
-          requestRemovalConfirmation(
-            'Reset scheme to default?',
-            `Reset "${defSc.name}" back to its default stages and percentages?`,
-            '↺ Reset Scheme',
-            () => {
-              if (state.customSchemes) delete state.customSchemes[scId];
-              if (editingSchemeId === scId) cancelSchemeEditorMode();
-              refreshActiveSessionWeights();
-              saveState();
-              renderAll();
-              renderSchemesPage();
-              handleWriteToGoogleSheet(`Reset scheme ${defSc.shortTag}`);
-              showToast(`Reset ${defSc.shortTag} to default`);
-            }
-          );
-        });
-      });
-
-      pGrid.querySelectorAll('.pick-scheme-for-block-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const scId = btn.getAttribute('data-pick-scheme');
-          const returnToLog = pendingSchemeAssignMode === 'log_swap';
-          if (pendingSchemeAssignBlockIdx !== null) {
-            if (returnToLog && state.activeSessionExercises[pendingSchemeAssignBlockIdx]) {
-              const curBlk = state.activeSessionExercises[pendingSchemeAssignBlockIdx];
-              const newBlk = createSessionBlock(curBlk.exerciseId, scId, 0);
-              newBlk.swappedToday = true;
-              state.activeSessionExercises[pendingSchemeAssignBlockIdx] = newBlk;
-            } else if (isSetupEditMode && setupEditDraft && setupEditDraft.blocks[pendingSchemeAssignBlockIdx]) {
-              setupEditDraft.blocks[pendingSchemeAssignBlockIdx].schemeId = scId;
-              setupEditDraft.blocks[pendingSchemeAssignBlockIdx].dayIdx = 0;
-            }
-          }
-          pendingSchemeAssignBlockIdx = null;
-          pendingSchemeAssignMode = null;
-          saveState();
-          renderAll();
-          switchScreen(returnToLog ? 'workout' : 'programs');
-          showToast(returnToLog ? `Applied ${getScheme(scId).shortTag} for today's workout` : `Selected ${getScheme(scId).shortTag} in Setup draft`);
-        });
-      });
-
-      pGrid.querySelectorAll('.del-custom-scheme-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const scId = btn.getAttribute('data-del-scheme');
-          const allNow = getAllSchemes();
-          if (Object.keys(allNow).length <= 1) {
-            showToast('Keep at least 1 scheme in the library');
-            return;
-          }
-          const targetSc = allNow[scId];
-          if (!targetSc) return;
-          requestRemovalConfirmation(
-            'Delete scheme?',
-            `Are you sure you want to delete "${targetSc.name}" from your Scheme Library? Any routines using it will switch to another available scheme.`,
-            '🗑️ Delete Scheme',
-            () => {
-              if (state.customSchemes && state.customSchemes[scId]) {
-                delete state.customSchemes[scId];
-              }
-              if (BASE_SCHEME_CATALOG[scId]) {
-                if (!Array.isArray(state.deletedBuiltInSchemes)) state.deletedBuiltInSchemes = [];
-                if (!state.deletedBuiltInSchemes.includes(scId)) state.deletedBuiltInSchemes.push(scId);
-              }
-              const fallbackId = Object.keys(getAllSchemes())[0] || 'normal_3x8';
-              (state.exercises || []).forEach(ex => {
-                if (ex.defaultScheme === scId) { ex.defaultScheme = fallbackId; ex.defaultDayIdx = 0; }
-              });
-              (state.savedRoutines || []).forEach(r => {
-                (r.blocks || []).forEach(b => {
-                  if (b.schemeId === scId) { b.schemeId = fallbackId; b.dayIdx = 0; }
-                });
-              });
-              if (setupEditDraft && Array.isArray(setupEditDraft.blocks)) {
-                setupEditDraft.blocks.forEach(b => {
-                  if (b.schemeId === scId) { b.schemeId = fallbackId; b.dayIdx = 0; }
-                });
-              }
-              (state.activeSessionExercises || []).forEach(b => {
-                if (b.schemeId === scId) { b.schemeId = fallbackId; b.dayIdx = 0; }
-              });
-              if (editingSchemeId === scId) cancelSchemeEditorMode();
-              refreshActiveSessionWeights();
-              saveState();
-              renderAll();
-              renderSchemesPage();
-              handleWriteToGoogleSheet(`Deleted scheme ${targetSc.shortTag}`);
-              showToast(`Deleted scheme "${targetSc.shortTag}"`);
-            }
-          );
-        });
-      });
+      pGrid.innerHTML = `
+        <div class="form-card p-4 space-y-2.5 text-xs">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded bg-plum-800 text-plum-200 font-mono text-[10px] font-bold uppercase">${escapeHtml(sc.shortTag || 'Scheme')}</span>
+            <span class="px-2 py-0.5 rounded bg-forest-800 text-slate-300 font-mono text-[10px]">${escapeHtml(cadText)}</span>
+            ${isEditedBuiltIn ? `<span class="px-2 py-0.5 rounded bg-limeform-400/20 text-limeform-300 font-mono text-[10px] font-bold">Edited</span>` : ''}
+            ${isCustomOnly ? `<span class="px-2 py-0.5 rounded bg-limeform-400/20 text-limeform-300 font-mono text-[10px] font-bold">Custom</span>` : ''}
+          </div>
+          <div class="text-sm font-bold text-white leading-snug">${escapeHtml(sc.name)}</div>
+          <div class="text-[11px] text-slate-400">
+            ${daysList.length} ${daysList.length === 1 ? 'stage' : 'stages'} · Auto-advance: <strong class="text-slate-200">${escapeHtml(cadText)}</strong>
+          </div>
+        </div>
+        <div class="space-y-2">${stagesDetailHtml}</div>
+      `;
     }
 
     // =========================================================================
@@ -6800,8 +7135,12 @@
     let setupEditDraft = null;
 
     function getActiveRoutineTemplate() {
-      if (!state.savedRoutines || state.savedRoutines.length === 0) return null;
-      return state.savedRoutines.find(r => r.id === state.activeRoutineId) || state.savedRoutines[0];
+      const hit = findRoutineOrProgramDayById(state.activeRoutineId);
+      if (hit) return hit;
+      if (state.programCycle && Array.isArray(state.programCycle.days) && state.programCycle.days.length > 0) {
+        return state.programCycle.days[state.programCycle.currentSlotIdx] || state.programCycle.days[0];
+      }
+      return (state.savedRoutines && state.savedRoutines[0]) || null;
     }
 
     function beginSetupEditMode() {
@@ -6826,6 +7165,16 @@
     function cancelSetupEditMode() {
       isSetupEditMode = false;
       setupEditDraft = null;
+      if (pendingNewRoutineForCycleSlot) {
+        const { routineId, prevActiveRoutineId } = pendingNewRoutineForCycleSlot;
+        pendingNewRoutineForCycleSlot = null;
+        state.savedRoutines = (state.savedRoutines || []).filter(r => r.id !== routineId);
+        if (prevActiveRoutineId) loadRoutineIntoActiveSession(prevActiveRoutineId, false, false);
+        switchScreen('programs', { bypassEditGuard: true });
+        renderSetupProgramCycleSummary();
+        showToast('Cancelled new routine');
+        return;
+      }
       renderWorkoutSetupScreen();
     }
 
@@ -6887,6 +7236,20 @@
       setupEditDraft = null;
       refreshActiveSessionWeights();
       saveState();
+
+      if (pendingNewRoutineForCycleSlot && activeR) {
+        const { slotIdx } = pendingNewRoutineForCycleSlot;
+        pendingNewRoutineForCycleSlot = null;
+        if (isCycleEditMode && cycleEditDraft && slotIdx >= 0 && slotIdx < cycleEditDraft.slots.length) {
+          cycleEditDraft.slots[slotIdx] = activeR.id;
+        }
+        switchScreen('programs', { bypassEditGuard: true });
+        renderAll();
+        handleWriteToGoogleSheet(`Created routine ${activeR.name}`);
+        showToast(`Assigned "${activeR.name}" to Day ${slotIdx + 1} — tap ✓ Confirm to save program`, true);
+        return;
+      }
+
       renderAll();
       handleWriteToGoogleSheet(`Confirmed workout setup for ${activeR ? activeR.name : 'Routine'}`);
       showToast(`Confirmed & updated 02 Log for "${activeR ? activeR.name : 'Routine'}" (${u})`, true);
@@ -6903,11 +7266,11 @@
     }
 
     function renderWorkoutSetupScreen() {
+      renderSetupProgramCycleSummary();
+      const routineSel = document.getElementById('savedRoutineSelect');
+      if (!routineSel) return;
       const u = getUnitStr();
       const allSchemes = getAllSchemes();
-      renderSetupProgramCycleSummary();
-
-      const routineSel = document.getElementById('savedRoutineSelect');
       const routines = state.savedRoutines || [];
       const activeRoutine = getActiveRoutineTemplate();
 
@@ -6953,17 +7316,15 @@
         if (routineSel) routineSel.disabled = false;
       }
 
-      const lockClass = isSetupEditMode ? '' : 'opacity-60 pointer-events-none cursor-not-allowed';
-      [addExBtn, delRoutineBtn, nameInput].forEach(el => {
-        if (!el) return;
-        el.disabled = !isSetupEditMode;
-        if (!isSetupEditMode) {
-          el.classList.add('opacity-55', 'pointer-events-none');
-        } else {
-          el.classList.remove('opacity-55', 'pointer-events-none');
-        }
-      });
+      const editableControlsWrap = document.getElementById('setupEditableHeaderControls');
+      if (editableControlsWrap) {
+        if (isSetupEditMode) editableControlsWrap.classList.remove('hidden');
+        else editableControlsWrap.classList.add('hidden');
+      }
       if (delRoutineBtn) {
+        const disableDel = !isSetupEditMode || routines.length <= 1;
+        delRoutineBtn.disabled = disableDel;
+        delRoutineBtn.classList.toggle('opacity-40', disableDel);
         if (routines.length <= 1) delRoutineBtn.classList.add('hidden');
         else delRoutineBtn.classList.remove('hidden');
       }
@@ -7043,43 +7404,86 @@
           `;
         }
 
+        if (!isSetupEditMode) {
+          // CLEAN VIEW-ONLY INFO CARD (zero gray-out, zero disabled inputs—matches Weekly Program!)
+          return `
+            <div class="form-card p-4 space-y-2.5 text-xs overflow-hidden">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-white leading-snug break-words">${escapeHtml(ex.name)}</div>
+                  <div class="text-[10px] font-mono text-slate-400 mt-0.5">${escapeHtml(getPushPullGroupLabel(ex))} · ${escapeHtml(ex.type)}${ex.laterality === 'unilateral' ? ' (Per side)' : ''}</div>
+                </div>
+                <div class="px-2.5 py-1 rounded-xl bg-forest-900 border border-forest-700 font-mono text-[11px] shrink-0">
+                  <span class="text-slate-400">1RM</span> <span class="text-white font-bold">${toDisplayWeight(cur1RmLbs)}${u}</span>
+                </div>
+              </div>
+
+              ${isAutoDeducedProvisional(ex) && cur1RmLbs > 0
+                ? `<div class="text-[10px] bg-forest-900/80 border border-forest-700 rounded-lg px-2.5 py-1 text-limeform-400 font-semibold">
+                     Provisional load from ${escapeHtml(ex.muscle)} reference
+                   </div>`
+                : (cur1RmLbs <= 0
+                    ? `<div class="text-[10px] bg-amber-950/40 border border-amber-500/40 rounded-lg px-2.5 py-1 text-amber-300">
+                         No reference 1RM set for ${escapeHtml(ex.muscle)} (1RM = 0). Tap Edit Routine to set.
+                       </div>`
+                    : '')
+              }
+
+              <div class="flex flex-wrap items-center justify-between gap-1.5 bg-plum-900/50 border border-plum-400/25 rounded-xl px-2.5 py-1.5 text-[10px] font-mono">
+                <span class="text-plum-200 font-semibold break-words">📐 ${escapeHtml(sc.name)}</span>
+                ${totalDays > 1 ? `<span class="text-limeform-400 font-bold shrink-0">${escapeHtml(dayObj.shortDay)}</span>` : ''}
+              </div>
+
+              <div class="bg-forest-950/60 border border-forest-800 rounded-xl p-2.5 space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] font-mono text-slate-400">
+                  <span>Prescribed Sets (${previewSets.length} set${previewSets.length === 1 ? '' : 's'})</span>
+                  <span class="text-limeform-400">${escapeHtml(dayObj.shortDay)}</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${allSetsPillsHtml}
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
         return `
-          <div class="form-card p-4 space-y-2.5 text-xs overflow-hidden ${lockClass}">
+          <div class="form-card p-4 space-y-2.5 text-xs overflow-hidden">
             <div class="flex items-center gap-2 w-full">
-              <select ${!isSetupEditMode ? 'disabled' : ''} data-setup-block="${bIdx}" class="setup-ex-select min-w-0 flex-1 bg-forest-900 border border-forest-600 hover:border-limeform-400 rounded-xl px-2.5 py-2 text-xs font-bold text-white cursor-pointer">
+              <select data-setup-block="${bIdx}" class="setup-ex-select min-w-0 flex-1 bg-forest-900 border border-forest-600 hover:border-limeform-400 rounded-xl px-2.5 py-2 text-xs font-bold text-white cursor-pointer">
                 ${exOptions}
               </select>
-              <button type="button" ${!isSetupEditMode ? 'disabled' : ''} data-setup-block="${bIdx}" class="setup-remove-ex-btn btn-danger !py-2 !px-2.5 shrink-0" title="Remove movement">
+              <button type="button" data-setup-block="${bIdx}" class="setup-remove-ex-btn btn-danger !py-2 !px-2.5 shrink-0" title="Remove movement">
                 🗑️
               </button>
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] font-mono text-slate-300 px-0.5">
-              <span class="font-bold text-white break-words">${ex.name}</span>
-              <span class="text-slate-400">${getPushPullGroupLabel(ex)} · ${ex.type}${ex.laterality === 'unilateral' ? ' (Per side)' : ''}</span>
+              <span class="font-bold text-white break-words">${escapeHtml(ex.name)}</span>
+              <span class="text-slate-400">${escapeHtml(getPushPullGroupLabel(ex))} · ${escapeHtml(ex.type)}${ex.laterality === 'unilateral' ? ' (Per side)' : ''}</span>
             </div>
 
             ${isAutoDeducedProvisional(ex) && cur1RmLbs > 0
               ? `<div class="flex flex-wrap items-center justify-between gap-1 text-[10px] bg-forest-900/80 border border-forest-700 rounded-lg px-2.5 py-1">
-                   <span class="text-limeform-400 font-semibold">Provisional load from ${ex.muscle} reference</span>
-                   <span class="text-slate-400">${isSetupEditMode ? 'Edit 1RM to override' : 'Tap Edit Setup to override'}</span>
+                   <span class="text-limeform-400 font-semibold">Provisional load from ${escapeHtml(ex.muscle)} reference</span>
+                   <span class="text-slate-400">Edit 1RM to override</span>
                  </div>`
               : (cur1RmLbs <= 0
                   ? `<div class="text-[10px] bg-amber-950/40 border border-amber-500/40 rounded-lg px-2.5 py-1 text-amber-300">
-                       No reference 1RM set for ${ex.muscle} (1RM = 0). Enter a 1RM below.
+                       No reference 1RM set for ${escapeHtml(ex.muscle)} (1RM = 0). Enter a 1RM below.
                      </div>`
                   : '')
             }
 
             <div class="grid grid-cols-12 gap-2 items-center">
               <div class="col-span-8">
-                <select ${!isSetupEditMode ? 'disabled' : ''} data-setup-block="${bIdx}" class="setup-scheme-select w-full bg-forest-900 border border-forest-600 hover:border-limeform-400 rounded-xl px-2.5 py-2 text-limeform-400 font-semibold cursor-pointer">
+                <select data-setup-block="${bIdx}" class="setup-scheme-select w-full bg-forest-900 border border-forest-600 hover:border-limeform-400 rounded-xl px-2.5 py-2 text-limeform-400 font-semibold cursor-pointer">
                   ${schemeOptions}
                 </select>
               </div>
               <div class="col-span-4 flex items-center gap-1 bg-forest-900 border border-forest-600 rounded-xl px-2 py-1.5">
                 <span class="text-[10px] text-slate-400">1RM</span>
-                <input type="number" ${!isSetupEditMode ? 'disabled' : ''} step="2.5" data-setup-block="${bIdx}" data-ex-id="${ex.id}" value="${toDisplayWeight(cur1RmLbs)}"
+                <input type="number" step="2.5" data-setup-block="${bIdx}" data-ex-id="${ex.id}" value="${toDisplayWeight(cur1RmLbs)}"
                   class="setup-1rm-input w-full bg-transparent font-mono text-white text-right font-bold focus:outline-none" />
                 <span class="text-[10px] text-slate-400">${u}</span>
               </div>
@@ -7090,7 +7494,7 @@
             <div class="bg-forest-950/60 border border-forest-800 rounded-xl p-2.5 space-y-1.5">
               <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] font-mono text-slate-400">
                 <span>Prescribed Sets (${previewSets.length} set${previewSets.length === 1 ? '' : 's'})</span>
-                <span class="text-limeform-400">${dayObj.shortDay}</span>
+                <span class="text-limeform-400">${escapeHtml(dayObj.shortDay)}</span>
               </div>
               <div class="flex flex-wrap gap-1.5">
                 ${allSetsPillsHtml}
@@ -8083,6 +8487,107 @@
       try { renderGoogleSheetHub(); } catch (e) {}
     }
 
+      // ---- Custom Scheme Modal (mirrors Custom Movement Modal) ----
+      let customSchemeModalContext = { mode: 'program', dayIdx: null, blockIdx: null };
+      let modalSchemeDays = [];
+      let modalSchemeActiveDayIdx = 0;
+
+      function openCustomSchemeModal(ctx) {
+        customSchemeModalContext = ctx || { mode: 'program', dayIdx: null, blockIdx: null };
+        modalSchemeDays = [{
+          dayLabel: 'Stage 1',
+          shortDay: 'Stage 1',
+          isDeload: false,
+          setPattern: [
+            { pct: 75, reps: 8, role: 'work' },
+            { pct: 75, reps: 8, role: 'work' },
+            { pct: 75, reps: 8, role: 'work' }
+          ]
+        }];
+        modalSchemeActiveDayIdx = 0;
+        const nameInp = document.getElementById('modalSchemeNameInput');
+        if (nameInp) nameInp.value = '';
+        const cadSel = document.getElementById('modalSchemeCadenceSelect');
+        if (cadSel) cadSel.value = 'single';
+        renderCustomSchemeModalEditor();
+        const modalEl = document.getElementById('customSchemeModal');
+        if (modalEl) modalEl.classList.remove('hidden');
+        if (nameInp) setTimeout(() => nameInp.focus(), 50);
+      }
+
+      function renderCustomSchemeModalEditor() {
+        const tabsEl = document.getElementById('modalSchemeDayTabs');
+        const rowsEl = document.getElementById('modalSchemeSetRows');
+        const lblInp = document.getElementById('modalSchemeDayLabelInput');
+        const deloadBtn = document.getElementById('modalSchemeDeloadToggleBtn');
+        if (!tabsEl || !rowsEl) return;
+        if (modalSchemeActiveDayIdx >= modalSchemeDays.length) modalSchemeActiveDayIdx = 0;
+        const curDay = modalSchemeDays[modalSchemeActiveDayIdx];
+
+        tabsEl.innerHTML = modalSchemeDays.map((d, idx) => `
+          <div class="inline-flex items-center rounded-lg border ${idx === modalSchemeActiveDayIdx ? 'bg-limeform-400 text-forest-950 border-limeform-300 font-bold' : 'bg-forest-900 text-slate-300 border-forest-700'} text-[10px] font-mono overflow-hidden">
+            <button type="button" data-ms-tab="${idx}" class="px-2 py-1 cursor-pointer">${escapeHtml(d.shortDay || `S${idx + 1}`)}</button>
+            ${modalSchemeDays.length > 1 ? `<button type="button" data-ms-rm-day="${idx}" class="px-1.5 py-1 opacity-70 hover:opacity-100 cursor-pointer">✕</button>` : ''}
+          </div>
+        `).join('');
+
+        if (lblInp) lblInp.value = curDay.dayLabel || '';
+        if (deloadBtn) {
+          deloadBtn.textContent = curDay.isDeload ? 'Deload (No 1RM)' : '1RM Day ✓';
+          deloadBtn.className = curDay.isDeload
+            ? 'w-full py-1.5 px-2 rounded-lg border text-[10px] font-mono font-semibold border-amber-400/60 bg-amber-950/40 text-amber-300 cursor-pointer'
+            : 'w-full py-1.5 px-2 rounded-lg border text-[10px] font-mono font-semibold border-forest-600 bg-forest-900 text-slate-300 cursor-pointer';
+        }
+
+        rowsEl.innerHTML = curDay.setPattern.map((s, sIdx) => `
+          <div class="grid grid-cols-12 gap-1.5 items-center bg-forest-900 border border-forest-700 rounded-lg px-2 py-1.5">
+            <div class="col-span-3 text-[10px] font-mono text-slate-300 font-bold">Set ${sIdx + 1}</div>
+            <div class="col-span-4"><input type="number" min="20" max="115" step="1" data-ms-pct="${sIdx}" value="${s.pct}" class="w-full bg-forest-850 border border-forest-600 rounded px-1.5 py-1 text-center font-mono text-xs text-limeform-400 font-bold" /></div>
+            <div class="col-span-4"><input type="number" min="1" max="50" step="1" data-ms-reps="${sIdx}" value="${s.reps}" class="w-full bg-forest-850 border border-forest-600 rounded px-1.5 py-1 text-center font-mono text-xs text-white font-bold" /></div>
+            <div class="col-span-1 text-right"><button type="button" data-ms-rm-set="${sIdx}" ${curDay.setPattern.length <= 1 ? 'disabled' : ''} class="text-slate-400 hover:text-red-300 disabled:opacity-25 cursor-pointer text-xs">✕</button></div>
+          </div>
+        `).join('');
+
+        tabsEl.querySelectorAll('[data-ms-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            modalSchemeActiveDayIdx = parseInt(btn.getAttribute('data-ms-tab'), 10);
+            renderCustomSchemeModalEditor();
+          });
+        });
+        tabsEl.querySelectorAll('[data-ms-rm-day]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.getAttribute('data-ms-rm-day'), 10);
+            if (modalSchemeDays.length <= 1) return;
+            modalSchemeDays.splice(idx, 1);
+            if (modalSchemeActiveDayIdx >= modalSchemeDays.length) modalSchemeActiveDayIdx = modalSchemeDays.length - 1;
+            renderCustomSchemeModalEditor();
+          });
+        });
+        rowsEl.querySelectorAll('[data-ms-pct]').forEach(inp => {
+          inp.addEventListener('input', e => {
+            const sIdx = parseInt(inp.getAttribute('data-ms-pct'), 10);
+            const v = parseFloat(e.target.value);
+            if (!isNaN(v) && curDay.setPattern[sIdx]) curDay.setPattern[sIdx].pct = v;
+          });
+        });
+        rowsEl.querySelectorAll('[data-ms-reps]').forEach(inp => {
+          inp.addEventListener('input', e => {
+            const sIdx = parseInt(inp.getAttribute('data-ms-reps'), 10);
+            const v = parseInt(e.target.value, 10);
+            if (!isNaN(v) && curDay.setPattern[sIdx]) curDay.setPattern[sIdx].reps = v;
+          });
+        });
+        rowsEl.querySelectorAll('[data-ms-rm-set]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const sIdx = parseInt(btn.getAttribute('data-ms-rm-set'), 10);
+            if (curDay.setPattern.length <= 1) return;
+            curDay.setPattern.splice(sIdx, 1);
+            renderCustomSchemeModalEditor();
+          });
+        });
+      }
+
+
     window.addEventListener('DOMContentLoaded', () => {
       if (!state.activeSessionExercises || state.activeSessionExercises.length === 0) {
         loadRoutineIntoActiveSession(state.activeRoutineId, true);
@@ -8108,6 +8613,7 @@
 
       const fbReady = initFirebaseClient();
       renderAll();
+      switchScreen('today', { bypassEditGuard: true });
 
       let isInteractiveGoogleSignIn = false;
 
@@ -8161,63 +8667,55 @@
           skipCurrentCycleSlot();
         });
       }
-      const openProgramCycleModalBtn = document.getElementById('openProgramCycleModalBtn');
-      if (openProgramCycleModalBtn) openProgramCycleModalBtn.addEventListener('click', openProgramCycleModal);
-      const closeProgramCycleModalBtn = document.getElementById('closeProgramCycleModalBtn');
-      if (closeProgramCycleModalBtn) closeProgramCycleModalBtn.addEventListener('click', closeProgramCycleModal);
-      const cycleTabCustomBtn = document.getElementById('cycleTabCustomBtn');
-      if (cycleTabCustomBtn) cycleTabCustomBtn.addEventListener('click', () => switchProgramCycleModalTab('custom'));
-      const cycleTabPresetsBtn = document.getElementById('cycleTabPresetsBtn');
-      if (cycleTabPresetsBtn) cycleTabPresetsBtn.addEventListener('click', () => switchProgramCycleModalTab('presets'));
-      const presetModeSimpleBtn = document.getElementById('presetModeSimpleBtn');
-      const presetModePeriodizedBtn = document.getElementById('presetModePeriodizedBtn');
-      if (presetModeSimpleBtn && presetModePeriodizedBtn) {
-        presetModeSimpleBtn.addEventListener('click', () => {
-          presetProgressionMode = 'simple';
-          presetModeSimpleBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-limeform-400 text-forest-950';
-          presetModePeriodizedBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300';
-          renderProgramPresetsList();
-        });
-        presetModePeriodizedBtn.addEventListener('click', () => {
-          presetProgressionMode = 'periodized';
-          presetModePeriodizedBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-limeform-400 text-forest-950';
-          presetModeSimpleBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300';
-          renderProgramPresetsList();
+      const openRoutinesPageBtn = document.getElementById('openRoutinesPageBtn');
+      if (openRoutinesPageBtn) {
+        openRoutinesPageBtn.addEventListener('click', () => openRoutineInLibrary(state.activeRoutineId));
+      }
+      const backFromRoutinesToSetupBtn = document.getElementById('backFromRoutinesToSetupBtn');
+      if (backFromRoutinesToSetupBtn) {
+        backFromRoutinesToSetupBtn.addEventListener('click', () => switchScreen('programs'));
+      }
+      const createNewRoutineBtn = document.getElementById('createNewRoutineBtn');
+      if (createNewRoutineBtn) {
+        createNewRoutineBtn.addEventListener('click', createNewBlankRoutine);
+      }
+      const savedCycleSelect = document.getElementById('savedCycleSelect');
+      if (savedCycleSelect) {
+        savedCycleSelect.addEventListener('change', e => switchActiveCycleById(e.target.value));
+      }
+      const enterCycleEditModeBtn = document.getElementById('enterCycleEditModeBtn');
+      if (enterCycleEditModeBtn) enterCycleEditModeBtn.addEventListener('click', beginCycleEditMode);
+      const cancelCycleEditBtn = document.getElementById('cancelCycleEditBtn');
+      if (cancelCycleEditBtn) cancelCycleEditBtn.addEventListener('click', cancelCycleEditMode);
+      const confirmCycleEditBtn = document.getElementById('confirmCycleEditBtn');
+      if (confirmCycleEditBtn) confirmCycleEditBtn.addEventListener('click', confirmCycleEditMode);
+
+      const createNewCycleBtn = document.getElementById('createNewCycleBtn');
+      if (createNewCycleBtn) createNewCycleBtn.addEventListener('click', createNewBlankCycle);
+      const deleteSavedCycleBtn = document.getElementById('deleteSavedCycleBtn');
+      if (deleteSavedCycleBtn) deleteSavedCycleBtn.addEventListener('click', deleteActiveCycle);
+
+      const programCycleNameInput = document.getElementById('programCycleNameInput');
+      if (programCycleNameInput) {
+        programCycleNameInput.addEventListener('input', e => {
+          if (isCycleEditMode && cycleEditDraft) {
+            cycleEditDraft.name = e.target.value;
+          }
         });
       }
       const addProgramCycleSlotBtn = document.getElementById('addProgramCycleSlotBtn');
       if (addProgramCycleSlotBtn) {
         addProgramCycleSlotBtn.addEventListener('click', () => {
-          if (!draftProgramCycle || draftProgramCycle.slots.length >= 7) return;
-          const fallbackId = state.activeRoutineId || (state.savedRoutines[0] && state.savedRoutines[0].id);
-          draftProgramCycle.slots.push(fallbackId);
-          renderProgramCycleSlotsEditor();
-        });
-      }
-      const resetProgramCycleProgressBtn = document.getElementById('resetProgramCycleProgressBtn');
-      if (resetProgramCycleProgressBtn) {
-        resetProgramCycleProgressBtn.addEventListener('click', () => {
-          if (!draftProgramCycle) return;
-          draftProgramCycle.completedSlotIndices = [];
-          draftProgramCycle.currentSlotIdx = 0;
-          renderProgramCycleSlotsEditor();
-          showToast('Reset cycle progress to Slot 1');
-        });
-      }
-      const saveProgramCycleBtn = document.getElementById('saveProgramCycleBtn');
-      if (saveProgramCycleBtn) {
-        saveProgramCycleBtn.addEventListener('click', () => {
-          if (!draftProgramCycle) return;
-          const nameInput = document.getElementById('programCycleNameInput');
-          draftProgramCycle.name = (nameInput && nameInput.value.trim()) ? nameInput.value.trim() : 'My Cycle';
-          state.programCycle = JSON.parse(JSON.stringify(draftProgramCycle));
-          ensureProgramCycleValid();
-          state.activeRoutineId = state.programCycle.slots[state.programCycle.currentSlotIdx];
-          loadRoutineIntoActiveSession(state.activeRoutineId, false, false);
-          closeProgramCycleModal();
-          renderAll();
-          handleWriteToGoogleSheet('Updated Program Cycle');
-          showToast(`Saved cycle (${state.programCycle.slots.length} ${state.programCycle.slots.length === 1 ? 'slot' : 'slots'})`, true);
+          if (!isCycleEditMode || !cycleEditDraft || cycleEditDraft.days.length >= 7) return;
+          const defaultEx = (state.exercises && state.exercises[0]) ? state.exercises[0].id : 'ex_bench';
+          const n = cycleEditDraft.days.length + 1;
+          cycleEditDraft.days.push({
+            id: `${cycleEditDraft.id}_d${Date.now()}`,
+            name: `Day ${n}`,
+            blocks: [{ exerciseId: defaultEx, schemeId: 'normal_3x8', dayIdx: 0 }]
+          });
+          renderSetupProgramCycleSummary();
+          showToast(`Added Day ${n}`);
         });
       }
       document.getElementById('todayEditSetupLink').addEventListener('click', () => switchScreen('programs'));
@@ -8257,6 +8755,7 @@
       document.getElementById('closeWalkthroughBtn').addEventListener('click', () => {
         document.getElementById('walkthroughModal').classList.add('hidden');
         state.walkthroughShown = true;
+        switchScreen('today', { bypassEditGuard: true });
         saveState();
       });
       document.getElementById('tourPrevBtn').addEventListener('click', () => {
@@ -8294,7 +8793,7 @@
         renderTrainingCalendar();
       });
 
-      document.getElementById('savedRoutineSelect').addEventListener('change', e => {
+      if (document.getElementById('savedRoutineSelect')) document.getElementById('savedRoutineSelect').addEventListener('change', e => {
         isSetupEditMode = false;
         setupEditDraft = null;
         loadRoutineIntoActiveSession(e.target.value, false);
@@ -8305,12 +8804,150 @@
       document.getElementById('openSchemesPageBtn').addEventListener('click', () => {
         pendingSchemeAssignBlockIdx = null;
         pendingSchemeAssignMode = null;
+        isSchemeEditMode = false;
         renderSchemesPage();
         switchScreen('schemes');
       });
+      const savedSchemeSelect = document.getElementById('savedSchemeSelect');
+      if (savedSchemeSelect) {
+        savedSchemeSelect.addEventListener('change', e => {
+          selectedSchemeId = e.target.value;
+          renderSchemesPage();
+        });
+      }
+      const enterSchemeEditModeBtn = document.getElementById('enterSchemeEditModeBtn');
+      if (enterSchemeEditModeBtn) enterSchemeEditModeBtn.addEventListener('click', () => setSchemeEditMode(true, { isNew: false }));
+      const cancelSchemeEditTopBtn = document.getElementById('cancelSchemeEditTopBtn');
+      if (cancelSchemeEditTopBtn) cancelSchemeEditTopBtn.addEventListener('click', () => {
+        setSchemeEditMode(false);
+        showToast('Cancelled scheme edits');
+      });
+      const confirmSchemeEditTopBtn = document.getElementById('confirmSchemeEditTopBtn');
+      if (confirmSchemeEditTopBtn) {
+        confirmSchemeEditTopBtn.addEventListener('click', () => {
+          const saveBtn = document.getElementById('saveNewCustomSchemeBtn');
+          if (saveBtn) saveBtn.click();
+          isSchemeEditMode = false;
+          renderSchemesPage();
+        });
+      }
+      const createNewSchemeTopBtn = document.getElementById('createNewSchemeTopBtn');
+      if (createNewSchemeTopBtn) {
+        createNewSchemeTopBtn.addEventListener('click', () => {
+          setSchemeEditMode(true, { isNew: true });
+          const inp = document.getElementById('customSchemeNameInput');
+          if (inp) inp.focus();
+        });
+      }
+      const resetSelectedSchemeBtn = document.getElementById('resetSelectedSchemeBtn');
+      if (resetSelectedSchemeBtn) {
+        resetSelectedSchemeBtn.addEventListener('click', () => {
+          const defSc = BASE_SCHEME_CATALOG[selectedSchemeId];
+          if (!defSc) return;
+          requestRemovalConfirmation(
+            'Reset scheme to default?',
+            `Reset "${defSc.name}" back to its default stages and percentages?`,
+            '↺ Reset Scheme',
+            () => {
+              if (state.customSchemes) delete state.customSchemes[selectedSchemeId];
+              isSchemeEditMode = false;
+              editingSchemeId = null;
+              refreshActiveSessionWeights();
+              saveState();
+              renderAll();
+              renderSchemesPage();
+              handleWriteToGoogleSheet(`Reset scheme ${defSc.shortTag}`);
+              showToast(`Reset ${defSc.shortTag} to default`);
+            }
+          );
+        });
+      }
+      const deleteSelectedSchemeBtn = document.getElementById('deleteSelectedSchemeBtn');
+      if (deleteSelectedSchemeBtn) {
+        deleteSelectedSchemeBtn.addEventListener('click', () => {
+          if (!isSchemeEditMode) {
+            showToast('Tap ✎ Edit Scheme first');
+            return;
+          }
+          const allSc = getAllSchemes();
+          const scObj = allSc[selectedSchemeId];
+          if (!scObj || Object.keys(allSc).length <= 1) {
+            showToast('Keep at least 1 scheme');
+            return;
+          }
+          requestRemovalConfirmation(
+            'Delete scheme?',
+            `Delete "${scObj.name}" from your Scheme Library?`,
+            '🗑️ Delete Scheme',
+            () => {
+              if (BASE_SCHEME_CATALOG[selectedSchemeId]) {
+                if (!Array.isArray(state.deletedBuiltInSchemes)) state.deletedBuiltInSchemes = [];
+                if (!state.deletedBuiltInSchemes.includes(selectedSchemeId)) state.deletedBuiltInSchemes.push(selectedSchemeId);
+              }
+              if (state.customSchemes) delete state.customSchemes[selectedSchemeId];
+              const remaining = Object.keys(getAllSchemes());
+              selectedSchemeId = remaining[0] || 'normal_3x8';
+              isSchemeEditMode = false;
+              editingSchemeId = null;
+              saveState();
+              renderAll();
+              renderSchemesPage();
+              handleWriteToGoogleSheet(`Deleted scheme ${scObj.shortTag || scObj.name}`);
+              showToast(`Deleted "${scObj.name}"`);
+            }
+          );
+        });
+      }
+      const useSelectedSchemeForBlockBtn = document.getElementById('useSelectedSchemeForBlockBtn');
+      if (useSelectedSchemeForBlockBtn) {
+        useSelectedSchemeForBlockBtn.addEventListener('click', () => {
+          const returnToLog = pendingSchemeAssignMode === 'log_swap';
+          if (pendingSchemeAssignBlockIdx !== null) {
+            if (returnToLog && state.activeSessionExercises && state.activeSessionExercises[pendingSchemeAssignBlockIdx]) {
+              state.activeSessionExercises[pendingSchemeAssignBlockIdx].schemeId = selectedSchemeId;
+              state.activeSessionExercises[pendingSchemeAssignBlockIdx].dayIdx = 0;
+              refreshActiveSessionWeights();
+            } else if (isCycleEditMode && cycleEditDraft && pendingSchemeAssignDayIdx !== null && cycleEditDraft.days[pendingSchemeAssignDayIdx] && cycleEditDraft.days[pendingSchemeAssignDayIdx].blocks[pendingSchemeAssignBlockIdx]) {
+              cycleEditDraft.days[pendingSchemeAssignDayIdx].blocks[pendingSchemeAssignBlockIdx].schemeId = selectedSchemeId;
+              cycleEditDraft.days[pendingSchemeAssignDayIdx].blocks[pendingSchemeAssignBlockIdx].dayIdx = 0;
+            }
+          }
+          pendingSchemeAssignDayIdx = null;
+          pendingSchemeAssignBlockIdx = null;
+          pendingSchemeAssignMode = null;
+          saveState();
+          renderAll();
+          switchScreen(returnToLog ? 'workout' : 'programs', { bypassEditGuard: true });
+          showToast('Assigned scheme');
+        });
+      }
+      // Unsaved Edits Navigation Guard Modal handlers
+      const unsavedStayBtn = document.getElementById('unsavedGuardStayBtn');
+      const unsavedDiscardBtn = document.getElementById('unsavedGuardDiscardBtn');
+      const unsavedConfirmBtn = document.getElementById('unsavedGuardConfirmBtn');
+      if (unsavedStayBtn) unsavedStayBtn.addEventListener('click', closeUnsavedEditsGuard);
+      if (unsavedDiscardBtn) {
+        unsavedDiscardBtn.addEventListener('click', () => {
+          const target = pendingGuardedScreen;
+          const activeEdit = getActiveEditModeInfo();
+          closeUnsavedEditsGuard();
+          if (activeEdit && typeof activeEdit.cancel === 'function') activeEdit.cancel();
+          if (target) switchScreen(target, { bypassEditGuard: true });
+        });
+      }
+      if (unsavedConfirmBtn) {
+        unsavedConfirmBtn.addEventListener('click', () => {
+          const target = pendingGuardedScreen;
+          const activeEdit = getActiveEditModeInfo();
+          closeUnsavedEditsGuard();
+          if (activeEdit && typeof activeEdit.confirm === 'function') activeEdit.confirm();
+          if (target) switchScreen(target, { bypassEditGuard: true });
+        });
+      }
 
       document.getElementById('backToWorkoutSetupBtn').addEventListener('click', () => {
         const backTarget = pendingSchemeAssignMode === 'log_swap' ? 'workout' : 'programs';
+        pendingSchemeAssignDayIdx = null;
         pendingSchemeAssignBlockIdx = null;
         pendingSchemeAssignMode = null;
         switchScreen(backTarget);
@@ -8418,32 +9055,32 @@
       });
 
       // Setup Lock / Edit / Confirm mode listeners
-      document.getElementById('enterSetupEditModeBtn').addEventListener('click', () => {
+      if (document.getElementById('enterSetupEditModeBtn')) document.getElementById('enterSetupEditModeBtn').addEventListener('click', () => {
         beginSetupEditMode();
       });
 
-      document.getElementById('cancelSetupEditBtn').addEventListener('click', () => {
+      if (document.getElementById('cancelSetupEditBtn')) document.getElementById('cancelSetupEditBtn').addEventListener('click', () => {
         cancelSetupEditMode();
         showToast('Discarded unconfirmed setup changes');
       });
 
-      document.getElementById('confirmSetupEditBtn').addEventListener('click', () => {
+      if (document.getElementById('confirmSetupEditBtn')) document.getElementById('confirmSetupEditBtn').addEventListener('click', () => {
         confirmSetupEditMode();
       });
 
-      document.getElementById('setupSessionNameInput').addEventListener('input', e => {
+      if (document.getElementById('setupSessionNameInput')) document.getElementById('setupSessionNameInput').addEventListener('input', e => {
         if (isSetupEditMode && setupEditDraft) {
           setupEditDraft.name = e.target.value;
         }
       });
 
-      document.getElementById('saveCurrentRoutineBtn').addEventListener('click', () => {
+      if (document.getElementById('saveCurrentRoutineBtn')) document.getElementById('saveCurrentRoutineBtn').addEventListener('click', () => {
         if (isSetupEditMode) {
           confirmSetupEditMode();
         }
       });
 
-      document.getElementById('deleteSavedRoutineBtn').addEventListener('click', () => {
+      if (document.getElementById('deleteSavedRoutineBtn')) document.getElementById('deleteSavedRoutineBtn').addEventListener('click', () => {
         if (!isSetupEditMode) {
           showToast('Tap ✎ Edit Setup first');
           return;
@@ -8523,6 +9160,8 @@
         const rawName = (document.getElementById('customSchemeNameInput').value || '').trim();
         const isEditingExisting = Boolean(editingSchemeId);
         const targetId = isEditingExisting ? editingSchemeId : ('scheme_custom_' + Date.now());
+        selectedSchemeId = targetId;
+        isSchemeEditMode = false;
         const existingSc = isEditingExisting ? getScheme(editingSchemeId) : null;
         if (!state.customSchemes) state.customSchemes = {};
         const cleanDays = JSON.parse(JSON.stringify(draftCustomSchemeDays)).map((d, idx) => ({
@@ -8602,8 +9241,125 @@
         } else if (!isEditingExisting && isSetupEditMode) {
           switchScreen('programs');
         }
+        // Also ensure merged Weekly Program days using this scheme have a valid dayIdx
+        (state.savedCycles || []).forEach(cyc => {
+          (cyc.days || []).forEach(day => {
+            (day.blocks || []).forEach(b => {
+              if (b.schemeId === targetId && (b.dayIdx || 0) >= cleanDays.length) b.dayIdx = 0;
+            });
+          });
+        });
         showToast(`${isEditingExisting ? 'Updated' : 'Saved'} scheme "${shortTagStr}"!`);
       });
+
+      const closeCustomSchemeModalBtn = document.getElementById('closeCustomSchemeModalBtn');
+      if (closeCustomSchemeModalBtn) {
+        closeCustomSchemeModalBtn.addEventListener('click', () => {
+          document.getElementById('customSchemeModal').classList.add('hidden');
+        });
+      }
+      const modalSchemeAddDayBtn = document.getElementById('modalSchemeAddDayBtn');
+      if (modalSchemeAddDayBtn) {
+        modalSchemeAddDayBtn.addEventListener('click', () => {
+          const nextNum = modalSchemeDays.length + 1;
+          const prevPat = modalSchemeDays[modalSchemeActiveDayIdx]
+            ? JSON.parse(JSON.stringify(modalSchemeDays[modalSchemeActiveDayIdx].setPattern))
+            : [{ pct: 75, reps: 8, role: 'work' }];
+          modalSchemeDays.push({ dayLabel: `Stage ${nextNum}`, shortDay: `Stage ${nextNum}`, isDeload: false, setPattern: prevPat });
+          modalSchemeActiveDayIdx = modalSchemeDays.length - 1;
+          const cadSel = document.getElementById('modalSchemeCadenceSelect');
+          if (cadSel && cadSel.value === 'single') cadSel.value = 'weekly';
+          renderCustomSchemeModalEditor();
+        });
+      }
+      const modalSchemeDayLabelInput = document.getElementById('modalSchemeDayLabelInput');
+      if (modalSchemeDayLabelInput) {
+        modalSchemeDayLabelInput.addEventListener('input', e => {
+          const curDay = modalSchemeDays[modalSchemeActiveDayIdx];
+          if (!curDay) return;
+          curDay.dayLabel = e.target.value;
+          curDay.shortDay = (e.target.value || `Stage ${modalSchemeActiveDayIdx + 1}`).slice(0, 14);
+          const tabBtn = document.querySelector(`[data-ms-tab="${modalSchemeActiveDayIdx}"]`);
+          if (tabBtn) tabBtn.textContent = curDay.shortDay;
+        });
+      }
+      const modalSchemeDeloadToggleBtn = document.getElementById('modalSchemeDeloadToggleBtn');
+      if (modalSchemeDeloadToggleBtn) {
+        modalSchemeDeloadToggleBtn.addEventListener('click', () => {
+          const curDay = modalSchemeDays[modalSchemeActiveDayIdx];
+          if (!curDay) return;
+          curDay.isDeload = !curDay.isDeload;
+          renderCustomSchemeModalEditor();
+        });
+      }
+      const modalSchemeAddSetBtn = document.getElementById('modalSchemeAddSetBtn');
+      if (modalSchemeAddSetBtn) {
+        modalSchemeAddSetBtn.addEventListener('click', () => {
+          const curDay = modalSchemeDays[modalSchemeActiveDayIdx];
+          if (!curDay) return;
+          const last = curDay.setPattern[curDay.setPattern.length - 1] || { pct: 75, reps: 8 };
+          curDay.setPattern.push({ pct: last.pct, reps: last.reps, role: 'work' });
+          renderCustomSchemeModalEditor();
+        });
+      }
+      const saveCustomSchemeModalBtn = document.getElementById('saveCustomSchemeModalBtn');
+      if (saveCustomSchemeModalBtn) {
+        saveCustomSchemeModalBtn.addEventListener('click', () => {
+          const rawName = (document.getElementById('modalSchemeNameInput').value || '').trim();
+          const cleanDays = JSON.parse(JSON.stringify(modalSchemeDays)).map((d, idx) => ({
+            dayLabel: (d.dayLabel || '').trim() || `Stage ${idx + 1}`,
+            shortDay: ((d.shortDay || d.dayLabel || `S${idx + 1}`).trim()).slice(0, 18),
+            isDeload: !!d.isDeload,
+            setPattern: (d.setPattern || []).map(s => ({
+              pct: Math.max(20, Math.min(115, Number(s.pct) || 75)),
+              reps: Math.max(1, Math.min(50, parseInt(s.reps, 10) || 8)),
+              role: 'work'
+            }))
+          }));
+          const firstPat = cleanDays[0].setPattern;
+          const cadSel = document.getElementById('modalSchemeCadenceSelect');
+          const cadence = cadSel ? cadSel.value : (cleanDays.length === 1 ? 'single' : 'weekly');
+          const displayName = rawName || `Custom (${cleanDays.length} stage${cleanDays.length === 1 ? '' : 's'})`;
+          const shortTagStr = displayName.slice(0, 16);
+          const targetId = 'scheme_custom_' + Date.now();
+          if (!state.customSchemes) state.customSchemes = {};
+          state.customSchemes[targetId] = {
+            id: targetId,
+            name: displayName,
+            shortTag: shortTagStr,
+            progressionCadence: cadence,
+            formulaType: 'prilepin_zone',
+            formulaLabel: '1RM Set Formula: (Weight ÷ Set %1RM) × ln(1 + Actual Reps) ÷ ln(1 + Target Reps)',
+            setsCount: firstPat.length,
+            refPctOf1Rm: firstPat[0].pct,
+            refReps: firstPat[0].reps,
+            defaultDayIdx: 0,
+            days: cleanDays,
+            setPattern: firstPat
+          };
+          selectedSchemeId = targetId;
+
+          if (customSchemeModalContext.mode === 'program' && isCycleEditMode && cycleEditDraft) {
+            const { dayIdx, blockIdx } = customSchemeModalContext;
+            if (cycleEditDraft.days[dayIdx] && cycleEditDraft.days[dayIdx].blocks[blockIdx]) {
+              cycleEditDraft.days[dayIdx].blocks[blockIdx].schemeId = targetId;
+              cycleEditDraft.days[dayIdx].blocks[blockIdx].dayIdx = 0;
+            }
+          } else if (customSchemeModalContext.mode === 'log_swap' && state.activeSessionExercises && state.activeSessionExercises[customSchemeModalContext.blockIdx]) {
+            const curBlk = state.activeSessionExercises[customSchemeModalContext.blockIdx];
+            const newBlk = createSessionBlock(curBlk.exerciseId, targetId, 0);
+            newBlk.swappedToday = true;
+            state.activeSessionExercises[customSchemeModalContext.blockIdx] = newBlk;
+          }
+
+          document.getElementById('customSchemeModal').classList.add('hidden');
+          refreshActiveSessionWeights();
+          saveState();
+          renderAll();
+          handleWriteToGoogleSheet(`Created custom scheme ${shortTagStr}`);
+          showToast(`Saved & assigned "${shortTagStr}"!`);
+        });
+      }
 
       document.getElementById('startWorkoutSessionBtn').addEventListener('click', () => {
         refreshActiveSessionWeights();
@@ -8780,22 +9536,14 @@
 
       document.getElementById('swapModalSchemeSelect').addEventListener('change', e => {
         if (e.target.value === '__ADD_NEW_SCHEME__') {
-          pendingSchemeAssignBlockIdx = activeSwapBlockIndex;
-          pendingSchemeAssignMode = 'log_swap';
           document.getElementById('swapExerciseModal').classList.add('hidden');
-          editingSchemeId = null;
-          renderSchemesPage();
-          switchScreen('schemes');
+          openCustomSchemeModal({ mode: 'log_swap', blockIdx: activeSwapBlockIndex });
         }
       });
 
       document.getElementById('swapModalOpenNewSchemeBtn').addEventListener('click', () => {
-        pendingSchemeAssignBlockIdx = activeSwapBlockIndex;
-        pendingSchemeAssignMode = 'log_swap';
         document.getElementById('swapExerciseModal').classList.add('hidden');
-        editingSchemeId = null;
-        renderSchemesPage();
-        switchScreen('schemes');
+        openCustomSchemeModal({ mode: 'log_swap', blockIdx: activeSwapBlockIndex });
       });
 
       document.getElementById('swapModalApplyCurrentBtn').addEventListener('click', () => {
@@ -8831,7 +9579,7 @@
         document.getElementById('customMovementModal').classList.remove('hidden');
       });
 
-      document.getElementById('openAddExerciseModalBtn').addEventListener('click', () => {
+      if (document.getElementById('openAddExerciseModalBtn')) document.getElementById('openAddExerciseModalBtn').addEventListener('click', () => {
         if (!isSetupEditMode || !setupEditDraft) {
           showToast('Tap ✎ Edit Setup first');
           return;
@@ -8949,6 +9697,9 @@
           const swappedBlk = createSessionBlock(newId, pickedScheme, 0);
           swappedBlk.swappedToday = true;
           state.activeSessionExercises[ctx.blockIdx] = swappedBlk;
+        } else if (ctx.mode === 'cycle_slot' && isCycleEditMode && cycleEditDraft && ctx.dayIdx !== null && cycleEditDraft.days[ctx.dayIdx] && cycleEditDraft.days[ctx.dayIdx].blocks[ctx.blockIdx]) {
+          cycleEditDraft.days[ctx.dayIdx].blocks[ctx.blockIdx] = { exerciseId: newEx.id, schemeId: newEx.defaultScheme || 'normal_3x8', dayIdx: 0 };
+          renderProgramCycleSlotsEditor(cycleEditDraft);
         } else if (ctx.mode === 'setup_slot' && isSetupEditMode && setupEditDraft && setupEditDraft.blocks[ctx.blockIdx]) {
           setupEditDraft.blocks[ctx.blockIdx].exerciseId = newId;
           setupEditDraft.direct1RmByExId[newId] = init1RmLbs;
@@ -9396,6 +10147,7 @@
             applyCloudStateSnapshot(parsedCloud, { preserveLocalSession: false });
             document.getElementById('onboardingSetupModal').classList.add('hidden');
             renderAll();
+            switchScreen('today', { bypassEditGuard: true });
             showToast(`Welcome back, ${user.displayName || user.email}!`);
             if (!state.walkthroughShown) openWalkthroughTour();
           } else {
@@ -9563,6 +10315,7 @@
         refreshActiveSessionWeights();
         document.getElementById('onboardingSetupModal').classList.add('hidden');
         renderAll();
+        switchScreen('today', { bypassEditGuard: true });
         if (!state.walkthroughShown) openWalkthroughTour();
         if (fbCurrentUser) {
           handleWriteToGoogleSheet('Initial 1RM setup');
