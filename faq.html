@@ -7,68 +7,181 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&amp;family=Fraunces:wght@600;700;800&amp;display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-            display: ['"Fraunces"', 'Georgia', 'serif'],
-            mono: ['"JetBrains Mono"', 'monospace']
+            sans: ['DM Sans', 'system-ui', 'sans-serif'],
+            display: ['Fraunces', 'Georgia', 'serif'],
+            mono: ['DM Sans', 'system-ui', 'sans-serif']
           },
           colors: {
             forest: {
-              950: '#0b110d',
-              900: '#111a14',
-              850: '#162119',
-              800: '#1c2a20',
-              750: '#233327',
-              700: '#2b3e30',
-              600: '#3a5240'
+              950: '#eff4ee', 900: '#fffefa', 850: '#f2f6f0', 800: '#e8efe7',
+              750: '#dde7dc', 700: '#d4e0d6', 600: '#bdcfc2', 500: '#92ab9b'
             },
-            limeform: {
-              300: '#d3f07a',
-              400: '#bce05d',
-              500: '#a3c940'
+            limeform: { 300: '#174d3c', 400: '#23684f', 500: '#1c5541' },
+            cream: { 100: '#194836', 200: '#2c5147' },
+            plum: { 200: '#654270', 300: '#70497b', 400: '#90679b', 800: '#f1e8f5', 900: '#f3eaf7' },
+            slate: {
+              100: '#f4f7f2', 200: '#324f43', 300: '#3f574e', 400: '#54695e',
+              500: '#63746b', 600: '#bdccc1', 800: '#edf2ec'
             },
-            plum: {
-              200: '#e9d5ff',
-              300: '#d8b4fe',
-              400: '#c084fc',
-              800: '#3b1d54',
-              900: '#271238'
-            },
-            cream: {
-              50: '#fbfaf6',
-              100: '#f3f1e8'
-            }
+            amber: { 100: '#612f0b', 200: '#7c400b', 300: '#84440c', 950: '#ffefd2' },
+            rose: { 100: '#76281e', 200: '#902f2c', 300: '#a33734', 950: '#ffede8' },
+            red: { 300: '#a53731', 950: '#fff0ec' }
           }
         }
       }
     };
   </script>
   <style>
-    body {
-      background: radial-gradient(circle at top, #1c2a20 0%, #0b110d 70%);
-      color: #f3f1e8;
+    :root {
+      color-scheme: light;
+      --paper: #fffdf8;
+      --ink: #193e34;
+      --muted: #52685f;
+      --leaf: #23684f;
+      --pine: #174d3c;
+      --mint: #e4f2e7;
+      --line: #dce5dc;
+      --body: 'DM Sans', system-ui, sans-serif;
+      --display: 'Fraunces', Georgia, serif;
+      --weights: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNjAgMTkwIiB3aWR0aD0iMzYwIiBoZWlnaHQ9IjE5MCIgZmlsbD0ibm9uZSI+CiAgPGVsbGlwc2UgY3g9IjE4MiIgY3k9IjE2NyIgcng9IjEzNSIgcnk9IjEwIiBmaWxsPSIjZTZlOWQyIi8+CiAgPHBhdGggZD0iTTc4IDE1NEM0MiA5MCAxMTIgNTggMTQ4IDQ4YzM0LTEwIDc0LTI2IDExNCAwczQyIDc5IDE0IDEwOHoiIGZpbGw9IiNmZmYwY2YiLz4KICA8IS0tIEJvdGFuaWNhbCBsZWF2ZXMgLS0+CiAgPGcgc3Ryb2tlPSIjMjQ1OTQ4IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS13aWR0aD0iMi42Ij4KICAgIDxwYXRoIGQ9Ik0xMDYgMTYxYy0xMi0yMy00OS0yMC01NC01NCAzOS0xIDUyIDMxIDU0IDU0WiIgZmlsbD0iIzcyYWU4MyIvPgogICAgPHBhdGggZD0iTTEwMiAxNTFjLTI0LTMyLTE5LTU1LTctNzcgMjQgMjcgMjIgNTAgNyA3N1oiIGZpbGw9IiNiNGQ4ODMiLz4KICAgIDxwYXRoIGQ9Ik02NyAxMTdxMjggMTggMzggNDRtLTgtNjkgNiA2NCIvPgogICAgPHBhdGggZD0iTTI2NiAxNThxLTEwLTU1IDI0LTY3YzYgMjUtNyA0NS0yNCA2N1oiIGZpbGw9IiM4MGI3OTQiLz4KICAgIDxwYXRoIGQ9Ik0yNjMgMTYycTE3LTQ2IDUyLTQxYy04IDMzLTM0IDI5LTUyIDQxWiIgZmlsbD0iI2I0ZDg4MyIvPgogICAgPHBhdGggZD0iTTI5OSAxMzBxLTI0IDExLTM2IDMybTE4LTU3LTE3IDUzIi8+CiAgPC9nPgogIDwhLS0gQ2xlYW4gZmFjZWxlc3Mga2V0dGxlYmVsbCAtLT4KICA8ZyB0cmFuc2Zvcm09InJvdGF0ZSgtNyAxNDggMTA4KSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj4KICAgIDxwYXRoIGQ9Ik0xMjQgOTFDMTE0IDU4IDExMyA0MiAxNDggNDJTMTg0IDU4IDE3MiA5MSIgc3Ryb2tlPSIjMTYzZTM2IiBzdHJva2Utd2lkdGg9IjIzIi8+CiAgICA8cGF0aCBkPSJNMTI0IDkxQzExNCA1OCAxMTMgNDIgMTQ4IDQyUzE4NCA1OCAxNzIgOTEiIHN0cm9rZT0iIzQ5OWM4MSIgc3Ryb2tlLXdpZHRoPSIxNiIvPgogICAgPHBhdGggZD0iTTExOCA2NHEtMi0yMyAzMi0yMyIgc3Ryb2tlPSIjYTJkNGFlIiBzdHJva2Utd2lkdGg9IjMuNiIvPgogICAgPHBhdGggZD0iTTkyIDEyNmMwLTMwIDE5LTUxIDU2LTUxIDM3IDAgNTYgMjIgNTYgNTEgMCAxNC02IDI1LTE1IDMyLTcgNS03MSA1LTgyIDItMTEtNi0xNS0yMS0xNS0zNFoiIGZpbGw9IiM1MGFhOGMiIHN0cm9rZT0iIzE2M2UzNiIgc3Ryb2tlLXdpZHRoPSIzLjYiLz4KICAgIDxwYXRoIGQ9Ik0xMDAgMTQyYzIxIDEzIDYxIDEwIDc4LTEwIDEyLTE0IDExLTMyIDQtNDYgMjcgMTggMjcgNTIgOCA3MC02IDUtNzEgNS03OSAxcS04LTYtMTEtMTVaIiBmaWxsPSIjMzM4NDY5Ii8+CiAgICA8IS0tIE1pbmltYWxpc3QgY29sbGFyIHN0cmlwZSAmIHNoZWVuIChubyBmYWNlKSAtLT4KICAgIDxwYXRoIGQ9Ik0xMDUgMTEycTYtMjAgMjYtMjYiIHN0cm9rZT0iI2E5ZGViYiIgc3Ryb2tlLXdpZHRoPSI1LjUiLz4KICAgIDxyZWN0IHg9IjEyMiIgeT0iMTE0IiB3aWR0aD0iNTIiIGhlaWdodD0iMTAiIHJ4PSI1IiBmaWxsPSIjZTlmNGVlIiBmaWxsLW9wYWNpdHk9IjAuODUiIHN0cm9rZT0iIzE2M2UzNiIgc3Ryb2tlLXdpZHRoPSIyLjQiLz4KICAgIDxwYXRoIGQ9Ik0xMzMgMTE5aDMwIiBzdHJva2U9IiMyMzY4NGYiIHN0cm9rZS13aWR0aD0iMi40Ii8+CiAgPC9nPgogIDwhLS0gV2FybSB0ZXJyYWNvdHRhICYgYW1iZXIgZHVtYmJlbGwgLS0+CiAgPGcgdHJhbnNmb3JtPSJyb3RhdGUoMTUgMjM0IDEzNCkiIHN0cm9rZT0iIzU5M2MyZiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjMuMSI+CiAgICA8cmVjdCB4PSIxNzQiIHk9IjEyNiIgd2lkdGg9IjExOCIgaGVpZ2h0PSIxNiIgcng9IjYiIGZpbGw9IiNlZmE0NTgiLz4KICAgIDxyZWN0IHg9IjE5NSIgeT0iMTI1IiB3aWR0aD0iNzYiIGhlaWdodD0iMTgiIHJ4PSI2IiBmaWxsPSIjZmZjYTc0Ii8+CiAgICA8cGF0aCBkPSJNMjE4IDEzMGgzMCIgc3Ryb2tlPSIjZmZmMGJkIiBzdHJva2Utd2lkdGg9IjIuOCIvPgogICAgPHJlY3QgeD0iMTgyIiB5PSIxMTEiIHdpZHRoPSIyMCIgaGVpZ2h0PSI0NiIgcng9IjgiIGZpbGw9IiNlODdlNGUiLz4KICAgIDxyZWN0IHg9IjE5NSIgeT0iMTAyIiB3aWR0aD0iMTkiIGhlaWdodD0iNjQiIHJ4PSI4IiBmaWxsPSIjZmZhMzcxIi8+CiAgICA8cmVjdCB4PSIyNjYiIHk9IjExMSIgd2lkdGg9IjE4IiBoZWlnaHQ9IjQ2IiByeD0iOCIgZmlsbD0iI2U4N2U0ZSIvPgogICAgPHJlY3QgeD0iMjUyIiB5PSIxMDIiIHdpZHRoPSIxOSIgaGVpZ2h0PSI2NCIgcng9IjgiIGZpbGw9IiNmZmEzNzEiLz4KICAgIDxwYXRoIGQ9Ik0yMDEgMTE2di02cTAtMyA0LTNtNTMgOXYtNnEwLTMgNC0zIiBzdHJva2U9IiNmZmUzYmMiLz4KICA8L2c+CiAgPCEtLSBHZW9tZXRyaWMgYWNjZW50cyAtLT4KICA8ZyBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiPgogICAgPHBhdGggZD0iTTI0MiAzMnEzIDE3IDE2IDE4LTEzIDMtMTYgMTktMy0xNi0xNi0xOSAxMy0xIDE2LTE4Wk02MiA2MHEyIDEwIDEwIDExLTggMi0xMCAxMi0yLTEwLTEwLTEyIDgtMSAxMC0xMVoiIGZpbGw9IiNmZmNhNWIiIHN0cm9rZT0iIzg4NTYyOSIgc3Ryb2tlLXdpZHRoPSIyLjQiLz4KICAgIDxjaXJjbGUgY3g9IjIxMSIgY3k9IjI2IiByPSIzLjgiIGZpbGw9IiNlNzg3NTYiLz4KICAgIDxjaXJjbGUgY3g9IjMxOCIgY3k9Ijk2IiByPSIzLjgiIGZpbGw9IiNmOWJkNTQiLz4KICAgIDxjaXJjbGUgY3g9Ijk0IiBjeT0iNDQiIHI9IjMiIGZpbGw9IiM3MmFlODMiLz4KICA8L2c+Cjwvc3ZnPg==");
+      --hills: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNTAwIDkwMCIgd2lkdGg9IjE1MDAiIGhlaWdodD0iOTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIj4KIDxnIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii44Ij4KICA8cGF0aCBkPSJNNzkgMjI3Yy03LTE0IDE3LTI4IDQzLTI0IDExLTQzIDg3LTQ2IDk5IDAgMjktNSA1MyA5IDUwIDI0eiIvPgogIDxwYXRoIGQ9Ik0xMjU4IDMwN2M0LTE0IDIyLTIxIDQ0LTIwIDE1LTQ0IDc4LTMwIDgyIDIgMjEtMiA0MCA3IDQxIDE4eiIvPgogPC9nPgogPHBhdGggZD0iTTExMzUgMTY4cTktNiAxOCAzIDYtMTQgMTctMTNtMjMgNDJxNy02IDE2IDAgNS0xMCAxMy05TTI4NyAzMDZxOC00IDE0IDUgOC0xMCAxNy02IiBmaWxsPSJub25lIiBzdHJva2U9IiM3Mjk0ODEiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KIDxwYXRoIGQ9Ik0wIDU0NlExNzEgNTExIDQxNCA2NTJUODg5IDYyOVExMjgwIDQzNCAxNTAwIDUwN1Y5MDBIMFoiIGZpbGw9IiNlMmVhZDciLz4KIDxwYXRoIGQ9Ik0wIDYwN0MyOTUgNjEwIDM3OCA4MjYgNzU4IDc2NFMxMjIwIDU5MiAxNTAwIDY3MFY5MDBIMFoiIGZpbGw9IiNjOGRmYzYiLz4KIDxwYXRoIGQ9Ik0wIDcyMFExNDQgODE2IDU0NiA3NTlUMTExNSA3NTlRMTI4MiA3NzYgMTUwMCA1OTNWOTAwSDBaIiBmaWxsPSIjYTdjZGIzIi8+CiA8cGF0aCBkPSJNMCA3MjBRMTQ0IDgyMCA1NDYgNzYzVDExMTUgNzYzUTEyODIgNzgwIDE1MDAgNTk3IiBmaWxsPSJub25lIiBzdHJva2U9IiNmYmY2ZGIiIHN0cm9rZS13aWR0aD0iMyIgb3BhY2l0eT0iLjcyIi8+CiA8cGF0aCBkPSJNMCA4MTRDMjczIDczOCA1MzUgODg4IDgxNCA4NjhTMTMyNCA3NTUgMTUwMCA3NjVWOTAwSDBaIiBmaWxsPSIjODliNjlkIi8+CiA8ZyBmaWxsPSIjZmZlNmE0Ij4KIDxjaXJjbGUgY3g9IjEwMyIgY3k9Ijc0NSIgcj0iNSIvPjxjaXJjbGUgY3g9IjEzOSIgY3k9Ijc1MyIgcj0iNCIvPjxjaXJjbGUgY3g9IjE2NCIgY3k9IjczMiIgcj0iNSIvPjxjaXJjbGUgY3g9IjM0OSIgY3k9IjgzNiIgcj0iNSIvPjxjaXJjbGUgY3g9IjM5OSIgY3k9Ijg1OSIgcj0iNiIvPjxjaXJjbGUgY3g9IjEzNzgiIGN5PSI3MDMiIHI9IjYiLz48Y2lyY2xlIGN4PSIxMzQ1IiBjeT0iNzM1IiByPSI1Ii8+PGNpcmNsZSBjeD0iMTQyMSIgY3k9IjY5MCIgcj0iNCIvPgogPC9nPgo8L3N2Zz4K");
+      --sky: linear-gradient(180deg, #e9f4ee, #fffae9 57%, #ffebc9);
+    }
+    html body {
+      color: var(--ink);
+      background: #fbf8ef;
+      font-family: var(--body);
       min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      accent-color: var(--leaf);
     }
-    .faq-card {
-      background: rgba(22, 33, 25, 0.92);
-      border: 1px solid #2b3e30;
-      border-radius: 22px;
+    body :is(.text-white, .hover\:text-white:hover) { color: var(--ink); }
+    body .text-forest-950 { color: white; }
+    body .bg-forest-950 { background-color: #eff4ee; }
+    body .font-display { font-family: var(--display); letter-spacing: -.035em; line-height: 1.13; }
+    body .font-mono, body code, body .font-num {
+      font-family: var(--body);
+      font-variant-numeric: tabular-nums;
     }
+    body .uppercase { text-transform: none; letter-spacing: .005em; }
+    body .tracking-tighter {
+      color: var(--pine);
+      font: 800 2rem/1 var(--display);
+      letter-spacing: -.065em;
+    }
+    body .text-xs { font-size: .8125rem; line-height: 1.45; }
+    body :is([class~="text-[9px]"], [class~="text-[10px]"], [class~="text-[11px]"]) {
+      font-size: .75rem;
+      line-height: 1.4;
+    }
+    ::selection { background: #fcd5ac; color: #183e33; }
+    body :is(button, input, textarea, select, a, [tabindex]):focus-visible {
+      outline: 3px solid #347d62 !important;
+      outline-offset: 2px;
+    }
+    body :is(button, a, select, input, textarea) { transition-property: color, background-color, border-color, box-shadow; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0s !important; }
+    }
+
+    html body {
+      padding: clamp(1rem, 4.5vw, 3.5rem) 1rem 4rem;
+      background: var(--hills) center bottom / 100% 100% no-repeat fixed, var(--sky) fixed;
+    }
+    body > div.max-w-2xl { max-width: 48rem; }
+    body header.flex {
+      position: relative;
+      display: block;
+      border: 0;
+      padding: 0 0 1rem;
+    }
+    body header > div > div.flex { display: block; }
+    body header .tracking-tighter { font-size: 2.35rem; }
+    body header a {
+      position: absolute;
+      top: 0;
+      right: 0;
+      font-size: .9rem !important;
+      padding: .62rem 1rem !important;
+    }
+    body header .bg-plum-800 {
+      display: block;
+      font: 700 clamp(2.2rem, 5.2vw, 3.15rem)/1.1 var(--display);
+      color: var(--pine);
+      background: none;
+      padding: 0;
+      margin-top: 2.6rem;
+      letter-spacing: -.045em;
+    }
+    body header p.text-xs { font-size: 1rem; margin-top: .8rem; max-width: 30rem; line-height: 1.55; }
+    body header::after {
+      content: "";
+      position: absolute;
+      right: -.9rem;
+      bottom: 1rem;
+      width: 31%;
+      aspect-ratio: 1.8;
+      background: var(--weights) right bottom / contain no-repeat;
+      pointer-events: none;
+    }
+    body > div > section.space-y-3 {
+      background: var(--paper);
+      box-shadow: 0 10px 34px #24433110;
+      border-radius: 26px;
+      padding: clamp(1.15rem, 4vw, 2.1rem);
+      border: 1px solid #e1e7db;
+    }
+    body section > div:first-child {
+      font-family: var(--display);
+      letter-spacing: -.03em;
+      font-size: clamp(1.4rem, 3.5vw, 1.8rem);
+      line-height: 1.22;
+      color: var(--leaf);
+      padding: 0;
+    }
+    body section .faq-card {
+      margin-top: 1.45rem;
+      border-top: 1px solid var(--line);
+      padding: 1.45rem 0 0;
+    }
+    body section .faq-card h2 {
+      font-size: clamp(1.1rem, 2.6vw, 1.26rem);
+      letter-spacing: -.02em;
+      line-height: 1.35;
+    }
+    .faq-card :is(p, ul, ol, .text-xs) { font-size: 1rem; line-height: 1.68; }
+    .faq-card .list-disc { list-style-position: outside; padding-left: 1.25rem; }
+    .faq-card li { padding-left: .15rem; }
+    .faq-card li + li { margin-top: .88rem !important; }
+    .faq-card ::marker { color: #d47d48; }
+    .faq-card strong { font-weight: 700; }
+    .faq-card code { font-size: .96em; font-weight: 600; }
     .formula-box {
-      background: #111a14;
-      border: 1px solid #3a5240;
-      border-radius: 14px;
-      padding: 12px 16px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.82rem;
-      color: #bce05d;
-      overflow-x: auto;
+      background: var(--mint);
+      border-radius: 15px;
+      padding: 1rem 1.2rem;
+      line-height: 1.6;
+      font-size: 1rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--pine);
+      overflow-wrap: anywhere;
+    }
+    @media (min-width: 700px) {
+      body header p.text-xs { width: 67%; }
+    }
+    @media (max-width: 699px) {
+      body header.flex { padding: .3rem .25rem 0; }
+      body header::after { display: none; }
+      body header .bg-plum-800 { margin-top: 2rem; }
+      html body { background-size: auto 70vh, 100% 100%; }
     }
   </style>
 </head>
@@ -204,7 +317,7 @@
         </p>
       </div>
 
-      <div class="faq-card p-5 space-y-2">
+      <div id="gym-calibration" class="faq-card p-5 space-y-2">
         <h2 class="text-base font-bold text-white">12. How does the app calibrate machines and cables across different gyms?</h2>
         <p class="text-xs text-slate-300 leading-relaxed">
           <strong>Barbells, dumbbells, and bodyweight lifts</strong> share the same 1RM across all gyms. <strong>Machines and cables</strong> auto-recalibrate via 3 rules as you log in <strong>02 Log</strong>:
@@ -229,7 +342,7 @@
       <div class="faq-card p-5 space-y-2">
         <h2 class="text-base font-bold text-white">14. How do Weekly Programs (1–7 day slots) handle splits, repeating days, and missed workouts?</h2>
         <p class="text-xs text-slate-300 leading-relaxed">
-          In <strong>04 Setup</strong>, each <strong>Weekly Program</strong> holds <strong>1 to 7 Days</strong> directly (each Day has its own lifts, schemes, and 1RMs—no separate Routine library needed). Choose from the 4 starter programs (Full Body AAA, Push/Pull/Legs ABC, Upper/Lower ABAB, and Upper/Lower Powerbuilding ABAC) or tap <strong>+ New</strong> / <strong>✎ Edit Program</strong> to add, reorder, or duplicate (<strong>⧉</strong>) days. Slots are <strong>not locked to calendar weekdays</strong>: if you miss a day, that slot simply stays queued as <strong class="text-white">Up Next</strong>. On <strong>01 Today</strong>, you can tap any slot pill to train out of order or tap <code class="text-white">Skip →</code> without losing your place—the cycle resets once all slots are completed.
+          In <strong>04 Setup</strong>, each <strong>Weekly Program</strong> holds <strong>1 to 7 Days</strong> directly (each Day has its own lifts and schemes—1RMs are managed in Lift Library &amp; 02 Log, with no separate Routine library needed). Choose from the 4 starter programs (Full Body AAA, Push/Pull/Legs ABC, Upper/Lower ABAB, and Upper/Lower Powerbuilding ABAC) or tap <strong>+ New</strong> / <strong>✎ Edit Program</strong> to add, reorder, or duplicate (<strong>⧉</strong>) days. Slots are <strong>not locked to calendar weekdays</strong>: if you miss a day, that slot simply stays queued as <strong class="text-white">Up Next</strong>. On <strong>01 Today</strong>, you can tap any slot pill to train out of order or tap <code class="text-white">Skip →</code> without losing your place—the cycle resets once all slots are completed.
         </p>
       </div>
     </section>

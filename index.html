@@ -12,164 +12,382 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&amp;family=Fraunces:wght@600;700;800&amp;display=swap" rel="stylesheet">
   <script>
     if (typeof tailwind !== 'undefined') tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            display: ['Space Grotesk', 'Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
+            sans: ['DM Sans', 'system-ui', 'sans-serif'],
+            display: ['Fraunces', 'Georgia', 'serif'],
+            mono: ['DM Sans', 'system-ui', 'sans-serif']
           },
           colors: {
             forest: {
-              950: '#070907',
-              900: '#111713',
-              850: '#161f19',
-              800: '#1b261f',
-              750: '#212f26',
-              700: '#293a2f',
-              600: '#374c3e'
+              950: '#eff4ee', 900: '#fffefa', 850: '#f2f6f0', 800: '#e8efe7',
+              750: '#dde7dc', 700: '#d4e0d6', 600: '#bdcfc2', 500: '#92ab9b'
             },
-            limeform: {
-              300: '#d2f07c',
-              400: '#bce05d',
-              500: '#a8cf45'
+            limeform: { 300: '#174d3c', 400: '#23684f', 500: '#1c5541' },
+            cream: { 100: '#194836', 200: '#2c5147' },
+            plum: { 200: '#654270', 300: '#70497b', 400: '#90679b', 800: '#f1e8f5', 900: '#f3eaf7' },
+            slate: {
+              100: '#f4f7f2', 200: '#324f43', 300: '#3f574e', 400: '#54695e',
+              500: '#63746b', 600: '#bdccc1', 800: '#edf2ec'
             },
-            plum: {
-              800: '#352b3b',
-              300: '#cbbce0'
-            },
-            cream: {
-              100: '#e9ede7',
-              200: '#d5dcd2'
-            }
+            amber: { 100: '#612f0b', 200: '#7c400b', 300: '#84440c', 950: '#ffefd2' },
+            rose: { 100: '#76281e', 200: '#902f2c', 300: '#a33734', 950: '#ffede8' },
+            red: { 300: '#a53731', 950: '#fff0ec' }
           }
         }
       }
     };
   </script>
   <style>
+    :root {
+      color-scheme: light;
+      --paper: #fffdf8;
+      --ink: #193e34;
+      --muted: #52685f;
+      --leaf: #23684f;
+      --pine: #174d3c;
+      --mint: #e4f2e7;
+      --line: #dce5dc;
+      --body: 'DM Sans', system-ui, sans-serif;
+      --display: 'Fraunces', Georgia, serif;
+      --weights: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNjAgMTkwIiB3aWR0aD0iMzYwIiBoZWlnaHQ9IjE5MCIgZmlsbD0ibm9uZSI+CiAgPGVsbGlwc2UgY3g9IjE4MiIgY3k9IjE2NyIgcng9IjEzNSIgcnk9IjEwIiBmaWxsPSIjZTZlOWQyIi8+CiAgPHBhdGggZD0iTTc4IDE1NEM0MiA5MCAxMTIgNTggMTQ4IDQ4YzM0LTEwIDc0LTI2IDExNCAwczQyIDc5IDE0IDEwOHoiIGZpbGw9IiNmZmYwY2YiLz4KICA8IS0tIEJvdGFuaWNhbCBsZWF2ZXMgLS0+CiAgPGcgc3Ryb2tlPSIjMjQ1OTQ4IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS13aWR0aD0iMi42Ij4KICAgIDxwYXRoIGQ9Ik0xMDYgMTYxYy0xMi0yMy00OS0yMC01NC01NCAzOS0xIDUyIDMxIDU0IDU0WiIgZmlsbD0iIzcyYWU4MyIvPgogICAgPHBhdGggZD0iTTEwMiAxNTFjLTI0LTMyLTE5LTU1LTctNzcgMjQgMjcgMjIgNTAgNyA3N1oiIGZpbGw9IiNiNGQ4ODMiLz4KICAgIDxwYXRoIGQ9Ik02NyAxMTdxMjggMTggMzggNDRtLTgtNjkgNiA2NCIvPgogICAgPHBhdGggZD0iTTI2NiAxNThxLTEwLTU1IDI0LTY3YzYgMjUtNyA0NS0yNCA2N1oiIGZpbGw9IiM4MGI3OTQiLz4KICAgIDxwYXRoIGQ9Ik0yNjMgMTYycTE3LTQ2IDUyLTQxYy04IDMzLTM0IDI5LTUyIDQxWiIgZmlsbD0iI2I0ZDg4MyIvPgogICAgPHBhdGggZD0iTTI5OSAxMzBxLTI0IDExLTM2IDMybTE4LTU3LTE3IDUzIi8+CiAgPC9nPgogIDwhLS0gQ2xlYW4gZmFjZWxlc3Mga2V0dGxlYmVsbCAtLT4KICA8ZyB0cmFuc2Zvcm09InJvdGF0ZSgtNyAxNDggMTA4KSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj4KICAgIDxwYXRoIGQ9Ik0xMjQgOTFDMTE0IDU4IDExMyA0MiAxNDggNDJTMTg0IDU4IDE3MiA5MSIgc3Ryb2tlPSIjMTYzZTM2IiBzdHJva2Utd2lkdGg9IjIzIi8+CiAgICA8cGF0aCBkPSJNMTI0IDkxQzExNCA1OCAxMTMgNDIgMTQ4IDQyUzE4NCA1OCAxNzIgOTEiIHN0cm9rZT0iIzQ5OWM4MSIgc3Ryb2tlLXdpZHRoPSIxNiIvPgogICAgPHBhdGggZD0iTTExOCA2NHEtMi0yMyAzMi0yMyIgc3Ryb2tlPSIjYTJkNGFlIiBzdHJva2Utd2lkdGg9IjMuNiIvPgogICAgPHBhdGggZD0iTTkyIDEyNmMwLTMwIDE5LTUxIDU2LTUxIDM3IDAgNTYgMjIgNTYgNTEgMCAxNC02IDI1LTE1IDMyLTcgNS03MSA1LTgyIDItMTEtNi0xNS0yMS0xNS0zNFoiIGZpbGw9IiM1MGFhOGMiIHN0cm9rZT0iIzE2M2UzNiIgc3Ryb2tlLXdpZHRoPSIzLjYiLz4KICAgIDxwYXRoIGQ9Ik0xMDAgMTQyYzIxIDEzIDYxIDEwIDc4LTEwIDEyLTE0IDExLTMyIDQtNDYgMjcgMTggMjcgNTIgOCA3MC02IDUtNzEgNS03OSAxcS04LTYtMTEtMTVaIiBmaWxsPSIjMzM4NDY5Ii8+CiAgICA8IS0tIE1pbmltYWxpc3QgY29sbGFyIHN0cmlwZSAmIHNoZWVuIChubyBmYWNlKSAtLT4KICAgIDxwYXRoIGQ9Ik0xMDUgMTEycTYtMjAgMjYtMjYiIHN0cm9rZT0iI2E5ZGViYiIgc3Ryb2tlLXdpZHRoPSI1LjUiLz4KICAgIDxyZWN0IHg9IjEyMiIgeT0iMTE0IiB3aWR0aD0iNTIiIGhlaWdodD0iMTAiIHJ4PSI1IiBmaWxsPSIjZTlmNGVlIiBmaWxsLW9wYWNpdHk9IjAuODUiIHN0cm9rZT0iIzE2M2UzNiIgc3Ryb2tlLXdpZHRoPSIyLjQiLz4KICAgIDxwYXRoIGQ9Ik0xMzMgMTE5aDMwIiBzdHJva2U9IiMyMzY4NGYiIHN0cm9rZS13aWR0aD0iMi40Ii8+CiAgPC9nPgogIDwhLS0gV2FybSB0ZXJyYWNvdHRhICYgYW1iZXIgZHVtYmJlbGwgLS0+CiAgPGcgdHJhbnNmb3JtPSJyb3RhdGUoMTUgMjM0IDEzNCkiIHN0cm9rZT0iIzU5M2MyZiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjMuMSI+CiAgICA8cmVjdCB4PSIxNzQiIHk9IjEyNiIgd2lkdGg9IjExOCIgaGVpZ2h0PSIxNiIgcng9IjYiIGZpbGw9IiNlZmE0NTgiLz4KICAgIDxyZWN0IHg9IjE5NSIgeT0iMTI1IiB3aWR0aD0iNzYiIGhlaWdodD0iMTgiIHJ4PSI2IiBmaWxsPSIjZmZjYTc0Ii8+CiAgICA8cGF0aCBkPSJNMjE4IDEzMGgzMCIgc3Ryb2tlPSIjZmZmMGJkIiBzdHJva2Utd2lkdGg9IjIuOCIvPgogICAgPHJlY3QgeD0iMTgyIiB5PSIxMTEiIHdpZHRoPSIyMCIgaGVpZ2h0PSI0NiIgcng9IjgiIGZpbGw9IiNlODdlNGUiLz4KICAgIDxyZWN0IHg9IjE5NSIgeT0iMTAyIiB3aWR0aD0iMTkiIGhlaWdodD0iNjQiIHJ4PSI4IiBmaWxsPSIjZmZhMzcxIi8+CiAgICA8cmVjdCB4PSIyNjYiIHk9IjExMSIgd2lkdGg9IjE4IiBoZWlnaHQ9IjQ2IiByeD0iOCIgZmlsbD0iI2U4N2U0ZSIvPgogICAgPHJlY3QgeD0iMjUyIiB5PSIxMDIiIHdpZHRoPSIxOSIgaGVpZ2h0PSI2NCIgcng9IjgiIGZpbGw9IiNmZmEzNzEiLz4KICAgIDxwYXRoIGQ9Ik0yMDEgMTE2di02cTAtMyA0LTNtNTMgOXYtNnEwLTMgNC0zIiBzdHJva2U9IiNmZmUzYmMiLz4KICA8L2c+CiAgPCEtLSBHZW9tZXRyaWMgYWNjZW50cyAtLT4KICA8ZyBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiPgogICAgPHBhdGggZD0iTTI0MiAzMnEzIDE3IDE2IDE4LTEzIDMtMTYgMTktMy0xNi0xNi0xOSAxMy0xIDE2LTE4Wk02MiA2MHEyIDEwIDEwIDExLTggMi0xMCAxMi0yLTEwLTEwLTEyIDgtMSAxMC0xMVoiIGZpbGw9IiNmZmNhNWIiIHN0cm9rZT0iIzg4NTYyOSIgc3Ryb2tlLXdpZHRoPSIyLjQiLz4KICAgIDxjaXJjbGUgY3g9IjIxMSIgY3k9IjI2IiByPSIzLjgiIGZpbGw9IiNlNzg3NTYiLz4KICAgIDxjaXJjbGUgY3g9IjMxOCIgY3k9Ijk2IiByPSIzLjgiIGZpbGw9IiNmOWJkNTQiLz4KICAgIDxjaXJjbGUgY3g9Ijk0IiBjeT0iNDQiIHI9IjMiIGZpbGw9IiM3MmFlODMiLz4KICA8L2c+Cjwvc3ZnPg==");
+      --hills: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNTAwIDkwMCIgd2lkdGg9IjE1MDAiIGhlaWdodD0iOTAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIj4KIDxnIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii44Ij4KICA8cGF0aCBkPSJNNzkgMjI3Yy03LTE0IDE3LTI4IDQzLTI0IDExLTQzIDg3LTQ2IDk5IDAgMjktNSA1MyA5IDUwIDI0eiIvPgogIDxwYXRoIGQ9Ik0xMjU4IDMwN2M0LTE0IDIyLTIxIDQ0LTIwIDE1LTQ0IDc4LTMwIDgyIDIgMjEtMiA0MCA3IDQxIDE4eiIvPgogPC9nPgogPHBhdGggZD0iTTExMzUgMTY4cTktNiAxOCAzIDYtMTQgMTctMTNtMjMgNDJxNy02IDE2IDAgNS0xMCAxMy05TTI4NyAzMDZxOC00IDE0IDUgOC0xMCAxNy02IiBmaWxsPSJub25lIiBzdHJva2U9IiM3Mjk0ODEiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KIDxwYXRoIGQ9Ik0wIDU0NlExNzEgNTExIDQxNCA2NTJUODg5IDYyOVExMjgwIDQzNCAxNTAwIDUwN1Y5MDBIMFoiIGZpbGw9IiNlMmVhZDciLz4KIDxwYXRoIGQ9Ik0wIDYwN0MyOTUgNjEwIDM3OCA4MjYgNzU4IDc2NFMxMjIwIDU5MiAxNTAwIDY3MFY5MDBIMFoiIGZpbGw9IiNjOGRmYzYiLz4KIDxwYXRoIGQ9Ik0wIDcyMFExNDQgODE2IDU0NiA3NTlUMTExNSA3NTlRMTI4MiA3NzYgMTUwMCA1OTNWOTAwSDBaIiBmaWxsPSIjYTdjZGIzIi8+CiA8cGF0aCBkPSJNMCA3MjBRMTQ0IDgyMCA1NDYgNzYzVDExMTUgNzYzUTEyODIgNzgwIDE1MDAgNTk3IiBmaWxsPSJub25lIiBzdHJva2U9IiNmYmY2ZGIiIHN0cm9rZS13aWR0aD0iMyIgb3BhY2l0eT0iLjcyIi8+CiA8cGF0aCBkPSJNMCA4MTRDMjczIDczOCA1MzUgODg4IDgxNCA4NjhTMTMyNCA3NTUgMTUwMCA3NjVWOTAwSDBaIiBmaWxsPSIjODliNjlkIi8+CiA8ZyBmaWxsPSIjZmZlNmE0Ij4KIDxjaXJjbGUgY3g9IjEwMyIgY3k9Ijc0NSIgcj0iNSIvPjxjaXJjbGUgY3g9IjEzOSIgY3k9Ijc1MyIgcj0iNCIvPjxjaXJjbGUgY3g9IjE2NCIgY3k9IjczMiIgcj0iNSIvPjxjaXJjbGUgY3g9IjM0OSIgY3k9IjgzNiIgcj0iNSIvPjxjaXJjbGUgY3g9IjM5OSIgY3k9Ijg1OSIgcj0iNiIvPjxjaXJjbGUgY3g9IjEzNzgiIGN5PSI3MDMiIHI9IjYiLz48Y2lyY2xlIGN4PSIxMzQ1IiBjeT0iNzM1IiByPSI1Ii8+PGNpcmNsZSBjeD0iMTQyMSIgY3k9IjY5MCIgcj0iNCIvPgogPC9nPgo8L3N2Zz4K");
+      --sky: linear-gradient(180deg, #e9f4ee, #fffae9 57%, #ffebc9);
+    }
+    html body {
+      color: var(--ink);
+      background: #fbf8ef;
+      font-family: var(--body);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      accent-color: var(--leaf);
+    }
+    body :is(.text-white, .hover\:text-white:hover) { color: var(--ink); }
+    body .text-forest-950 { color: white; }
+    body .bg-forest-950 { background-color: #eff4ee; }
+    body .font-display { font-family: var(--display); letter-spacing: -.035em; line-height: 1.13; }
+    body .font-mono, body code, body .font-num {
+      font-family: var(--body);
+      font-variant-numeric: tabular-nums;
+    }
+    body .uppercase { text-transform: none; letter-spacing: .005em; }
+    body .tracking-tighter {
+      color: var(--pine);
+      font: 800 2rem/1 var(--display);
+      letter-spacing: -.065em;
+    }
+    body .text-xs { font-size: .8125rem; line-height: 1.45; }
+    body :is([class~="text-[9px]"], [class~="text-[10px]"], [class~="text-[11px]"]) {
+      font-size: .75rem;
+      line-height: 1.4;
+    }
+    ::selection { background: #fcd5ac; color: #183e33; }
+    body :is(button, input, textarea, select, a, [tabindex]):focus-visible {
+      outline: 3px solid #347d62 !important;
+      outline-offset: 2px;
+    }
+    body :is(button, a, select, input, textarea) { transition-property: color, background-color, border-color, box-shadow; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0s !important; }
+    }
+
     .hidden:not(.lg\:flex) { display: none !important; }
-    body {
-      font-family: 'Inter', system-ui, sans-serif;
-      background-color: #070907;
-      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-      background-size: 24px 24px;
-      color: #f2f5f2;
+    body { overflow-x: hidden; }
+    .font-num { letter-spacing: -.045em; }
+    .phone-shell, .app-screen, .form-card, .form-subcard, .form-card-active {
+      box-sizing: border-box;
       overflow-x: hidden;
     }
-    .font-num {
-      font-family: 'Space Grotesk', 'Inter', sans-serif;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.04em;
-    }
     .phone-shell {
-      background-color: #111713;
-      border: 1.5px solid #263329;
-      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75), 0 0 0 6px rgba(17, 23, 19, 0.6);
+      background: var(--paper);
+      border: 1px solid #e1e5d9;
+      box-shadow: 0 22px 58px #24433117, 0 4px 14px #24433108;
     }
-    .form-card {
-      background-color: #18221b;
-      border: 1px solid #2a3b2f;
-      border-radius: 24px;
+    .form-card, .form-card-active, .form-subcard {
+      background-color: white;
+      border: 1px solid var(--line);
+      border-radius: 21px;
+      box-shadow: 0 4px 10px #233e3006;
     }
-    .form-card-active {
-      background-color: #1d2a21;
-      border: 1.5px solid #bce05d;
-      border-radius: 24px;
-    }
-    .form-subcard {
-      background-color: #212e25;
-      border: 1px solid #314537;
-      border-radius: 16px;
-    }
-    .btn-pill {
+    .form-card-active { background: #f3faf3; border-color: #4e9376; }
+    .form-subcard { background: #f5f7f2; border-radius: 15px; box-shadow: none; }
+    .btn-pill, .btn-lime, .btn-danger {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.35rem;
-      background-color: #212f26;
-      border: 1px solid #384f3f;
-      border-radius: 12px;
-      padding: 0.4rem 0.75rem;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: #e9ede7;
-      transition: all 0.15s ease;
-      cursor: pointer;
-    }
-    .btn-pill:hover {
-      background-color: #293a2f;
-      border-color: #bce05d;
-      color: #ffffff;
-    }
-    .btn-lime {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.35rem;
-      background-color: #bce05d;
-      border: 1px solid #d2f07c;
-      border-radius: 12px;
-      padding: 0.45rem 0.85rem;
-      font-size: 0.75rem;
+      gap: .35rem;
+      background-color: #f1f6ef;
+      border: 1px solid #d5e3d8;
+      border-radius: 14px;
+      padding: .48rem .8rem;
+      font-size: .8125rem;
       font-weight: 700;
-      color: #0b110d;
-      transition: all 0.15s ease;
+      line-height: 1.35;
+      color: var(--pine);
+      transition: background-color .16s, border-color .16s;
       cursor: pointer;
     }
-    .btn-lime:hover {
-      background-color: #d2f07c;
+    .btn-pill:hover { background: #dfede1; border-color: #98bda9; }
+    .btn-lime, .nav-rail-pill-active { background-color: var(--leaf); border-color: var(--leaf); color: white; }
+    .btn-lime:hover { background: var(--pine); }
+    .btn-danger { background-color: #fff0ea; border-color: #efc8bd; color: #a23530; padding: .35rem .65rem; }
+    .btn-danger:hover { background-color: #fce2d9; border-color: #db9482; }
+    body .kicker-text {
+      font-size: .78rem;
+      letter-spacing: .035em;
+      color: #48685b;
+      font-weight: 700;
+      line-height: 1.5;
     }
-    .btn-danger {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.25rem;
-      background-color: rgba(127, 29, 29, 0.35);
-      border: 1px solid rgba(248, 113, 113, 0.4);
-      border-radius: 10px;
-      padding: 0.3rem 0.6rem;
-      font-size: 0.7rem;
-      font-weight: 600;
-      color: #fca5a5;
-      transition: all 0.15s ease;
-      cursor: pointer;
-    }
-    .btn-danger:hover {
-      background-color: rgba(153, 27, 27, 0.55);
-      border-color: #f87171;
-    }
-    .nav-rail-pill-active {
-      background-color: #e9ede7;
-      color: #111713;
-      font-weight: 600;
-    }
-    .kicker-text {
-      font-size: 11px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: #8c9c90;
-      font-weight: 600;
-    }
-    ::-webkit-scrollbar {
-      width: 5px;
-      height: 5px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #293a2f;
-      border-radius: 9999px;
-    }
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
+    input, select, textarea, button { box-sizing: border-box; max-width: 100%; min-width: 0; }
+    .grid > * { min-width: 0; }
+    input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button {
       -webkit-appearance: none;
       margin: 0;
+    }
+    body :is(input:not([type="checkbox"]), textarea, select):not(.bg-transparent) { border-color: #bfcec4; }
+    body :is(input, textarea, select):focus { border-color: var(--leaf) !important; }
+    body :is(input, textarea, select):disabled { background-color: #eef1ec; color: #53665a; }
+    body select:not([multiple]):not([size]) {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M2 2l4 4 4-4' stroke='%233f6657' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-position: right .6rem center;
+      background-repeat: no-repeat;
+      padding-right: 1.7rem;
+      text-overflow: ellipsis;
+    }
+    body option, body optgroup { background: white; color: var(--ink); }
+    body .shadow-lg, body .shadow-md, body .shadow { box-shadow: 0 3px 9px #2443310d; }
+    body .bg-amber-950, body [class*="bg-amber-950/"] { background-color: #ffefd2; }
+    body [class*="bg-rose-950/"], body [class*="bg-red-950/"] { background-color: #fff0ec; }
+    body .fixed[class*="bg-forest-950/"] { background-color: #17392e69; }
+    body [class*="bg-limeform-400/20"] { background-color: #dceee0; }
+    body .text-limeform-400\/75 { color: var(--leaf); }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #b9cebf; border-radius: 999px; }
+
+    /* First visit and setup */
+    #onboardingSetupModal {
+      background: var(--hills) center bottom / 100% 100% no-repeat, var(--sky);
+      backdrop-filter: none;
+      padding: clamp(.75rem, 3.5vw, 2rem);
+    }
+    #onboardingSetupModal > .phone-shell {
+      background-color: #fffefa;
+      border: 1px solid #ffffff;
+      width: 100%;
+      max-width: 33rem;
+      border-radius: 32px;
+      padding: clamp(1.15rem, 5vw, 2rem);
+      max-height: 94vh;
+      max-height: 94dvh;
+      box-shadow: 0 24px 60px #345d4521, 0 3px 12px #345d450a;
+    }
+    #onboardingSetupModal > .phone-shell:has(#onboardStep1Panel:not(.hidden)) { max-width: 28.5rem; }
+    #onboardStepBadge {
+      border-radius: 999px;
+      background: var(--mint);
+      color: var(--pine);
+      padding: .38rem .85rem;
+      font-size: .8125rem;
+      font-weight: 700;
+    }
+    #onboardStep1Panel { text-align: center; margin-top: .5rem; }
+    #onboardStep1Panel > div:first-child::before {
+      content: "";
+      display: block;
+      margin: 0 auto .85rem;
+      width: min(76%, 16.5rem);
+      height: clamp(96px, 18vh, 142px);
+      background: var(--weights) center / contain no-repeat;
+    }
+    #onboardStep1Panel h2 { font-size: clamp(1.95rem, 6vw, 2.35rem); }
+    #onboardStep1Panel p:not(#onboardErrorText) {
+      margin: .8rem auto 1.5rem;
+      font-size: 1rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 23rem;
+      text-wrap: pretty;
+    }
+    #firebaseGoogleSignInBtn, #onboardLocalOnlyBtn, #completeOnboardingBtn {
+      min-height: 3.35rem;
+      border-radius: 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.4;
+      background: var(--leaf);
+      color: white;
+      box-shadow: 0 3px 5px #2146330c;
+    }
+    #firebaseGoogleSignInBtn:hover, #completeOnboardingBtn:hover { background: var(--pine); }
+    #firebaseGoogleSignInBtn svg { background: white; width: 1.6rem; height: 1.6rem; padding: 4px; border-radius: 50%; }
+    #onboardCheckBtnSpinner { border-color: #ffffff55; border-top-color: white; }
+    #onboardLocalOnlyBtn {
+      background: #f2f6f0;
+      color: var(--pine) !important;
+      border: 1px solid #d6e3d7;
+      font-size: .89rem;
+      box-shadow: none;
+      margin-top: .7rem;
+      text-wrap: balance;
+    }
+    #onboardLocalOnlyBtn:hover { background: var(--mint); }
+    #onboardStep1Panel > div:last-child {
+      font-size: .8125rem;
+      line-height: 1.55;
+      margin-top: 1.35rem;
+      padding: 1.05rem .1rem 0;
+      border-top: 1px solid var(--line);
+      text-wrap: pretty;
+    }
+    #onboardStep2Panel h2 { font-size: clamp(1.65rem, 5vw, 2rem); }
+    #onboardStep2Panel p { font-size: .93rem; line-height: 1.5; margin-top: .5rem; }
+    #onboardStep2Panel label { line-height: 1.3; }
+    #onboardStep2Panel input, #onboardStep2Panel select { font-size: .89rem; }
+    #onboardStep2Panel .grid > div { display: flex; flex-direction: column; justify-content: flex-end; }
+    #onboardStep2Panel > .form-card { background: #ecf4eb; }
+    #onboardingMovementsTableBody { max-height: clamp(14rem, 36vh, 23rem); }
+    #onboardAddLiftSelect { width: 0; flex-grow: 1; }
+    #onboardAddLiftBtn { max-width: 48%; }
+    #completeOnboardingBtn { padding-inline: .65rem; font-size: .93rem; }
+    #tourBodyText { font-size: .94rem; line-height: 1.55; }
+    #tourStepBadge, #closeWalkthroughBtn { flex-shrink: 0; }
+    #walkthroughModal .phone-shell { max-height: 92dvh; overflow-y: auto; }
+    @media (max-width: 639px) {
+      #onboardingSetupModal { background-size: auto 78%, 100% 100%; }
+    }
+    @media (max-width: 410px) {
+      #onboardingSetupModal > .phone-shell { padding: 1.05rem; border-radius: 24px; }
+      #onboardStep2Panel .form-card { padding: .68rem; gap: .45rem; }
+      #onboardStep2Panel .grid input, #onboardUnitSelect { padding-inline-start: .4rem; }
+      #onboardStep2Panel .grid input { padding-inline-end: .35rem; }
+      #onboardAddLiftBtn { padding-inline: .5rem !important; }
+    }
+    #onboardStep2Panel .grid { align-items: end; }
+    #onboardStep2Panel .grid label { white-space: normal; overflow: visible; }
+    /* Desktop companion and phone frame */
+    @media (min-width: 640px) {
+      html body {
+        background: var(--hills) center bottom / 100% 100% no-repeat fixed, var(--sky) fixed;
+      }
+      body .phone-shell.relative {
+        max-width: 466px;
+        min-height: min(840px, calc(100dvh - 4rem));
+        height: clamp(510px, calc(100dvh - 4rem), 890px);
+        max-height: 890px;
+        border-radius: 34px;
+      }
+    }
+    @media (min-width: 1024px) {
+      body > div.max-w-6xl { max-width: 65rem; }
+      body aside { padding-left: clamp(.25rem, 2.5vw, 2.5rem); }
+      body aside > div { position: relative; }
+      body aside .tracking-tighter { font-size: 3.15rem; }
+      body aside > div::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 55%;
+        aspect-ratio: 1.8;
+        background: var(--weights) center / contain no-repeat;
+        transform: rotate(4deg);
+      }
+      body aside h1.font-display { font-size: clamp(3.4rem, 4.8vw, 4.1rem); line-height: 1.02; }
+      body aside .kicker-text { font-size: .73rem; }
+    }
+    #desktopNavRail button {
+      font-size: .96rem;
+      font-weight: 600;
+      min-height: 3.25rem;
+      justify-content: space-between;
+      border: 1px solid #e2e9de;
+      border-radius: 17px;
+      background: #fffefaed;
+      color: #355448;
+      padding: .75rem 1rem;
+    }
+    #desktopNavRail button:hover { background: #f2f8f0; border-color: #78a68c; }
+    #desktopNavRail button:is(.bg-cream-100,.nav-rail-pill-active) { background: var(--leaf); color: white; border-color: var(--leaf); }
+    #desktopNavRail .font-mono { opacity: .9; font-weight: 700; }
+    #desktopNavRail button > span { font-size: 1rem; opacity: .8; }
+    .phone-shell > .sticky { background-color: #fffefaf7; border-color: var(--line); }
+    .phone-shell > div.sticky > div:last-child > div, .phone-shell div:has(> #globalGymSelect) { min-width: 0; }
+    .phone-shell div:has(> #globalGymSelect) { padding-inline: .45rem; }
+    #globalGymSelect { max-width: 7.5rem; background-position: right .1rem center; padding-right: 1.05rem; }
+    #brandHomeBtn { font-size: 1.8rem; flex-shrink: 0; }
+    #openFaqTopBtn, #openWalkthroughBtn, #quickSettingsGearBtn { min-height: 2.1rem; flex-shrink: 0; font-size: .78rem; }
+    #autoSyncHeaderPill { font-size: .73rem; }
+    .phone-shell > nav.sticky { padding: .5rem .4rem max(.5rem, env(safe-area-inset-bottom)); gap: .1rem; }
+    .phone-shell nav .screen-nav-btn {
+      font-size: clamp(.68rem, 2.75vw, .75rem);
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      font-weight: 600;
+      line-height: 1.5;
+    }
+    .phone-shell nav .screen-nav-btn:is(:hover,.border-limeform-400) { background: #e0efe2; color: var(--pine); font-weight: 700; }
+    .phone-shell nav .screen-nav-btn span { font-size: clamp(.69rem, 3.05vw, .79rem); }
+    #screen-today > div:first-child {
+      background: var(--weights) right bottom / 34% auto no-repeat;
+    }
+    #screen-today h2 { font-size: clamp(1.55rem, 6.3vw, 1.94rem); }
+    #screen-today > .form-card { background: #e5f2e6; border-color: #d6e8d8; }
+    #screen-today > .form-card .grid { align-items: center; }
+    #screen-today > .form-card .items-baseline { flex-wrap: wrap; row-gap: .2rem; }
+    #screen-today > .form-card > div:last-child, #todayUpNextCard > div:last-child { gap: .5rem; }
+    #todayHeroLiftSelect { max-width: 60%; background-color: #fffffff2; }
+    #todayHero1RmValue { font-size: clamp(2.5rem, 12vw, 3.55rem); color: var(--pine); }
+    #todayHeroDelta { margin-left: 0; }
+    #todayGoProgressBtn { background: #ffffffb0; flex-shrink: 0; }
+    #todayUpNextBadge { background: #ffe3c7; color: #83411c; }
+    #todayUpNextCard > div:first-child > div:last-child > div { background: #e88954; }
+    #todayUpNextCard > div:first-child > div:last-child > div:last-child { background: #f6c18c; }
+    #todaySessionTitleText, #workoutLoggerHeaderTitle { overflow-wrap: anywhere; line-height: 1.2; }
+    #todayCycleSkipBtn, #goToWorkoutSetupBtn, #todayUpNextCard .btn-lime { flex-shrink: 0; }
+    #screen-today h3 { font-family: var(--display); font-size: 1.45rem; letter-spacing: -.025em; }
+    #todayUpNextCard:hover { border-color: #72a98b; }
+    #screen-today .kicker-text { font-size: .75rem; }
+    #floatingScrollControls button { background: #fffef9f2; border-color: #c6d9ce; color: var(--leaf); }
+    #floatingScrollControls button:hover { background: var(--mint); }
+    @media (max-width: 639px) {
+      .phone-shell.relative { border: 0; box-shadow: none; min-height: 100dvh; }
+      #floatingScrollControls { right: .4rem; }
+      #floatingScrollControls button { height: 2.1rem; width: 2.1rem; }
+    }
+    @media (max-width: 420px) {
+      .phone-shell.relative > div { padding-inline: .84rem; }
+      #openFaqTopBtn, #openWalkthroughBtn, #quickSettingsGearBtn { padding-inline: .5rem !important; gap: .18rem; }
+      .app-screen > .form-card, #todayUpNextCard { padding: .86rem; }
+      #todayGoProgressBtn { max-width: 45%; }
+      #screen-today h2 { font-size: 6.7vw; }
+      #screen-today .kicker-text { font-size: .7rem; letter-spacing: .02em; }
+    }
+    @media (max-width: 375px) {
+      .phone-shell.relative > div.sticky > div:last-child { flex-wrap: wrap; }
+      .phone-shell.relative > div.sticky > div:last-child > div { flex: 1 1 100%; justify-content: space-between; }
+      #screen-today > div:first-child { background-size: 31% auto; }
+      #todayEditSetupLink { padding-inline: .55rem !important; }
+      #todayHeroLiftSelect { max-width: 56%; }
+      #todayUpNextCard > div:last-child { flex-wrap: wrap; }
+      .app-screen .grid-cols-12.font-mono { font-size: .67rem; }
+    }
+    /* Keep weight values and adjustment buttons legible in compact set rows. */
+    #activeWorkoutExercisesList .step-set-weight-btn { padding-inline: .22rem; flex-shrink: 0; }
+    #activeWorkoutExercisesList [data-field="actualWeight"] { flex: 1; width: 0; }
+    #activeWorkoutExercisesList .toggle-set-done-btn:not(.bg-limeform-400) { color: #778c7f; background-color: #fff; }
+    #activeWorkoutExercisesList .toggle-set-done-btn.bg-limeform-400 { color: white; }
+    @media (max-width: 359px) {
+      #activeWorkoutExercisesList > .form-card, #activeWorkoutExercisesList > .form-card-active { padding-inline: .5rem; }
+      #activeWorkoutExercisesList .step-set-weight-btn { padding-inline: .1rem; }
     }
 
     @keyframes formSpin {
@@ -184,8 +402,8 @@
       display: inline-block;
       width: 16px;
       height: 16px;
-      border: 2.5px solid rgba(188, 224, 93, 0.25);
-      border-top-color: #bce05d;
+      border: 2.5px solid rgba(35, 104, 79, 0.25);
+      border-top-color: #23684f;
       border-radius: 9999px;
       animation: formSpin 0.75s linear infinite;
       vertical-align: middle;
@@ -205,19 +423,6 @@
       animation: formPulseBar 1.4s ease-in-out infinite;
     }
 
-    .phone-shell, .app-screen, .form-card, .form-subcard, .form-card-active {
-      box-sizing: border-box;
-      max-width: 100%;
-      overflow-x: hidden;
-    }
-    input, select, textarea, button {
-      box-sizing: border-box;
-      max-width: 100%;
-      min-width: 0;
-    }
-    .grid > * {
-      min-width: 0;
-    }
   </style>
 </head>
 <body class="min-h-screen flex items-center justify-center p-0 sm:p-4 lg:p-8 selection:bg-limeform-400 selection:text-forest-950">
@@ -367,7 +572,7 @@
               </div>
 
               <div class="pt-3 border-t border-forest-700/70 flex items-center justify-between text-xs">
-                <span id="todayWindowSubtext" class="text-slate-400">From your working sets · Last 4 weeks</span>
+                <span id="todayWindowSubtext" class="text-slate-400">From your working sets · Last 30 days</span>
                 <button type="button" id="todayGoProgressBtn" class="btn-pill !py-1 !px-2.5 !text-[11px] !text-limeform-400">
                   <span>Records &amp; Trends</span>
                   <span>↗</span>
@@ -391,7 +596,7 @@
                       ACTIVE ROUTINE
                     </span>
                     <div id="todaySessionTitleText" class="text-2xl font-bold text-white">Upper / push</div>
-                    <div id="todayUpNextSub" class="text-xs text-slate-400">Bench (3×8) · Pull-ups (BBB) · Squat (Prilepin)</div>
+                    <div id="todayUpNextSub" class="flex flex-wrap gap-1.5 pt-1 text-xs text-slate-400"></div>
                   </div>
                   <div class="flex items-end gap-1.5 transform -rotate-12 pr-1">
                     <div class="w-2.5 h-5 rounded-full bg-limeform-400"></div>
@@ -474,7 +679,6 @@
                 <span class="text-slate-300">Only sets checked <strong class="text-limeform-400">✓</strong> are logged when you finish.</span>
                 <div class="flex items-center gap-2 shrink-0">
                   <span id="stagedSetsCounterBadge" class="font-mono font-bold text-limeform-400">0/0 done</span>
-                  <button type="button" id="checkAllWorkoutSetsBtn" class="btn-pill !py-1 !px-2.5 !text-[10px] !text-limeform-400">✓ Check All</button>
                 </div>
               </div>
 
@@ -490,7 +694,7 @@
                 <div class="flex items-center justify-between">
                   <div>
                     <div class="font-bold text-limeform-400 uppercase tracking-wider">Direct 1RM Formula Test</div>
-                    <p class="text-[11px] text-slate-400">Not a multi-set scheme—log a rep-max test set (<span class="font-mono text-white">1RM = Weight × (1 + Reps ÷ 30)</span>) or a 1-rep max directly.</p>
+                    <p class="text-[11px] text-slate-400">Not a multi-set scheme—log a rep-max test set or a 1-rep max directly.</p>
                   </div>
                   <button type="button" id="addFormulaTestRowBtn" class="btn-pill !py-1.5 !px-3 !text-limeform-400 shrink-0">+ Add Lift</button>
                 </div>
@@ -825,7 +1029,6 @@
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span id="liftLibHeaderTitle" class="text-xs font-bold text-limeform-400 uppercase tracking-wider">Add New Lift to Database</span>
-                  <p id="liftLibHeaderSub" class="text-[10px] text-slate-400">Saves to your Lift Library only — does not change your Workout Setup or 02 Log</p>
                 </div>
                 <button type="button" id="cancelLiftLibEditBtn" class="hidden btn-pill !py-1 !px-2.5 !text-[11px]">
                   ✕ Cancel Edit
@@ -941,14 +1144,12 @@
 
             <!-- Machine & Cable Calibration for the Selected Gym -->
             <div class="space-y-3 pt-2">
-              <div class="form-subcard p-3.5 space-y-1 text-xs">
-                <div class="flex items-center justify-between">
-                  <span class="font-bold text-white">How Gym Calibration Works</span>
+              <div class="flex items-center justify-between gap-2 px-1 text-xs">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-white">Machine &amp; Cable Ratios</span>
                   <span id="equipmentActiveGymLabel" class="px-2 py-0.5 rounded bg-limeform-400/15 text-limeform-400 font-mono text-[11px] font-bold">General</span>
                 </div>
-                <p class="text-[11px] text-slate-300 leading-relaxed">
-                  <strong>Barbells, dumbbells &amp; bodyweight</strong> share the same 1RM everywhere. <strong>Machines &amp; cables</strong> auto-recalibrate across gyms: logging consecutive sessions at the same gym transfers your <span class="text-limeform-400 font-semibold">% strength gain</span> to all other gyms, while switching gyms auto-calibrates the pulley ratio between stacks without distorting your other gyms.
-                </p>
+                <a href="./faq.html#gym-calibration" target="_blank" rel="noopener" class="text-[11px] font-semibold text-limeform-400 hover:underline">How it works ↗</a>
               </div>
               <div id="equipmentProfileCardsList" class="space-y-3"></div>
             </div>
@@ -1006,21 +1207,11 @@
               </div>
             </div>
 
-            <!-- 2. Simplified Muscle Group Movement Estimator (1 Reference per Muscle Group) -->
-            <div id="progressEstimatorPanel" class="form-card p-5 space-y-3.5">
+            <!-- 2. Simplified Muscle Group Movement Estimator -->
+            <div id="progressEstimatorPanel" class="form-card p-5 space-y-3">
               <div class="flex items-center justify-between gap-2">
-                <div>
-                  <div class="text-sm font-bold text-white">Movement Estimator</div>
-                  <div class="text-[11px] text-slate-400">1 reference per muscle group (read-only). Pulled from your training/testing logs; untested lifts receive a provisional estimate.</div>
-                </div>
-                <span class="px-2.5 py-1 rounded-xl bg-forest-900 border border-forest-700 text-[10px] font-mono text-limeform-400 shrink-0">Provisional Transfer</span>
-                <select id="equivNewLiftDiscountSelect" class="hidden"><option value="15" selected>15</option></select>
-              </div>
-
-              <!-- Muscle Group Selector (No "All muscles"!) -->
-              <div>
-                <label class="block text-[10px] text-slate-400 mb-1">Muscle Group</label>
-                <select id="equivMuscleFilter" class="w-full bg-forest-900 border border-forest-600 rounded-xl px-3 py-2 text-xs font-bold text-white cursor-pointer">
+                <div class="text-sm font-bold text-white">Movement Estimator</div>
+                <select id="equivMuscleFilter" class="bg-forest-900 border border-forest-600 rounded-xl px-3 py-1.5 text-xs font-bold text-white cursor-pointer">
                   <option value="Chest">Chest</option>
                   <option value="Back / Lats">Back / Lats</option>
                   <option value="Shoulders">Shoulders</option>
@@ -1029,14 +1220,12 @@
                   <option value="Biceps">Biceps</option>
                   <option value="Triceps">Triceps</option>
                 </select>
+                <select id="equivNewLiftDiscountSelect" class="hidden"><option value="15" selected>15</option></select>
               </div>
 
-              <!-- Reference Lift & Read-Only Reference 1RM for this Muscle Group -->
-              <div class="bg-forest-850 border border-forest-700 rounded-xl p-3 space-y-2 text-xs">
-                <div class="flex items-center justify-between">
-                  <span class="text-[10px] font-bold text-limeform-400 uppercase tracking-wider">Muscle Group Reference Lift</span>
-                  <span class="text-[10px] text-slate-400">Auto-pulled from logs</span>
-                </div>
+              <!-- Reference Lift & 1RM -->
+              <div class="bg-forest-850 border border-forest-700 rounded-xl p-2.5 space-y-1.5 text-xs">
+                <span class="text-[10px] font-bold text-limeform-400 uppercase tracking-wider">Reference Lift</span>
                 <div class="grid grid-cols-12 gap-2 items-center">
                   <div class="col-span-8">
                     <select id="equivAnchorSelect" class="w-full bg-forest-900 border border-forest-600 rounded-xl px-2.5 py-1.5 text-white font-semibold truncate cursor-pointer"></select>
@@ -1048,7 +1237,7 @@
                 </div>
               </div>
 
-              <div id="equivalenceCardsGrid" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+              <div id="equivalenceCardsGrid" class="space-y-1.5 max-h-60 overflow-y-auto pr-1"></div>
             </div>
 
             <!-- 3. Google Account Cloud Sync (Firebase) & Backup -->
@@ -1243,22 +1432,27 @@
        ===================================================================== -->
   <div id="walkthroughModal" class="fixed inset-0 z-50 hidden bg-forest-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
     <div class="phone-shell rounded-[32px] max-w-md w-full p-5 space-y-4 border-2 border-limeform-400 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="px-2.5 py-0.5 rounded-full bg-limeform-400 text-forest-950 text-[10px] font-extrabold uppercase" id="tourStepBadge">Tour 1 / 5</span>
-          <h3 id="tourTitleText" class="text-base font-bold text-white">Welcome to form.</h3>
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="tourStepIcon" class="w-8 h-8 rounded-2xl bg-forest-850 border border-forest-700 flex items-center justify-center text-base shrink-0">🌿</span>
+          <div class="min-w-0">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-limeform-400 text-forest-950 text-[10px] font-extrabold uppercase" id="tourStepBadge">1 / 5 · Today</span>
+          </div>
         </div>
-        <button type="button" id="closeWalkthroughBtn" class="btn-pill !px-2.5 !py-1 !text-xs">Skip ✕</button>
+        <button type="button" id="closeWalkthroughBtn" class="btn-pill !px-2.5 !py-1 !text-xs">Close ✕</button>
       </div>
 
-      <p id="tourBodyText" class="text-xs text-slate-200 leading-relaxed"></p>
+      <div class="space-y-1.5">
+        <h3 id="tourTitleText" class="font-display text-xl font-bold text-white">Welcome to form.</h3>
+        <p id="tourBodyText" class="text-xs text-slate-300 leading-relaxed"></p>
+      </div>
 
-      <div id="tourHighlightBox" class="form-subcard p-3 text-[11px] text-limeform-300 font-medium"></div>
+      <div id="tourHighlightBox" class="form-subcard p-3.5 space-y-2 text-xs text-slate-200"></div>
 
-      <div class="flex items-center justify-between pt-2 border-t border-forest-800">
-        <button type="button" id="tourPrevBtn" class="btn-pill">← Back</button>
+      <div class="flex items-center justify-between pt-2 border-t border-forest-800 gap-2">
+        <button type="button" id="tourPrevBtn" class="btn-pill !px-3">← Back</button>
         <div class="flex items-center gap-1.5" id="tourDotsContainer"></div>
-        <button type="button" id="tourNextBtn" class="btn-lime">Next Step →</button>
+        <button type="button" id="tourNextBtn" class="btn-lime !px-4">Next →</button>
       </div>
     </div>
   </div>
@@ -1675,7 +1869,7 @@
     const BASE_SCHEME_CATALOG = {
       normal_3x5: {
         id: 'normal_3x5',
-        name: 'Standard 3×5 (3 Sets × 5 Reps @ 82.5% 1RM)',
+        name: 'Standard 3×5',
         shortTag: '3×5',
         progressionCadence: 'single',
         formulaType: 'prilepin_zone',
@@ -1698,7 +1892,7 @@
 
       normal_3x8: {
         id: 'normal_3x8',
-        name: 'Standard 3×8 (3 Sets × 8 Reps @ 75% 1RM)',
+        name: 'Standard 3×8',
         shortTag: '3×8',
         progressionCadence: 'single',
         formulaType: 'prilepin_zone',
@@ -1721,7 +1915,7 @@
 
       normal_3x10: {
         id: 'normal_3x10',
-        name: 'Standard 3×10 (3 Sets × 10 Reps @ 70% 1RM)',
+        name: 'Standard 3×10',
         shortTag: '3×10',
         progressionCadence: 'single',
         formulaType: 'prilepin_zone',
@@ -1744,7 +1938,7 @@
 
       dropset_triple: {
         id: 'dropset_triple',
-        name: 'Drop Sets (Top 80%×8 → Drop 67.5%×10 → Drop 55%×12)',
+        name: 'Drop Sets',
         shortTag: 'Drop Sets',
         progressionCadence: 'single',
         formulaType: 'prilepin_zone',
@@ -1775,7 +1969,7 @@
 
       prilepin_optimal: {
         id: 'prilepin_optimal',
-        name: "Prilepin's Table (4 Zones: 60% 4×6 · 75% 3×6 · 85% 5×3 · 90% 3×2+1×1)",
+        name: "Prilepin's Table",
         shortTag: 'Prilepin Table',
         progressionCadence: 'session',
         formulaType: 'prilepin_zone',
@@ -1824,7 +2018,7 @@
 
       wendler_bbb: {
         id: 'wendler_bbb',
-        name: '5/3/1 Boring But Big (4-Week Cycle · 90% TM + 5×10 @ 50% TM)',
+        name: '5/3/1 Boring But Big',
         shortTag: '5/3/1 BBB',
         progressionCadence: 'weekly',
         formulaType: 'wendler_531',
@@ -1901,7 +2095,7 @@
 
       strength_5x5: {
         id: 'strength_5x5',
-        name: 'Texas Method 5×5 (3 Days: Volume 5×5 @ 77% · Light 2×5 @ 62% · Intensity 1×5 @ 85%)',
+        name: 'Texas Method 5×5',
         shortTag: 'Texas 5×5',
         progressionCadence: 'session',
         formulaType: 'texas_method',
@@ -1944,7 +2138,7 @@
 
       gzclp_t1: {
         id: 'gzclp_t1',
-        name: 'GZCLP Tier 1 (3 Stages: 5×3+ @ 85% · 6×2+ @ 90% · 10×1+ @ 95%)',
+        name: 'GZCLP Tier 1',
         shortTag: 'GZCLP T1',
         progressionCadence: 'stage_pass',
         formulaType: 'gzclp_t1',
@@ -1978,7 +2172,7 @@
 
       gzclp_t2: {
         id: 'gzclp_t2',
-        name: 'GZCLP Tier 2 (3 Stages: 3×10 @ 65% · 3×8 @ 70% · 3×6 @ 75%)',
+        name: 'GZCLP Tier 2',
         shortTag: 'GZCLP T2',
         progressionCadence: 'stage_pass',
         formulaType: 'prilepin_zone',
@@ -2012,7 +2206,7 @@
 
       dup_3day: {
         id: 'dup_3day',
-        name: 'Daily Undulating DUP (Zourdos HPS: Hypertrophy 4×8 @ 70% · Power 5×1 @ 80% · Strength 3×3+ @ 85%)',
+        name: 'Daily Undulating (DUP)',
         shortTag: 'DUP 3-Day',
         progressionCadence: 'session',
         formulaType: 'prilepin_zone',
@@ -2050,7 +2244,7 @@
 
       dropset_3: {
         id: 'dropset_3',
-        name: 'Reverse Pyramid RPT (Leangains −10% Bar Drops: 85%×6 → 76.5%×8 → 68%×10)',
+        name: 'Reverse Pyramid (RPT)',
         shortTag: 'RPT Pyramid',
         progressionCadence: 'single',
         formulaType: 'prilepin_zone',
@@ -2081,7 +2275,7 @@
 
       normal_4x10: {
         id: 'normal_4x10',
-        name: 'Hypertrophy 4×10 (4 Sets × 10 Reps @ 70% 1RM)',
+        name: 'Hypertrophy 4×10',
         shortTag: '4×10 Volume',
         progressionCadence: 'single',
         formulaType: 'prilepin_zone',
@@ -2104,7 +2298,7 @@
 
       gvt_10x10: {
         id: 'gvt_10x10',
-        name: 'German Volume GVT (Poliquin 10×10 @ 60% 1RM · Phase 2: 10×6 @ 75% 1RM)',
+        name: 'German Volume (GVT)',
         shortTag: 'GVT 10×10',
         progressionCadence: 'single',
         formulaType: 'prilepin_zone',
@@ -5054,32 +5248,44 @@
       const deltaEl = document.getElementById('todayHeroDelta');
       const subEl = document.getElementById('todayWindowSubtext');
 
-      if (series.loggedCount === 0 || series.points.length <= 1) {
+      const monthTrendPts = series.loggedCount > 0
+        ? getPointsWithinCalendarDays(series.points, 30)
+        : [];
+      const trendPts = monthTrendPts.length > 0 ? monthTrendPts : series.points;
+
+      if (series.loggedCount === 0 || trendPts.length <= 1) {
         if (deltaEl) {
           deltaEl.textContent = isAutoDeducedProvisional(ex) ? 'Provisional' : 'Baseline (0 logs)';
           deltaEl.className = 'ml-1 text-xs font-semibold text-slate-400';
         }
         if (subEl) {
           subEl.textContent = isAutoDeducedProvisional(ex)
-            ? 'Provisional load auto-deduced from muscle group reference'
-            : 'Baseline 1RM · Finish a workout to start your trend';
+            ? 'New movement, light weight to start'
+            : (series.loggedCount === 1
+              ? '1 session logged · Log another to see your 30-day trend'
+              : 'Baseline 1RM · Finish a workout to start your trend');
         }
         document.getElementById('todayMiniSparkline').innerHTML = `
-          <line x1="10" y1="15" x2="130" y2="15" stroke="#26352a" stroke-width="1" />
-          <line x1="10" y1="35" x2="130" y2="35" stroke="#bce05d" stroke-width="2" stroke-dasharray="4 3" />
-          <line x1="10" y1="55" x2="130" y2="55" stroke="#26352a" stroke-width="1" />
-          <circle cx="125" cy="35" r="4.5" fill="#bce05d" />
+          <line x1="10" y1="15" x2="130" y2="15" stroke="#c1d8c7" stroke-width="1" />
+          <line x1="10" y1="35" x2="130" y2="35" stroke="#23684f" stroke-width="2" stroke-dasharray="4 3" />
+          <line x1="10" y1="55" x2="130" y2="55" stroke="#c1d8c7" stroke-width="1" />
+          <circle cx="125" cy="35" r="4.5" fill="#23684f" />
         `;
       } else {
-        const sign = avgs.deltaPct >= 0 ? `↗ +${avgs.deltaPct}%` : `↘ ${avgs.deltaPct}%`;
+        const firstTrendVal = trendPts[0].lbs;
+        const latestTrendVal = trendPts[trendPts.length - 1].lbs;
+        const trendDeltaPct = firstTrendVal > 0
+          ? Math.round(((latestTrendVal - firstTrendVal) / firstTrendVal) * 1000) / 10
+          : 0;
+        const sign = trendDeltaPct >= 0 ? `↗ +${trendDeltaPct}%` : `↘ ${trendDeltaPct}%`;
         if (deltaEl) {
           deltaEl.textContent = sign;
-          deltaEl.className = `ml-1 text-xs font-semibold ${avgs.deltaPct >= 0 ? 'text-limeform-400' : 'text-amber-300'}`;
+          deltaEl.className = `ml-1 text-xs font-semibold ${trendDeltaPct >= 0 ? 'text-limeform-400' : 'text-amber-300'}`;
         }
         if (subEl) {
-          subEl.textContent = `From ${avgs.windowPoints.length} session(s) in last ${state.rollingWindow === 'weekly' ? '7 days' : '28 days'}`;
+          subEl.textContent = `${trendPts.length} session${trendPts.length === 1 ? '' : 's'} · Last 30 days`;
         }
-        const vals = avgs.windowPoints.map(p => p.lbs);
+        const vals = trendPts.map(p => p.lbs);
         if (vals.length === 1) vals.unshift(vals[0]);
         const minV = Math.min(...vals) * 0.96;
         const maxV = Math.max(...vals) * 1.02 || 1;
@@ -5092,22 +5298,30 @@
         const lastPt = pts[pts.length - 1].split(',');
         const areaPts = `10,55 ${pts.join(' ')} ${lastPt[0]},55`;
         document.getElementById('todayMiniSparkline').innerHTML = `
-          <line x1="10" y1="15" x2="130" y2="15" stroke="#26352a" stroke-width="1" />
-          <line x1="10" y1="35" x2="130" y2="35" stroke="#26352a" stroke-width="1" />
-          <line x1="10" y1="55" x2="130" y2="55" stroke="#26352a" stroke-width="1" />
-          <polygon points="${areaPts}" fill="rgba(188, 224, 93, 0.14)" />
-          <polyline fill="none" stroke="#bce05d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(' ')}" />
-          <circle cx="${lastPt[0]}" cy="${lastPt[1]}" r="4" fill="#bce05d" />
+          <line x1="10" y1="15" x2="130" y2="15" stroke="#c1d8c7" stroke-width="1" />
+          <line x1="10" y1="35" x2="130" y2="35" stroke="#c1d8c7" stroke-width="1" />
+          <line x1="10" y1="55" x2="130" y2="55" stroke="#c1d8c7" stroke-width="1" />
+          <polygon points="${areaPts}" fill="rgba(35, 104, 79, 0.14)" />
+          <polyline fill="none" stroke="#23684f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(' ')}" />
+          <circle cx="${lastPt[0]}" cy="${lastPt[1]}" r="4" fill="#23684f" />
         `;
       }
 
       document.getElementById('todaySessionTitleText').textContent = state.sessionTitle;
-      const names = state.activeSessionExercises.slice(0, 3).map(b => {
-        const e = getExerciseById(b.exerciseId);
-        const { dayObj } = getSchemeDayObj(b.schemeId, b.dayIdx || 0);
-        return `${e.name.split(' ')[0]} (${dayObj.shortDay})`;
-      });
-      document.getElementById('todayUpNextSub').textContent = names.join(' · ');
+      const upNextSubEl = document.getElementById('todayUpNextSub');
+      if (upNextSubEl) {
+        if (!state.activeSessionExercises || state.activeSessionExercises.length === 0) {
+          upNextSubEl.innerHTML = '<span class="text-xs text-slate-400">No movements scheduled yet</span>';
+        } else {
+          upNextSubEl.innerHTML = state.activeSessionExercises.map(b => {
+            const e = getExerciseById(b.exerciseId);
+            const { dayObj } = getSchemeDayObj(b.schemeId, b.dayIdx || 0);
+            const setCount = (b.sets && b.sets.length) ? b.sets.length : 0;
+            const meta = dayObj && dayObj.shortDay ? dayObj.shortDay : (setCount ? `${setCount} sets` : '');
+            return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-forest-850 border border-forest-700 text-[11px] font-medium text-white">${escapeHtml(e.name)}<span class="text-[10px] text-slate-400 font-mono">· ${escapeHtml(meta)}</span></span>`;
+          }).join('');
+        }
+      }
 
       // Render compact Program Cycle Strip when 2+ slots are configured
       const cyc = ensureProgramCycleValid();
@@ -5541,23 +5755,17 @@
 
         const warningBanners = [];
         if (isNewUntested) {
-          const newDesc = isAutoDeducedProvisional(ex)
-            ? `Auto-estimated load (−15% buffer from ${ex.muscle} reference). Start light on Set 1 to gauge form & machine feel.`
-            : `First time logging this lift — double-check the starting weight on Set 1.`;
           warningBanners.push(`
-            <div class="rounded-xl bg-amber-950/45 border border-amber-500/45 px-3 py-2 flex items-start gap-2 text-[11px] leading-snug">
-              <span class="text-amber-300 text-sm shrink-0 mt-0.5">⚠️</span>
-              <div>
-                <div class="font-bold text-amber-200">New Movement</div>
-                <div class="text-amber-100/80 text-[10px] mt-0.5">${newDesc}</div>
-              </div>
+            <div class="rounded-xl bg-amber-950/45 border border-amber-500/45 px-3 py-2 flex items-center gap-2 text-[11px] leading-snug">
+              <span class="text-amber-300 text-sm shrink-0">⚠️</span>
+              <span class="font-semibold text-amber-200">New movement, light weight to start</span>
             </div>
           `);
         }
 
         if (detraining) {
           const refSet = block.sets[0] || null;
-          let reentryHint = '';
+          let recWeightTxt = '';
           if (refSet) {
             const baseExtLbs = refSet.suggestedExternalLbs !== undefined ? refSet.suggestedExternalLbs : (refSet.prescribedBaseLbs !== undefined ? refSet.prescribedBaseLbs : refSet.actualExternalLbs);
             if (isBw) {
@@ -5565,35 +5773,21 @@
               const baseTotalLbs = bwLbs + baseExtLbs;
               const adjExtLbs = (baseTotalLbs * detraining.retentionFactor) - bwLbs;
               const adjDisp = toDisplayWeight(snapLoadLbs(adjExtLbs, ex.type));
-              const adjTxt = adjDisp > 0 ? `+${adjDisp} ${u}` : (adjDisp < 0 ? `${adjDisp} ${u}` : 'BW');
-              reentryHint = `Suggested Set 1 re-entry: <strong class="text-white">${adjTxt}</strong> (≈ −${detraining.lossPct}% total load; boxes unchanged).`;
+              recWeightTxt = adjDisp > 0 ? `+${adjDisp} ${u}` : (adjDisp < 0 ? `${adjDisp} ${u}` : 'BW');
             } else if (baseExtLbs > 0) {
               const adjLbs = baseExtLbs * detraining.retentionFactor;
               const adjDisp = toDisplayWeight(snapLoadLbs(adjLbs, ex.type));
-              const origDisp = toDisplayWeight(baseExtLbs);
-              reentryHint = `Suggested Set 1 re-entry: <strong class="text-white">${adjDisp} ${isUni ? `${u}/side` : u}</strong> (≈ −${detraining.lossPct}% from ${origDisp} ${u}; boxes unchanged).`;
+              recWeightTxt = `${adjDisp} ${isUni ? `${u}/side` : u}`;
             }
           }
           const isRose = detraining.severity === 'rose';
           warningBanners.push(`
-            <div class="rounded-xl ${isRose ? 'bg-rose-950/45 border-rose-500/45' : 'bg-amber-950/45 border-amber-500/45'} border px-3 py-2 flex items-start gap-2 text-[11px] leading-snug">
-              <span class="${isRose ? 'text-rose-300' : 'text-amber-300'} text-sm shrink-0 mt-0.5">⚠️</span>
-              <div>
-                <div class="font-bold ${isRose ? 'text-rose-200' : 'text-amber-200'}">${ex.muscle} not worked in ${detraining.daysSince}d (${detraining.weeks} wk)</div>
-                <div class="${isRose ? 'text-rose-100/85' : 'text-amber-100/85'} text-[10px] mt-0.5">
-                  Est. ~${detraining.lossPct}% ${detraining.phase}. ${reentryHint}
-                </div>
+            <div class="rounded-xl ${isRose ? 'bg-rose-950/45 border-rose-500/45' : 'bg-amber-950/45 border-amber-500/45'} border px-3 py-2 flex items-center justify-between gap-2 text-[11px] leading-snug">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="${isRose ? 'text-rose-300' : 'text-amber-300'} text-sm shrink-0">⚠️</span>
+                <span class="font-semibold ${isRose ? 'text-rose-200' : 'text-amber-200'}">Not worked in ${detraining.daysSince}d</span>
               </div>
-            </div>
-          `);
-        } else if (daysSinceMuscle === null && (state.calendarLogs || []).length > 0 && !isNewUntested) {
-          warningBanners.push(`
-            <div class="rounded-xl bg-amber-950/45 border border-amber-500/45 px-3 py-2 flex items-start gap-2 text-[11px] leading-snug">
-              <span class="text-amber-300 text-sm shrink-0 mt-0.5">⚠️</span>
-              <div>
-                <div class="font-bold text-amber-200">${ex.muscle} has no recent logs</div>
-                <div class="text-amber-100/80 text-[10px] mt-0.5">Ease in conservatively on Set 1 — boxes remain at your preset baseline.</div>
-              </div>
+              ${recWeightTxt ? `<span class="${isRose ? 'text-rose-100' : 'text-amber-100'} font-mono font-bold shrink-0">Rec: ${recWeightTxt}</span>` : ''}
             </div>
           `);
         }
@@ -5607,7 +5801,6 @@
                 <div class="flex flex-wrap items-center gap-1.5 text-xs text-slate-400 mt-0.5">
                   <span class="px-2 py-0.5 rounded-md bg-plum-800 text-plum-300 text-[10px] font-semibold">${sc.shortTag}</span>
                   ${isUni ? `<span class="px-2 py-0.5 rounded-md bg-forest-800 text-limeform-400 text-[10px]">Per side</span>` : ''}
-                  ${isAutoDeducedProvisional(ex) ? `<span class="px-2 py-0.5 rounded-md bg-amber-950/70 border border-amber-500/40 text-amber-300 text-[10px] font-semibold">⚠️ Provisional</span>` : ''}
                   ${detraining ? `<span class="px-2 py-0.5 rounded-md ${detraining.severity === 'rose' ? 'bg-rose-950/70 border-rose-500/40 text-rose-300' : 'bg-amber-950/70 border-amber-500/40 text-amber-300'} border text-[10px] font-semibold">⚠️ ${detraining.daysSince}d gap</span>` : ''}
                 </div>
               </div>
@@ -5978,11 +6171,11 @@
                 {
                   label: 'Raw Session 1RM',
                   data: rawDataPts,
-                  borderColor: 'rgba(148, 163, 184, 0.8)',
+                  borderColor: 'rgba(176, 94, 48, 0.85)',
                   backgroundColor: 'transparent',
                   borderWidth: 1.75,
                   borderDash: [4, 3],
-                  pointBackgroundColor: 'rgba(203, 213, 225, 0.9)',
+                  pointBackgroundColor: 'rgba(176, 94, 48, 0.95)',
                   pointRadius: 3,
                   fill: false,
                   tension: 0.15
@@ -5990,10 +6183,10 @@
                 {
                   label: smoothLabel,
                   data: smoothedDataPts,
-                  borderColor: '#bce05d',
-                  backgroundColor: 'rgba(188, 224, 93, 0.14)',
+                  borderColor: '#23684f',
+                  backgroundColor: 'rgba(35, 104, 79, 0.14)',
                   borderWidth: 3,
-                  pointBackgroundColor: '#bce05d',
+                  pointBackgroundColor: '#23684f',
                   pointRadius: 3.5,
                   fill: true,
                   tension: 0.25
@@ -6009,7 +6202,7 @@
                   position: 'top',
                   align: 'end',
                   labels: {
-                    color: '#cbd5e1',
+                    color: '#304b40',
                     boxWidth: 14,
                     boxHeight: 2,
                     font: { size: 10 },
@@ -6018,8 +6211,8 @@
                 }
               },
               scales: {
-                x: { ticks: { color: '#8c9c90', font: { size: 11 } }, grid: { display: false } },
-                y: { ticks: { color: '#8c9c90', font: { size: 11 }, maxTicksLimit: 4 }, grid: { color: 'rgba(41, 58, 47, 0.6)' } }
+                x: { ticks: { color: '#52685f', font: { size: 11 } }, grid: { display: false } },
+                y: { ticks: { color: '#52685f', font: { size: 11 }, maxTicksLimit: 4 }, grid: { color: 'rgba(45, 83, 62, 0.12)' } }
               }
             }
           });
@@ -7775,36 +7968,25 @@
         const curEx1RmLbs = Math.max(0, getExerciseE1RmLbs(ex));
         const userLogCount = (state.calendarLogs || []).filter(l => l.exerciseId === ex.id && l.includeIn1Rm).length;
 
-        let statusBadge = '';
+        let statusTag = '';
         if (isRef) {
-          statusBadge = `<span class="px-2 py-0.5 rounded bg-limeform-400 text-forest-950 text-[9px] font-extrabold uppercase">★ ${muscle} Reference</span>`;
-        } else if (ref1RmLbs <= 0 && ex.isNewMovement) {
-          statusBadge = `<span class="px-2 py-0.5 rounded bg-amber-950 border border-amber-500/40 text-amber-300 text-[9px] font-semibold">No reference (1RM = 0)</span>`;
+          statusTag = `<span class="px-1.5 py-0.5 rounded bg-limeform-400 text-forest-950 text-[9px] font-extrabold">★ Ref</span>`;
         } else if (userLogCount > 0) {
-          statusBadge = `<span class="px-2 py-0.5 rounded bg-forest-800 text-limeform-300 text-[9px] font-semibold">Established (${userLogCount} log${userLogCount === 1 ? '' : 's'})</span>`;
+          statusTag = `<span class="text-[10px] text-limeform-400 font-medium">Logged</span>`;
         } else if (isAutoDeducedProvisional(ex)) {
-          statusBadge = `<span class="px-2 py-0.5 rounded bg-forest-850 border border-limeform-400/40 text-limeform-400 text-[9px] font-semibold">Provisional load (auto-deduced)</span>`;
+          statusTag = `<span class="text-[10px] text-slate-400">Estimated</span>`;
         } else {
-          statusBadge = `<span class="px-2 py-0.5 rounded bg-forest-800 text-slate-300 text-[9px] font-semibold">User Override</span>`;
+          statusTag = `<span class="text-[10px] text-slate-400">Custom</span>`;
         }
 
         return `
-          <div class="form-subcard p-3 flex items-center justify-between gap-2.5 text-xs overflow-hidden">
-            <div class="space-y-0.5 min-w-0">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="px-1.5 py-0.5 rounded bg-plum-800 text-plum-300 text-[9px] font-semibold uppercase">
-                  ${isUni ? 'Unilateral (Side)' : 'Bilateral'}
-                </span>
-                ${statusBadge}
-              </div>
-              <div class="text-xs font-bold text-white truncate pt-0.5">${ex.name}</div>
-              <div class="text-[10px] text-slate-400 truncate">${ex.pattern} · ${ex.type}</div>
+          <div class="form-subcard px-3 py-2 flex items-center justify-between gap-2 text-xs overflow-hidden">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-xs font-semibold text-white truncate">${ex.name}</span>
+              ${statusTag}
             </div>
-
-            <div class="flex items-center gap-1.5 shrink-0 font-mono">
-              <div class="px-2.5 py-1 rounded-lg bg-forest-950/80 border ${isRef ? 'border-limeform-400/60 text-limeform-400' : 'border-forest-700 text-white'} font-bold text-xs">
-                ${toDisplayWeight(curEx1RmLbs)} <span class="text-[10px] text-slate-400 font-normal">${suffix}</span>
-              </div>
+            <div class="shrink-0 font-mono font-bold text-xs ${isRef ? 'text-limeform-400' : 'text-white'}">
+              ${toDisplayWeight(curEx1RmLbs)} <span class="text-[10px] text-slate-400 font-normal">${suffix}</span>
             </div>
           </div>
         `;
@@ -7855,33 +8037,58 @@
     // =========================================================================
     const WALKTHROUGH_STEPS = [
       {
-        step: 'Step 1 of 5 · 01 Today',
-        title: 'Your Daily Snapshot & Active Routine',
-        desc: 'Today shows your current estimated 1RM (using actual 7-day or 28-day date windows) and your Up Next routine. Tap "Start Logging" to jump into your session.',
+        icon: '📈',
+        step: '1 / 5 · 01 Today',
+        title: 'Your Daily Snapshot',
+        desc: 'See your 30-day strength trend and exactly which movements are queued up next.',
+        tips: [
+          'Tap any day pill in your Weekly Program to train out of order or skip ahead.',
+          'Tap the Up Next card whenever you\'re ready to start logging.'
+        ],
         screen: 'today'
       },
       {
-        step: 'Step 2 of 5 · 04 Workout Setup & Schemes',
-        title: '3×5, 3×8, 3×10 & Multi-Stage Schemes',
-        desc: 'In 04 Setup, pick from 3×5, 3×8, 3×10, Prilepin, 5/3/1 BBB, Texas Method, or GZCLP. Switching routines automatically preserves any unfinished session in progress.',
-        screen: 'programs'
-      },
-      {
-        step: 'Step 3 of 5 · 02 Log (Preserved Sets & Scope)',
-        title: 'Protected Completed Sets & Today-Only Swaps',
-        desc: 'In 02 Log, completed or edited sets are never overwritten when you change settings or gyms. When swapping a lift, choose "Today\'s session only" or "Update saved routine".',
+        icon: '🏋️',
+        step: '2 / 5 · 02 Log',
+        title: 'Log Sets & Auto-Progress',
+        desc: 'Prescribed weights scale automatically from your live 1RM and progression scheme.',
+        tips: [
+          'Check ✓ on the sets you finish—checked sets are protected from overwrites.',
+          'Use ⇄ Swap to substitute a movement for today only or update your program.'
+        ],
         screen: 'workout'
       },
       {
-        step: 'Step 4 of 5 · 03 Records & Undo',
-        title: 'Dependable History, Original Baselines & Undo',
-        desc: 'In 03 Records, deleting an erroneous 1RM input or set rebuilds your estimate from remaining records (or restores your original baseline) and offers 1-tap Undo.',
+        icon: '📅',
+        step: '3 / 5 · 03 Records',
+        title: 'History, Charts & Undo',
+        desc: 'Review past sessions on the calendar and track your e1RM curve over time.',
+        tips: [
+          'Edit or remove any past lift and your 1RM recalculates automatically.',
+          'Made a mistake? Tap ↩ Undo to reverse your last log or edit.'
+        ],
         screen: 'progress'
       },
       {
-        step: 'Step 5 of 5 · 05 Gyms & 06 Settings',
-        title: 'Provisional Suggestions & Confirmed Sheet Sync',
-        desc: 'In 06 Settings, untested lifts are labeled as Provisional estimates from their muscle group\'s reference lift, and Google Sheet sync writes to a dedicated form_app_data tab with Pending/Confirmed status.',
+        icon: '🧩',
+        step: '4 / 5 · 04 Setup',
+        title: 'Programs, Schemes & Lifts',
+        desc: 'Everything in one 3-part setup: Weekly Programs (1–7 days), Schemes, and Lift Library.',
+        tips: [
+          'Pick a starter split or create your own—days aren\'t locked to weekdays.',
+          'Add custom lifts or schemes anytime without cluttering your active plan.'
+        ],
+        screen: 'programs'
+      },
+      {
+        icon: '🏢',
+        step: '5 / 5 · Gyms & Sync',
+        title: 'Multi-Gym & Cloud Sync',
+        desc: 'Switch gyms seamlessly and keep your training data backed up across devices.',
+        tips: [
+          'Barbells and dumbbells share one 1RM; machines & cables auto-calibrate per gym.',
+          'Open Settings (⚙) to switch kg/lb, check estimates, or sign in with Google.'
+        ],
         screen: 'gyms'
       }
     ];
@@ -7889,14 +8096,32 @@
 
     function renderWalkthroughStep() {
       const s = WALKTHROUGH_STEPS[currentTourIdx];
+      const iconEl = document.getElementById('tourStepIcon');
       const badgeEl = document.getElementById('tourStepBadge');
       const titleEl = document.getElementById('tourTitleText');
       const bodyEl = document.getElementById('tourBodyText');
       const hiEl = document.getElementById('tourHighlightBox');
+      const dotsEl = document.getElementById('tourDotsContainer');
+      if (iconEl) iconEl.textContent = s.icon;
       if (badgeEl) badgeEl.textContent = s.step;
       if (titleEl) titleEl.textContent = s.title;
       if (bodyEl) bodyEl.textContent = s.desc;
-      if (hiEl) hiEl.textContent = `Active screen: ${s.step.split('·')[1] || s.screen}`;
+      if (hiEl) {
+        hiEl.innerHTML = (s.tips || []).map(t =>
+          `<div class="flex items-start gap-2 leading-snug"><span class="text-limeform-400 font-bold shrink-0">•</span><span>${escapeHtml(t)}</span></div>`
+        ).join('');
+      }
+      if (dotsEl) {
+        dotsEl.innerHTML = WALKTHROUGH_STEPS.map((_, i) =>
+          `<button type="button" data-tour-dot="${i}" aria-label="Step ${i + 1}" class="h-2 rounded-full transition-all cursor-pointer ${i === currentTourIdx ? 'w-6 bg-limeform-400' : 'w-2 bg-forest-600 hover:bg-forest-500'}"></button>`
+        ).join('');
+        dotsEl.querySelectorAll('[data-tour-dot]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentTourIdx = parseInt(btn.getAttribute('data-tour-dot'), 10);
+            renderWalkthroughStep();
+          });
+        });
+      }
       const prevBtn = document.getElementById('tourPrevBtn');
       const nextBtn = document.getElementById('tourNextBtn');
       if (prevBtn) {
@@ -7904,7 +8129,7 @@
         prevBtn.style.opacity = currentTourIdx === 0 ? '0.4' : '1';
       }
       if (nextBtn) {
-        nextBtn.textContent = currentTourIdx === WALKTHROUGH_STEPS.length - 1 ? 'Done ✓' : 'Next →';
+        nextBtn.textContent = currentTourIdx === WALKTHROUGH_STEPS.length - 1 ? 'Get Started ✓' : 'Next →';
       }
       switchScreen(s.screen);
     }
@@ -8734,14 +8959,7 @@
         renderWorkoutScreen();
       });
 
-      document.getElementById('checkAllWorkoutSetsBtn').addEventListener('click', () => {
-        const allDone = state.activeSessionExercises.every(b => b.sets.every(s => s.completed));
-        state.activeSessionExercises.forEach(b => {
-          b.sets.forEach(s => { s.completed = !allDone; });
-        });
-        saveState();
-        renderWorkoutScreen();
-      });
+
 
       document.getElementById('addFormulaTestRowBtn').addEventListener('click', () => {
         if (!Array.isArray(state.formulaTestRows)) state.formulaTestRows = [];
@@ -9827,7 +10045,7 @@
         // Mode A: Routine Workout Mode
         const anyChecked = state.activeSessionExercises.some(b => b.sets.some(s => s.completed));
         if (!anyChecked) {
-          showToast('Tap ✓ on the sets you completed first (or tap "✓ Check All")');
+          showToast('Tap ✓ on the sets you completed first');
           return;
         }
 
@@ -10025,7 +10243,7 @@
         });
 
         if (totalDone === 0) {
-          showToast('Tap ✓ on the sets you completed first (or tap "✓ Check All")');
+          showToast('Tap ✓ on the sets you completed first');
           return;
         }
 
