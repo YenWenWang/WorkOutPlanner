@@ -1778,36 +1778,43 @@
     // (If a week had NO inputs, it does NOT skip weeks; it waits until you actually log that step!)
     function checkAndApplyWeeklyProgressionRollovers() {
       if (!state.exerciseWeeklyProgress) state.exerciseWeeklyProgress = {};
+      if (!state.cycleWeeklyPendingKeys) state.cycleWeeklyPendingKeys = {};
       const currentWeekStr = getIsoWeekYear(getTodayIsoDate());
       let changed = false;
+      const handledKeys = new Set();
 
-      (state.savedRoutines || []).forEach(routine => {
-        (routine.blocks || []).forEach(b => {
-          const sc = getScheme(b.schemeId);
-          const totalDays = (Array.isArray(sc.days) && sc.days.length > 0) ? sc.days.length : 1;
-          if (totalDays > 1 && sc.progressionCadence === 'weekly') {
-            const progKey = `${b.exerciseId}_${b.schemeId}`;
-            const record = state.exerciseWeeklyProgress[progKey];
-            if (record && record.isoWeek && record.isoWeek < currentWeekStr && !record.advancedForNewWeek) {
-              const nextDayIdx = ((b.dayIdx || 0) + 1) % totalDays;
-              b.dayIdx = nextDayIdx;
-              const ex = getExerciseById(b.exerciseId);
-              if (ex) ex.defaultDayIdx = nextDayIdx;
-              record.advancedForNewWeek = true;
-              record.advancedToWeek = currentWeekStr;
-              changed = true;
+      (state.savedCycles || []).forEach(cyc => {
+        (cyc.days || []).forEach(day => {
+          (day.blocks || []).forEach(b => {
+            const sc = getScheme(b.schemeId);
+            const totalDays = (Array.isArray(sc.days) && sc.days.length > 0) ? sc.days.length : 1;
+            if (totalDays > 1 && sc.progressionCadence === 'weekly') {
+              const progKey = `${b.exerciseId}_${b.schemeId}`;
+              if (handledKeys.has(progKey)) return;
+              const record = state.exerciseWeeklyProgress[progKey];
+              if (record && record.isoWeek && record.isoWeek < currentWeekStr && !record.advancedForNewWeek) {
+                handledKeys.add(progKey);
+                const baseIdx = (record.dayIdx !== undefined && record.dayIdx !== null) ? record.dayIdx : (b.dayIdx || 0);
+                const nextDayIdx = (baseIdx + 1) % totalDays;
+                syncDayIdxAcrossAllRoutines(b.exerciseId, b.schemeId, nextDayIdx);
+                record.advancedForNewWeek = true;
+                record.advancedToWeek = currentWeekStr;
+                delete state.cycleWeeklyPendingKeys[progKey];
+                changed = true;
 
-              if (state.activeSessionExercises) {
-                const activeBlk = state.activeSessionExercises.find(ab => ab.exerciseId === b.exerciseId && ab.schemeId === b.schemeId);
-                if (activeBlk && !activeBlk.swappedToday) {
-                  const hasTouchedSets = (activeBlk.sets || []).some(s => s.completed || s.userModified);
-                  if (!hasTouchedSets) {
-                    activeBlk.dayIdx = nextDayIdx;
-                  }
+                if (state.activeSessionExercises) {
+                  state.activeSessionExercises.forEach(activeBlk => {
+                    if (activeBlk.exerciseId === b.exerciseId && activeBlk.schemeId === b.schemeId && !activeBlk.swappedToday) {
+                      const hasTouchedSets = (activeBlk.sets || []).some(s => s.completed || s.userModified);
+                      if (!hasTouchedSets) {
+                        activeBlk.dayIdx = nextDayIdx;
+                      }
+                    }
+                  });
                 }
               }
             }
-          }
+          });
         });
       });
 
@@ -4891,6 +4898,9 @@
           if (totalDays > 1) {
             const nextIdx = ((entry.dayIdx || 0) + 1) % totalDays;
             syncDayIdxAcrossAllRoutines(entry.exerciseId, entry.schemeId, nextIdx);
+            if (state.exerciseWeeklyProgress && state.exerciseWeeklyProgress[progKey]) {
+              state.exerciseWeeklyProgress[progKey].advancedForNewWeek = true;
+            }
           }
         });
         state.cycleWeeklyPendingKeys = {};
@@ -10181,9 +10191,9 @@
                 shouldAdvanceNow = true;
               }
             } else if (cadence === 'weekly') {
-              // Weekly wave (5/3/1 BBB, etc.): advances immediately if lift appears <=1× in the active cycle,
-              // or waits cleanly for the cycle wrap if it appears 2+ times in the cycle (so delayed workouts never skip weeks!)
-              if (completedAllPrescribedSets) {
+              // Weekly wave (5/3/1 BBB, etc.): requires at least 1 logged set this week (never advances if skipped all week);
+              // advances immediately if lift appears <=1× in the active cycle, or waits for cycle wrap / new week if 2+×
+              if (checkedSets.length > 0) {
                 if (!state.exerciseWeeklyProgress) state.exerciseWeeklyProgress = {};
                 if (!state.cycleWeeklyPendingKeys) state.cycleWeeklyPendingKeys = {};
                 const progKey = `${ex.id}_${blk.schemeId}`;
@@ -10199,6 +10209,7 @@
 
                 if (appearancesInCycle <= 1) {
                   shouldAdvanceNow = true;
+                  state.exerciseWeeklyProgress[progKey].advancedForNewWeek = true;
                   delete state.cycleWeeklyPendingKeys[progKey];
                 } else {
                   state.cycleWeeklyPendingKeys[progKey] = {
