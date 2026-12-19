@@ -679,6 +679,7 @@
                 <span class="text-slate-300">Only sets checked <strong class="text-limeform-400">✓</strong> are logged when you finish.</span>
                 <div class="flex items-center gap-2 shrink-0">
                   <span id="stagedSetsCounterBadge" class="font-mono font-bold text-limeform-400">0/0 done</span>
+                  <button type="button" id="logQuickAddMovementBtn" class="btn-pill !py-1 !px-2.5 !text-[10px] !text-limeform-400">+ Add Lift</button>
                 </div>
               </div>
 
@@ -1461,39 +1462,33 @@
        MODAL 1: SWAP / ESTIMATE SIMILAR LIFT
        ===================================================================== -->
   <div id="swapExerciseModal" class="fixed inset-0 z-50 hidden bg-forest-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="phone-shell rounded-[32px] max-w-md w-full p-5 space-y-3.5 max-h-[88vh] flex flex-col">
-      <div class="flex items-center justify-between">
+    <div class="phone-shell rounded-[32px] max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
         <div>
-          <h3 id="swapModalTitle" class="text-base font-bold text-white">Swap or add movement</h3>
-          <p id="swapModalSubtitle" class="text-xs text-slate-400">Applies to today's workout only — 04 Setup stays unchanged</p>
+          <h3 id="swapModalTitle" class="text-base font-bold text-white">Swap movement</h3>
+          <p id="swapModalSubtitle" class="text-xs text-slate-400">Today's workout only</p>
         </div>
         <button id="closeSwapModalBtn" type="button" class="btn-pill !px-2.5 !py-1">✕</button>
       </div>
 
-      <!-- Simple Scheme Selector + Quick Create Buttons -->
-      <div class="form-card p-3 space-y-2.5 text-xs">
+      <div class="space-y-3 text-xs">
         <div>
-          <label class="block text-[10px] text-slate-400 mb-1">Scheme for this slot</label>
-          <select id="swapModalSchemeSelect" class="w-full bg-forest-900 border border-forest-600 rounded-xl px-2.5 py-2 text-limeform-400 font-semibold cursor-pointer"></select>
+          <label for="swapModalLiftSelect" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Lift</label>
+          <select id="swapModalLiftSelect" class="w-full bg-forest-900 border border-forest-600 rounded-xl px-3 py-2 text-white font-semibold cursor-pointer"></select>
         </div>
 
-        <div class="space-y-2">
-          <button type="button" id="swapModalApplyCurrentBtn" class="btn-lime w-full !py-2 !text-xs">
-            ✓ Apply Scheme to Today's Slot
-          </button>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="swapModalOpenNewSchemeBtn" class="btn-pill !py-2 !text-xs !text-plum-300">
-              + New Scheme
-            </button>
-            <button type="button" id="swapModalOpenCustomMovementBtn" class="btn-pill !py-2 !text-xs !text-limeform-400">
-              + Add Lift to Library
-            </button>
-          </div>
+        <div>
+          <label for="swapModalSchemeSelect" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Scheme</label>
+          <select id="swapModalSchemeSelect" class="w-full bg-forest-900 border border-forest-600 rounded-xl px-3 py-2 text-limeform-400 font-semibold cursor-pointer"></select>
         </div>
       </div>
 
-      <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Suggested substitutions (ranked by pattern, muscle, equipment &amp; history):</div>
-      <div id="swapOptionsList" class="space-y-2 overflow-y-auto pr-1 flex-1"></div>
+      <!-- Live Preview for Selected Lift + Scheme -->
+      <div id="swapModalPreviewCard" class="form-subcard p-3.5 space-y-2 text-xs"></div>
+
+      <button type="button" id="swapModalConfirmBtn" class="btn-lime w-full !py-2.5 !text-xs">
+        ✓ Swap for Today
+      </button>
     </div>
   </div>
 
@@ -2281,19 +2276,19 @@
         formulaType: 'prilepin_zone',
         formulaLabel: '1RM Set Formula: (Weight ÷ Set %1RM) × ln(1 + Actual Reps) ÷ ln(1 + Target Reps)',
         setsCount: 4,
-        refPctOf1Rm: 70,
+        refPctOf1Rm: 65,
         refReps: 10,
         defaultDayIdx: 0,
         days: [
           {
             dayLabel: 'Working Sets',
             shortDay: '4×10',
-            zonePct: 70,
+            zonePct: 65,
             optimalTotalReps: 40,
-            setPattern: Array.from({ length: 4 }, () => ({ pct: 70, reps: 10, role: 'work' }))
+            setPattern: Array.from({ length: 4 }, () => ({ pct: 65, reps: 10, role: 'work' }))
           }
         ],
-        setPattern: Array.from({ length: 4 }, () => ({ pct: 70, reps: 10, role: 'work' }))
+        setPattern: Array.from({ length: 4 }, () => ({ pct: 65, reps: 10, role: 'work' }))
       },
 
       gvt_10x10: {
@@ -2752,6 +2747,22 @@
     function getScheme(schemeId) {
       const all = getAllSchemes();
       return all[schemeId] || Object.values(all)[0] || BASE_SCHEME_CATALOG.normal_3x8;
+    }
+
+    function cleanSchemeWeekLabelForDisplay(rawLbl) {
+      if (!rawLbl) return '';
+      let s = String(rawLbl).trim();
+      // Preserve explicit 1RM Formula Test labels as-is
+      if (/1RM Formula Test/i.test(s)) return s;
+      // Remove verbose parenthetical details, "+ 5×10 BBB...", "@ XX% 1RM", and arrow drop chains
+      s = s.replace(/\s*\([^)]*\)/g, '');
+      s = s.replace(/\s*\+\s*5×10\s*BBB[^·]*/gi, '');
+      s = s.replace(/\s*@\s*[\d.]+%\s*(?:1RM|TM)?/gi, '');
+      s = s.replace(/\s*·\s*Top\s+[\d.]+%.*$/i, '');
+      s = s.replace(/\s*·\s*Day\s+\d+\s*·\s*/gi, ' · ');
+      s = s.replace(/\s*·\s*\d+%\s*/g, ' · ');
+      s = s.replace(/\s*·\s*·\s*/g, ' · ').replace(/\s{2,}/g, ' ').replace(/·\s*$/, '').trim();
+      return s || String(rawLbl).trim();
     }
 
     function getSchemeDayObj(schemeId, dayIdx = 0) {
@@ -5753,12 +5764,26 @@
         const daysSinceMuscle = getDaysSinceMuscleWorked(ex.muscle, sessionRefDate);
         const detraining = computeMuscleDetrainingSuggestion(daysSinceMuscle);
 
+        const activeGymObj = getActiveGym();
+        const isNewMachineAtThisGym = !isNewUntested && isMachineOrCable(ex) && !(state.calendarLogs || []).some(l => {
+          if (l.exerciseId !== ex.id) return false;
+          const logGymId = l.gymId || (l.gymName ? getExistingGymIdByName(l.gymName) : 'gym_general');
+          return logGymId === activeGymObj.id;
+        });
+
         const warningBanners = [];
         if (isNewUntested) {
           warningBanners.push(`
             <div class="rounded-xl bg-amber-950/45 border border-amber-500/45 px-3 py-2 flex items-center gap-2 text-[11px] leading-snug">
               <span class="text-amber-300 text-sm shrink-0">⚠️</span>
               <span class="font-semibold text-amber-200">New movement, light weight to start</span>
+            </div>
+          `);
+        } else if (isNewMachineAtThisGym) {
+          warningBanners.push(`
+            <div class="rounded-xl bg-amber-950/45 border border-amber-500/45 px-3 py-2 flex items-center gap-2 text-[11px] leading-snug">
+              <span class="text-amber-300 text-sm shrink-0">⚠️</span>
+              <span class="font-semibold text-amber-200">New machine at ${escapeHtml(activeGymObj.name)}, test weight first</span>
             </div>
           `);
         }
@@ -6340,11 +6365,12 @@
               inferredWkLbl = `${scRef.shortTag} · ${dRef.dayLabel || dRef.shortDay}`;
             }
           }
+          const liveExObj = item.exerciseId ? (state.exercises || []).find(e => e.id === item.exerciseId) : null;
           sess.exercisesMap[exKey] = {
             groupKey: `${sKey}__${exKey}`,
             sessionId: sKey,
             exerciseId: item.exerciseId,
-            exerciseName: item.exerciseName,
+            exerciseName: (liveExObj && liveExObj.name) ? liveExObj.name : item.exerciseName,
             schemeWeekLabel: inferredWkLbl,
             note: item.note || '',
             sets: []
@@ -6488,7 +6514,7 @@
                 </div>
                 ${group.schemeWeekLabel ? `
                   <div class="w-full px-2.5 py-1 rounded-lg bg-plum-800/90 border border-plum-400/30 text-plum-200 text-[10px] font-mono font-semibold leading-relaxed break-words">
-                    📅 Week / Stage: ${group.schemeWeekLabel}
+                    📅 ${escapeHtml(cleanSchemeWeekLabelForDisplay(group.schemeWeekLabel))}
                   </div>
                 ` : ''}
               </div>
@@ -8160,112 +8186,107 @@
     }
 
     function updateSwapModalModeUi() {
-      const applyBtn = document.getElementById('swapModalApplyCurrentBtn');
+      const confirmBtn = document.getElementById('swapModalConfirmBtn');
       const titleEl = document.getElementById('swapModalTitle');
       const isAdd = swapModalMode === 'add' || activeSwapBlockIndex === null;
-      if (applyBtn) {
-        if (isAdd) applyBtn.classList.add('hidden');
-        else applyBtn.classList.remove('hidden');
-      }
       if (titleEl) {
-        titleEl.textContent = isAdd ? "Add extra movement for today" : "Swap movement or scheme";
+        titleEl.textContent = isAdd ? "Add movement for today" : "Swap movement or scheme";
+      }
+      if (confirmBtn) {
+        confirmBtn.textContent = isAdd ? "+ Add to Today's Workout" : "✓ Swap for Today";
       }
     }
 
-    function openSwapExerciseModal(bIdx, mode = 'replace') {
+    function renderSwapModalPreview() {
+      const previewEl = document.getElementById('swapModalPreviewCard');
+      const liftSel = document.getElementById('swapModalLiftSelect');
+      const scSel = document.getElementById('swapModalSchemeSelect');
+      if (!previewEl || !liftSel || !scSel) return;
+
+      const exId = liftSel.value;
+      const scId = scSel.value;
+      if (!exId || exId === '__ADD_NEW_LIFT__' || !scId || scId === '__ADD_NEW_SCHEME__') {
+        previewEl.innerHTML = '';
+        return;
+      }
+
+      const ex = getExerciseById(exId);
+      const sc = getScheme(scId);
+      const u = getUnitStr();
+      const isUni = ex.laterality === 'unilateral';
+      const isBw = ex.type === 'bodyweight';
+      const e1RmLbs = getExerciseE1RmLbs(ex);
+      const e1RmDisp = Math.round(toDisplayWeight(e1RmLbs) * 10) / 10;
+
+      const previewBlock = createSessionBlock(ex.id, sc.id, 0);
+      const { dayObj } = getSchemeDayObj(sc.id, previewBlock.dayIdx || 0);
+      const stageName = (dayObj && (dayObj.dayLabel || dayObj.shortDay)) ? (dayObj.dayLabel || dayObj.shortDay) : sc.name;
+
+      const setsHtml = (previewBlock.sets || []).map((st, i) => {
+        const wDisp = toDisplayWeight(st.actualExternalLbs);
+        let loadTxt = `${wDisp} ${isUni ? `${u}/side` : u}`;
+        if (isBw) {
+          loadTxt = wDisp > 0 ? `BW + ${wDisp} ${u}` : (wDisp < 0 ? `BW ${wDisp} ${u}` : 'BW');
+        }
+        return `
+          <div class="flex items-center justify-between text-[11px] py-0.5">
+            <span class="text-slate-400 font-mono">Set ${i + 1}</span>
+            <span class="font-mono font-semibold text-white">${loadTxt} × ${st.targetReps}${st.isAmrap ? '+' : ''}</span>
+          </div>
+        `;
+      }).join('');
+
+      const provTag = isAutoDeducedProvisional(ex)
+        ? `<span class="px-1.5 py-0.5 rounded bg-amber-950/60 border border-amber-500/40 text-amber-300 text-[10px] font-semibold">Provisional</span>`
+        : '';
+
+      previewEl.innerHTML = `
+        <div class="flex items-start justify-between gap-2 pb-2 border-b border-forest-700/70">
+          <div class="min-w-0">
+            <div class="font-bold text-white truncate">${escapeHtml(ex.name)}</div>
+            <div class="text-[11px] text-slate-400">${escapeHtml(ex.muscle)} · ${escapeHtml(ex.type)}${isUni ? ' · Per side' : ''}</div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="font-mono font-bold text-limeform-400">${e1RmDisp} ${isUni ? `${u}/side` : u}</div>
+            <div class="text-[10px] text-slate-400">Est. 1RM</div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-0.5">
+          <span class="text-[11px] font-semibold text-plum-300 truncate">${escapeHtml(sc.name)} · ${escapeHtml(stageName)}</span>
+          ${provTag}
+        </div>
+        <div class="divide-y divide-forest-750/60 pt-0.5">${setsHtml}</div>
+      `;
+    }
+
+    function openSwapExerciseModal(bIdx, mode = 'replace', opts = {}) {
       activeSwapBlockIndex = (bIdx !== null && bIdx !== undefined && state.activeSessionExercises[bIdx]) ? bIdx : null;
       swapModalMode = (mode === 'add' || activeSwapBlockIndex === null) ? 'add' : 'replace';
       const curBlock = activeSwapBlockIndex !== null ? state.activeSessionExercises[activeSwapBlockIndex] : (state.activeSessionExercises[0] || { exerciseId: 'ex_bench', schemeId: 'normal_3x8' });
-      const curEx = getExerciseById(curBlock.exerciseId);
-      const u = getUnitStr();
+      const initLiftId = opts.preselectLiftId || curBlock.exerciseId;
+      const initSchemeId = opts.preselectSchemeId || curBlock.schemeId;
       const allSchemes = getAllSchemes();
 
       updateSwapModalModeUi();
 
+      const liftSel = document.getElementById('swapModalLiftSelect');
+      if (liftSel) {
+        liftSel.innerHTML = buildGroupedExerciseOptionsHtml(initLiftId)
+          + `<option value="__ADD_NEW_LIFT__" class="bg-forest-900 text-limeform-400 font-bold">+ Add New Lift to Library...</option>`;
+        liftSel.value = initLiftId;
+        liftSel.dataset.prevVal = initLiftId;
+      }
+
       const scSelect = document.getElementById('swapModalSchemeSelect');
       if (scSelect) {
         scSelect.innerHTML = Object.values(allSchemes).map(sc =>
-          `<option value="${sc.id}" ${sc.id === curBlock.schemeId ? 'selected' : ''} class="bg-forest-900">${sc.name}</option>`
-        ).join('') + `<option value="__ADD_NEW_SCHEME__" class="bg-forest-900 text-limeform-400 font-bold">+ Create New Scheme...</option>`;
+          `<option value="${sc.id}" ${sc.id === initSchemeId ? 'selected' : ''} class="bg-forest-900">${escapeHtml(sc.name)}</option>`
+        ).join('') + `<option value="__ADD_NEW_SCHEME__" class="bg-forest-900 text-limeform-400 font-bold">+ Add New Custom Scheme...</option>`;
+        scSelect.value = initSchemeId;
+        scSelect.dataset.prevVal = initSchemeId;
       }
 
-
-
-      // Rank exercises by substitution similarity first, grouped clearly
-      const ranked = [...state.exercises].sort((a, b) => scoreSubstitutionCandidate(b, curEx) - scoreSubstitutionCandidate(a, curEx));
-      const sameMuscle = ranked.filter(e => e.muscle === curEx.muscle || e.pattern === curEx.pattern);
-      const otherLifts = getExercisesSortedByMuscleGroup(ranked.filter(e => !sameMuscle.includes(e)));
-
-      function renderCandidateCard(ex) {
-        const isCurrent = ex.id === curEx.id;
-        const isUni = ex.laterality === 'unilateral';
-        const logCount = (state.calendarLogs || []).filter(l => l.exerciseId === ex.id && l.includeIn1Rm).length;
-        const isDeduced = isAutoDeducedProvisional(ex);
-        const strengthStatus = isDeduced
-          ? `<span class="text-amber-300">Provisional load (auto-deduced from ${ex.muscle} reference)</span>`
-          : (logCount > 0
-              ? `<span class="text-limeform-400">Established (${logCount} log${logCount === 1 ? '' : 's'})</span>`
-              : '');
-        const matchReasons = [];
-        if (ex.pattern === curEx.pattern) matchReasons.push(`Same pattern (${ex.pattern})`);
-        else if (ex.muscle === curEx.muscle) matchReasons.push(`Same muscle (${ex.muscle})`);
-        else matchReasons.push(ex.muscle);
-        matchReasons.push(ex.type);
-
-        return `
-          <button type="button" data-pick-ex="${ex.id}"
-            class="w-full text-left p-3 rounded-2xl border transition flex items-center justify-between gap-2 cursor-pointer ${
-              isCurrent ? 'bg-forest-800 border-limeform-400' : 'bg-forest-900 border-forest-700 hover:border-limeform-400'
-            }">
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">${ex.name}</div>
-              <div class="text-[10px] text-slate-400 truncate">${matchReasons.join(' · ')} · ${isUni ? 'Unilateral' : 'Bilateral'}</div>
-              <div class="text-[9px] font-mono mt-0.5">${strengthStatus}</div>
-            </div>
-            <div class="text-right font-mono text-xs text-limeform-400 font-bold shrink-0">
-              ${toDisplayWeight(getExerciseE1RmLbs(ex))} ${isUni ? `${u}/side` : u}
-            </div>
-          </button>
-        `;
-      }
-
-      const listEl = document.getElementById('swapOptionsList');
-      listEl.innerHTML = `
-        <div class="space-y-1.5">
-          <div class="text-[10px] font-mono font-bold text-limeform-400 uppercase tracking-wider px-1">Top Pattern &amp; Muscle Matches (${curEx.muscle})</div>
-          <div class="space-y-1.5">${sameMuscle.map(renderCandidateCard).join('')}</div>
-        </div>
-        <div class="space-y-1.5 pt-2">
-          <div class="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider px-1">Other Movements (Sorted by Push / Pull / Legs)</div>
-          <div class="space-y-1.5">${otherLifts.map(renderCandidateCard).join('')}</div>
-        </div>
-      `;
-
-      listEl.querySelectorAll('[data-pick-ex]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const pickedId = btn.getAttribute('data-pick-ex');
-          const pickedEx = getExerciseById(pickedId);
-          const chosenSchemeId = (scSelect && scSelect.value !== '__ADD_NEW_SCHEME__') ? scSelect.value : curBlock.schemeId;
-
-          const newBlk = createSessionBlock(pickedEx.id, chosenSchemeId, 0);
-          newBlk.swappedToday = true;
-          if (swapModalMode === 'add' || activeSwapBlockIndex === null) {
-            newBlk.addedToday = true;
-            state.activeSessionExercises.push(newBlk);
-            document.getElementById('swapExerciseModal').classList.add('hidden');
-            saveState();
-            renderAll();
-            showToast(`Added ${pickedEx.name} to today's workout`);
-          } else {
-            state.activeSessionExercises[activeSwapBlockIndex] = newBlk;
-            document.getElementById('swapExerciseModal').classList.add('hidden');
-            saveState();
-            renderAll();
-            showToast(`Swapped to ${pickedEx.name} for today's workout`);
-          }
-        });
-      });
-
+      renderSwapModalPreview();
       document.getElementById('swapExerciseModal').classList.remove('hidden');
     }
 
@@ -9563,11 +9584,6 @@
               cycleEditDraft.days[dayIdx].blocks[blockIdx].schemeId = targetId;
               cycleEditDraft.days[dayIdx].blocks[blockIdx].dayIdx = 0;
             }
-          } else if (customSchemeModalContext.mode === 'log_swap' && state.activeSessionExercises && state.activeSessionExercises[customSchemeModalContext.blockIdx]) {
-            const curBlk = state.activeSessionExercises[customSchemeModalContext.blockIdx];
-            const newBlk = createSessionBlock(curBlk.exerciseId, targetId, 0);
-            newBlk.swappedToday = true;
-            state.activeSessionExercises[customSchemeModalContext.blockIdx] = newBlk;
           }
 
           document.getElementById('customSchemeModal').classList.add('hidden');
@@ -9575,7 +9591,14 @@
           saveState();
           renderAll();
           handleWriteToGoogleSheet(`Created custom scheme ${shortTagStr}`);
-          showToast(`Saved & assigned "${shortTagStr}"!`);
+          if (customSchemeModalContext.mode === 'log_swap') {
+            openSwapExerciseModal(
+              customSchemeModalContext.blockIdx,
+              customSchemeModalContext.returnSwapMode || 'replace',
+              { preselectLiftId: customSchemeModalContext.liftId, preselectSchemeId: targetId }
+            );
+          }
+          showToast(`Saved "${shortTagStr}"!`);
         });
       }
 
@@ -9752,32 +9775,66 @@
         document.getElementById('swapExerciseModal').classList.add('hidden');
       });
 
+      document.getElementById('swapModalLiftSelect').addEventListener('change', e => {
+        if (e.target.value === '__ADD_NEW_LIFT__') {
+          const prevLift = e.target.dataset.prevVal || 'ex_bench';
+          e.target.value = prevLift;
+          const scSel = document.getElementById('swapModalSchemeSelect');
+          customLiftContext = {
+            mode: 'library_from_swap',
+            blockIdx: activeSwapBlockIndex,
+            returnSwapMode: swapModalMode,
+            schemeId: scSel ? scSel.value : 'normal_3x8'
+          };
+          document.getElementById('swapExerciseModal').classList.add('hidden');
+          document.getElementById('customMovementModal').classList.remove('hidden');
+          return;
+        }
+        e.target.dataset.prevVal = e.target.value;
+        renderSwapModalPreview();
+      });
+
       document.getElementById('swapModalSchemeSelect').addEventListener('change', e => {
         if (e.target.value === '__ADD_NEW_SCHEME__') {
+          const prevSc = e.target.dataset.prevVal || 'normal_3x8';
+          e.target.value = prevSc;
+          const liftSel = document.getElementById('swapModalLiftSelect');
           document.getElementById('swapExerciseModal').classList.add('hidden');
-          openCustomSchemeModal({ mode: 'log_swap', blockIdx: activeSwapBlockIndex });
+          openCustomSchemeModal({
+            mode: 'log_swap',
+            blockIdx: activeSwapBlockIndex,
+            returnSwapMode: swapModalMode,
+            liftId: liftSel ? liftSel.value : null
+          });
+          return;
         }
+        e.target.dataset.prevVal = e.target.value;
+        renderSwapModalPreview();
       });
 
-      document.getElementById('swapModalOpenNewSchemeBtn').addEventListener('click', () => {
-        document.getElementById('swapExerciseModal').classList.add('hidden');
-        openCustomSchemeModal({ mode: 'log_swap', blockIdx: activeSwapBlockIndex });
-      });
-
-      document.getElementById('swapModalApplyCurrentBtn').addEventListener('click', () => {
-        if (activeSwapBlockIndex === null || !state.activeSessionExercises[activeSwapBlockIndex]) return;
-        const curBlock = state.activeSessionExercises[activeSwapBlockIndex];
-        const curEx = getExerciseById(curBlock.exerciseId);
+      document.getElementById('swapModalConfirmBtn').addEventListener('click', () => {
+        const liftSel = document.getElementById('swapModalLiftSelect');
         const scSelect = document.getElementById('swapModalSchemeSelect');
-        const chosenSchemeId = (scSelect && scSelect.value !== '__ADD_NEW_SCHEME__') ? scSelect.value : curBlock.schemeId;
+        const pickedId = (liftSel && liftSel.value !== '__ADD_NEW_LIFT__') ? liftSel.value : 'ex_bench';
+        const chosenSchemeId = (scSelect && scSelect.value !== '__ADD_NEW_SCHEME__') ? scSelect.value : 'normal_3x8';
+        const pickedEx = getExerciseById(pickedId);
 
-        const newBlk = createSessionBlock(curEx.id, chosenSchemeId, 0);
+        const newBlk = createSessionBlock(pickedEx.id, chosenSchemeId, 0);
         newBlk.swappedToday = true;
-        state.activeSessionExercises[activeSwapBlockIndex] = newBlk;
-        document.getElementById('swapExerciseModal').classList.add('hidden');
-        saveState();
-        renderAll();
-        showToast(`Updated ${curEx.name} scheme for today's workout`);
+        if (swapModalMode === 'add' || activeSwapBlockIndex === null) {
+          newBlk.addedToday = true;
+          state.activeSessionExercises.push(newBlk);
+          document.getElementById('swapExerciseModal').classList.add('hidden');
+          saveState();
+          renderAll();
+          showToast(`Added ${pickedEx.name} to today's workout`);
+        } else {
+          state.activeSessionExercises[activeSwapBlockIndex] = newBlk;
+          document.getElementById('swapExerciseModal').classList.add('hidden');
+          saveState();
+          renderAll();
+          showToast(`Swapped to ${pickedEx.name} for today's workout`);
+        }
       });
 
       const logAddBtnEl = document.getElementById('logAddMovementTodayBtn');
@@ -9786,16 +9843,12 @@
           openSwapExerciseModal(null, 'add');
         });
       }
-
-      document.getElementById('swapModalOpenCustomMovementBtn').addEventListener('click', () => {
-        customLiftContext = {
-          mode: 'library_from_swap',
-          blockIdx: activeSwapBlockIndex,
-          returnSwapMode: swapModalMode
-        };
-        document.getElementById('swapExerciseModal').classList.add('hidden');
-        document.getElementById('customMovementModal').classList.remove('hidden');
-      });
+      const logQuickAddBtnEl = document.getElementById('logQuickAddMovementBtn');
+      if (logQuickAddBtnEl) {
+        logQuickAddBtnEl.addEventListener('click', () => {
+          openSwapExerciseModal(null, 'add');
+        });
+      }
 
       if (document.getElementById('openAddExerciseModalBtn')) document.getElementById('openAddExerciseModalBtn').addEventListener('click', () => {
         if (!isSetupEditMode || !setupEditDraft) {
@@ -9935,7 +9988,10 @@
         renderAll();
         handleWriteToGoogleSheet(`Added custom lift ${name}`);
         if (ctx.mode === 'library_from_swap') {
-          openSwapExerciseModal(ctx.blockIdx, ctx.returnSwapMode || 'replace');
+          openSwapExerciseModal(ctx.blockIdx, ctx.returnSwapMode || 'replace', {
+            preselectLiftId: newId,
+            preselectSchemeId: ctx.schemeId
+          });
         }
         showToast(
           ctx.mode === 'log_add'
