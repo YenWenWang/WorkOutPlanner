@@ -651,36 +651,30 @@
             <!-- Log Mode Switcher: Routine Workout Mode vs Direct Formula Test Mode (Just Testing) -->
             <div class="bg-forest-850 p-1 rounded-2xl border border-forest-700 grid grid-cols-2 gap-1 text-xs font-semibold">
               <button type="button" id="logModeRoutineBtn" class="py-2 rounded-xl bg-forest-900 text-limeform-400 font-bold shadow border border-limeform-400/50 cursor-pointer">
-                🏋️ Workout Routine
+                🏋️ Workout
               </button>
               <button type="button" id="logModeFormulaTestBtn" class="py-2 rounded-xl text-slate-300 hover:text-white cursor-pointer">
-                ⚡ 1RM Formula Test (Just Testing)
+                ⚡ 1RM Test
               </button>
             </div>
 
             <!-- ROUTINE WORKOUT LOGGING PANEL -->
             <div id="routineLoggerPanel" class="space-y-4">
-              <div id="workoutSessionLockBanner" class="form-card p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div class="min-w-0">
-                  <div id="workoutLockStatusTitle" class="font-bold text-white">Unlocked · Live Targets</div>
-                  <div id="workoutLockStatusSub" class="text-[10px] text-slate-400">Weights auto-sync with Current 1RM until you start</div>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" id="startWorkoutSessionBtn" class="btn-lime !py-1.5 !px-3.5 !text-xs">
-                    <span>▶ Start Workout</span>
-                  </button>
-                  <button type="button" id="cancelWorkoutSessionBtn" class="hidden btn-danger !py-1.5 !px-3 !text-[11px]">
-                    <span>✕ Unlock / Reset</span>
+              <div id="workoutSessionLockBanner" class="flex items-center justify-between gap-2 text-xs">
+                <button type="button" id="startWorkoutSessionBtn" class="btn-lime w-full !py-3 !text-sm !font-extrabold">
+                  <span>▶ Start Workout</span>
+                </button>
+                <div id="workoutActiveBar" class="hidden w-full form-card-active px-3.5 py-2.5 flex items-center justify-between gap-2">
+                  <span class="font-bold text-limeform-400">Workout Active</span>
+                  <button type="button" id="cancelWorkoutSessionBtn" class="btn-danger !py-1 !px-2.5 !text-[11px]">
+                    <span>✕ Reset</span>
                   </button>
                 </div>
               </div>
 
-              <div class="bg-forest-850 border border-forest-700 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
-                <span class="text-slate-300">Only sets checked <strong class="text-limeform-400">✓</strong> are logged when you finish.</span>
-                <div class="flex items-center gap-2 shrink-0">
-                  <span id="stagedSetsCounterBadge" class="font-mono font-bold text-limeform-400">0/0 done</span>
-                  <button type="button" id="logQuickAddMovementBtn" class="btn-pill !py-1 !px-2.5 !text-[10px] !text-limeform-400">+ Add Lift</button>
-                </div>
+              <div class="bg-forest-850 border border-forest-700 rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2 text-xs">
+                <span id="stagedSetsCounterBadge" class="font-mono font-bold text-limeform-400">0/0 done</span>
+                <button type="button" id="logQuickAddMovementBtn" class="btn-pill !py-1 !px-2.5 !text-[10px] !text-limeform-400">+ Add Lift</button>
               </div>
 
               <div id="activeWorkoutExercisesList" class="space-y-4"></div>
@@ -774,7 +768,7 @@
             <!-- 2. THE CALENDAR & THAT DAY'S WORKOUT LOG (FORMATTED LIKE LOG SESSION) -->
             <div class="form-card p-5 space-y-4">
               <div class="flex items-center justify-between">
-                <h3 class="text-base font-bold text-white">Workout Records Calendar</h3>
+                <h3 class="text-base font-bold text-white">Workout Records</h3>
                 <div class="flex items-center gap-1.5">
                   <button type="button" id="calPrevMonthBtn" class="btn-pill !px-2.5 !py-1">◀</button>
                   <span id="calMonthYearLabel" class="text-xs font-bold text-white font-mono px-1"></span>
@@ -1194,16 +1188,16 @@
               <div class="flex items-center justify-between text-xs">
                 <span class="text-slate-300">1RM Source</span>
                 <select id="cfgEstModeSelect" class="bg-forest-900 border border-forest-600 rounded-xl px-3 py-1.5 text-white cursor-pointer">
-                  <option value="program_pct">Include training + 1RM tests</option>
-                  <option value="strict_wxr">1RM tests only (Ignore training logs)</option>
+                  <option value="program_pct">Training + 1RM tests</option>
+                  <option value="strict_wxr">1RM tests only</option>
                 </select>
               </div>
 
               <div class="flex items-center justify-between text-xs">
-                <span class="text-slate-300">Rolling 1RM Window</span>
+                <span class="text-slate-300">Rolling 1RM</span>
                 <select id="cfgRollingWindow" class="bg-forest-900 border border-forest-600 rounded-xl px-3 py-1.5 text-limeform-400 font-medium cursor-pointer">
-                  <option value="weekly">7-day weekly average</option>
-                  <option value="monthly">30-day monthly average</option>
+                  <option value="weekly">Weekly average</option>
+                  <option value="monthly">Monthly average</option>
                 </select>
               </div>
             </div>
@@ -2721,16 +2715,14 @@
       }
     });
 
-    // Ensure "today" dynamically advances when opening the app on a new day
+    // Always show the current month & today when opening the app
     {
       const todayIsoNow = getTodayIsoDate();
-      if (state.lastOpenedDate !== todayIsoNow) {
-        const nowD = new Date();
-        state.calendarYear = nowD.getFullYear();
-        state.calendarMonth = nowD.getMonth();
-        state.selectedCalendarDate = todayIsoNow;
-        state.lastOpenedDate = todayIsoNow;
-      }
+      const nowD = new Date();
+      state.calendarYear = nowD.getFullYear();
+      state.calendarMonth = nowD.getMonth();
+      state.selectedCalendarDate = todayIsoNow;
+      state.lastOpenedDate = todayIsoNow;
     }
 
     function getAllSchemes() {
@@ -5301,20 +5293,26 @@
         const minV = Math.min(...vals) * 0.96;
         const maxV = Math.max(...vals) * 1.02 || 1;
         const span = Math.max(1, maxV - minV);
-        const pts = vals.map((v, i) => {
-          const x = 10 + (i / (vals.length - 1)) * 120;
-          const y = 52 - ((v - minV) / span) * 40;
-          return `${x.toFixed(1)},${y.toFixed(1)}`;
-        });
-        const lastPt = pts[pts.length - 1].split(',');
-        const areaPts = `10,55 ${pts.join(' ')} ${lastPt[0]},55`;
+        const coords = vals.map((v, i) => ({
+          x: 10 + (i / (vals.length - 1)) * 120,
+          y: 52 - ((v - minV) / span) * 40
+        }));
+        let lineD = `M ${coords[0].x.toFixed(1)} ${coords[0].y.toFixed(1)}`;
+        for (let i = 0; i < coords.length - 1; i++) {
+          const p0 = coords[i];
+          const p1 = coords[i + 1];
+          const midX = ((p0.x + p1.x) / 2).toFixed(1);
+          lineD += ` C ${midX} ${p0.y.toFixed(1)}, ${midX} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+        }
+        const lastC = coords[coords.length - 1];
+        const areaD = `${lineD} L ${lastC.x.toFixed(1)} 55 L ${coords[0].x.toFixed(1)} 55 Z`;
         document.getElementById('todayMiniSparkline').innerHTML = `
           <line x1="10" y1="15" x2="130" y2="15" stroke="#c1d8c7" stroke-width="1" />
           <line x1="10" y1="35" x2="130" y2="35" stroke="#c1d8c7" stroke-width="1" />
           <line x1="10" y1="55" x2="130" y2="55" stroke="#c1d8c7" stroke-width="1" />
-          <polygon points="${areaPts}" fill="rgba(35, 104, 79, 0.14)" />
-          <polyline fill="none" stroke="#23684f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(' ')}" />
-          <circle cx="${lastPt[0]}" cy="${lastPt[1]}" r="4" fill="#23684f" />
+          <path d="${areaD}" fill="rgba(35, 104, 79, 0.14)" />
+          <path d="${lineD}" fill="none" stroke="#23684f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="${lastC.x.toFixed(1)}" cy="${lastC.y.toFixed(1)}" r="4" fill="#23684f" />
         `;
       }
 
@@ -5425,9 +5423,8 @@
                   class="ftest-input w-full bg-forest-900 border border-forest-600 rounded-xl px-2 py-1.5 text-center text-white font-bold" />
               </div>
               <div class="col-span-3">
-                <label class="block text-[9px] text-limeform-400 mb-0.5 truncate">1RM (${u.toUpperCase()})</label>
-                <input type="number" step="0.5" data-ftest-idx="${rIdx}" data-ftest-field="direct1rm" value="${dispEst1Rm}"
-                  class="ftest-input w-full bg-forest-900 border border-limeform-400/60 rounded-xl px-2 py-1.5 text-center text-limeform-400 font-bold" />
+                <label class="block text-[9px] text-limeform-400 mb-0.5 truncate">EST 1RM (${u.toUpperCase()})</label>
+                <div class="w-full bg-forest-950/60 border border-forest-700 rounded-xl px-2 py-1.5 text-center text-limeform-400 font-bold">${dispEst1Rm}</div>
               </div>
               <div class="col-span-2 flex flex-col items-end pt-3.5">
                 <button type="button" data-ftest-done="${rIdx}"
@@ -5589,6 +5586,7 @@
       const btnFormula = document.getElementById('logModeFormulaTestBtn');
       const panelRoutine = document.getElementById('routineLoggerPanel');
       const panelFormula = document.getElementById('formulaTestLoggerPanel');
+      const finishBtn = document.getElementById('finishAndSyncWorkoutBtn');
       const finishLbl = document.getElementById('finishWorkoutBtnLabel');
 
       if (isFormulaMode) {
@@ -5596,7 +5594,8 @@
         if (btnRoutine) btnRoutine.className = 'py-2 rounded-xl text-slate-300 hover:text-white cursor-pointer';
         if (panelRoutine) panelRoutine.classList.add('hidden');
         if (panelFormula) panelFormula.classList.remove('hidden');
-        if (finishLbl) finishLbl.textContent = '✓ Log Checked 1RM Formula Test(s) to Records + Sheet';
+        if (finishBtn) finishBtn.classList.remove('hidden');
+        if (finishLbl) finishLbl.textContent = '✓ Save 1RM Test(s)';
         renderFormulaTestLogger();
         return;
       } else {
@@ -5604,7 +5603,8 @@
         if (btnFormula) btnFormula.className = 'py-2 rounded-xl text-slate-300 hover:text-white cursor-pointer';
         if (panelRoutine) panelRoutine.classList.remove('hidden');
         if (panelFormula) panelFormula.classList.add('hidden');
-        if (finishLbl) finishLbl.textContent = '✓ Finish Checked Sets & Save to Records + Sheet';
+        if (finishBtn) finishBtn.classList.toggle('hidden', !state.workoutInProgress);
+        if (finishLbl) finishLbl.textContent = '✓ Finish & Save Workout';
       }
 
       if (!state.activeSessionExercises || state.activeSessionExercises.length === 0) {
@@ -5622,29 +5622,14 @@
       const badge = document.getElementById('stagedSetsCounterBadge');
       if (badge) badge.textContent = `${doneSetsCount}/${totalSetsCount} done`;
 
-      const lockBanner = document.getElementById('workoutSessionLockBanner');
-      const lockTitle = document.getElementById('workoutLockStatusTitle');
-      const lockSub = document.getElementById('workoutLockStatusSub');
       const startBtn = document.getElementById('startWorkoutSessionBtn');
-      const cancelBtn = document.getElementById('cancelWorkoutSessionBtn');
+      const activeBar = document.getElementById('workoutActiveBar');
       if (state.workoutInProgress) {
-        if (lockBanner) lockBanner.className = 'form-card-active p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs';
-        if (lockTitle) {
-          lockTitle.textContent = '🔒 Workout Active (Locked)';
-          lockTitle.className = 'font-bold text-limeform-400';
-        }
-        if (lockSub) lockSub.textContent = 'Inputs only change from your manual edits until you Finish or Unlock';
         if (startBtn) startBtn.classList.add('hidden');
-        if (cancelBtn) cancelBtn.classList.remove('hidden');
+        if (activeBar) activeBar.classList.remove('hidden');
       } else {
-        if (lockBanner) lockBanner.className = 'form-card p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs';
-        if (lockTitle) {
-          lockTitle.textContent = 'Unlocked · Live Targets';
-          lockTitle.className = 'font-bold text-white';
-        }
-        if (lockSub) lockSub.textContent = 'Weights auto-sync with Current 1RM · Tap Start Workout to lock';
         if (startBtn) startBtn.classList.remove('hidden');
-        if (cancelBtn) cancelBtn.classList.add('hidden');
+        if (activeBar) activeBar.classList.add('hidden');
       }
 
       const stepSmallDisp = state.unit === 'kg' ? 1 : 2.5;
@@ -5695,6 +5680,7 @@
           </div>
         ` : '';
 
+        const isLoggingActive = Boolean(state.workoutInProgress);
         const setsRowsHtml = block.sets.map((s, sIdx) => {
           const numStr = String(sIdx + 1).padStart(2, '0');
           const dispWeight = toDisplayWeight(s.actualExternalLbs);
@@ -5702,10 +5688,23 @@
 
           const targetLbs = s.suggestedExternalLbs !== undefined ? s.suggestedExternalLbs : (s.prescribedBaseLbs !== undefined ? s.prescribedBaseLbs : s.actualExternalLbs);
           const targetDisp = toDisplayWeight(targetLbs);
-          const targetWTxt = isBw ? (targetDisp > 0 ? `+${targetDisp}${u}` : (targetDisp < 0 ? `${targetDisp}${u}` : 'BW')) : `${targetDisp}${u}`;
+          const targetWTxt = isBw ? (targetDisp > 0 ? `+${targetDisp} ${u}` : (targetDisp < 0 ? `${targetDisp} ${u}` : 'BW')) : `${targetDisp} ${isUni ? `${u}/side` : u}`;
           const targetRepsDisp = s.suggestedReps || s.targetRepsNum || s.actualReps;
-          const weightSubLabel = `<span class="text-slate-400">Target: ${targetWTxt}×${targetRepsDisp}</span>`;
 
+          if (!isLoggingActive) {
+            return `
+              <div class="grid grid-cols-12 items-center gap-1 py-2 border-t border-forest-750/80 text-xs font-mono">
+                <div class="col-span-3 text-slate-300 leading-tight">
+                  <span class="font-bold text-white">${numStr}</span>
+                  <span class="text-[10px] text-slate-400 ml-1">${roleTag}</span>
+                </div>
+                <div class="col-span-5 text-center font-bold text-white">${targetWTxt}</div>
+                <div class="col-span-4 text-right font-semibold text-slate-300">${targetRepsDisp}${s.isAmrap ? '+' : ''} reps</div>
+              </div>
+            `;
+          }
+
+          const weightSubLabel = `<span class="text-slate-400">Target: ${targetWTxt}×${targetRepsDisp}</span>`;
           const blockHasChecked = block.sets.some(x => x.completed);
           const sysLoadLbs = (blockHasChecked && !s.completed) ? 0 : getSetTotalSystemLoadLbs(s, ex);
           const setEst1RmDisp = toDisplayWeight(computeImplied1RmFromSet(sysLoadLbs, s.actualReps, s.targetRepsNum, s.prescribedPctOf1Rm));
@@ -5747,9 +5746,9 @@
                 <button type="button" data-block="${bIdx}" data-set="${sIdx}"
                   class="toggle-set-done-btn w-11 h-11 rounded-2xl border-2 font-extrabold text-base flex items-center justify-center transition cursor-pointer active:scale-95 ${
                     s.completed
-                      ? 'bg-limeform-400 border-limeform-300 text-forest-950 shadow-md'
-                      : 'bg-forest-850 border-forest-500 text-slate-300 hover:border-limeform-400'
-                  }" title="Mark set done">
+                      ? 'bg-limeform-400 border-limeform-300 text-forest-950 shadow-lg'
+                      : 'bg-forest-900 border-forest-600 text-slate-300 hover:border-limeform-400'
+                  }">
                   ✓
                 </button>
               </div>
@@ -5830,7 +5829,7 @@
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                ${block.addedToday ? `<button type="button" data-remove-today-block="${bIdx}" class="remove-today-block-btn btn-danger !px-2 !py-1.5" title="Remove added movement">✕</button>` : ''}
+                ${state.activeSessionExercises.length > 1 ? `<button type="button" data-remove-today-block="${bIdx}" class="remove-today-block-btn btn-danger !px-2 !py-1.5" title="Remove movement for today">✕</button>` : ''}
                 <button type="button" data-block="${bIdx}" class="open-swap-modal-btn btn-pill !px-3 !py-1.5" title="Swap or add movement">
                   <span>⇄ Swap</span>
                 </button>
@@ -5851,21 +5850,31 @@
               </button>
             </div>
 
-            <div class="grid grid-cols-12 text-[10px] font-mono uppercase tracking-wider text-slate-400 pt-1">
-              <div class="col-span-2">SET</div>
-              <div class="col-span-4 text-center">${isBw ? `+ADD / −ASSIST (${u.toUpperCase()})` : (isUni ? `${u.toUpperCase()}/SIDE` : u.toUpperCase())}</div>
-              <div class="col-span-2 text-center">REPS</div>
-              <div class="col-span-2 text-center">EST 1RM</div>
-              <div class="col-span-2 text-right pr-1">DONE</div>
-            </div>
+            ${isLoggingActive ? `
+              <div class="grid grid-cols-12 text-[10px] font-mono uppercase tracking-wider text-slate-400 pt-1">
+                <div class="col-span-2">SET</div>
+                <div class="col-span-4 text-center">${isBw ? `+ADD / −ASSIST (${u.toUpperCase()})` : (isUni ? `${u.toUpperCase()}/SIDE` : u.toUpperCase())}</div>
+                <div class="col-span-2 text-center">REPS</div>
+                <div class="col-span-2 text-center">EST 1RM</div>
+                <div class="col-span-2 text-right pr-1">DONE</div>
+              </div>
+            ` : `
+              <div class="grid grid-cols-12 text-[10px] font-mono uppercase tracking-wider text-slate-400 pt-1">
+                <div class="col-span-3">SET</div>
+                <div class="col-span-5 text-center">${isBw ? `LOAD (${u.toUpperCase()})` : (isUni ? `${u.toUpperCase()}/SIDE` : `TARGET (${u.toUpperCase()})`)}</div>
+                <div class="col-span-4 text-right">REPS</div>
+              </div>
+            `}
 
             <div>${setsRowsHtml}</div>
 
-            <div>
-              <input type="text" data-block-note="${bIdx}" value="${(block.note || '').replace(/"/g, '&quot;')}"
-                placeholder="Note for ${ex.name} (optional, e.g. grip width, beltless, bar speed)..."
-                class="block-note-input w-full bg-forest-900/90 border border-forest-700 rounded-xl px-3 py-1.5 text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-limeform-400" />
-            </div>
+            ${isLoggingActive ? `
+              <div>
+                <input type="text" data-block-note="${bIdx}" value="${(block.note || '').replace(/"/g, '&quot;')}"
+                  placeholder="Note for ${ex.name} (optional)..."
+                  class="block-note-input w-full bg-forest-900/90 border border-forest-700 rounded-xl px-3 py-1.5 text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-limeform-400" />
+              </div>
+            ` : ''}
 
             <div class="form-subcard px-3.5 py-2.5 space-y-1 text-xs">
               <div class="flex items-center justify-between">
@@ -6203,7 +6212,8 @@
                   pointBackgroundColor: 'rgba(176, 94, 48, 0.95)',
                   pointRadius: 3,
                   fill: false,
-                  tension: 0.15
+                  tension: 0.4,
+                  cubicInterpolationMode: 'monotone'
                 },
                 {
                   label: smoothLabel,
@@ -6214,7 +6224,8 @@
                   pointBackgroundColor: '#23684f',
                   pointRadius: 3.5,
                   fill: true,
-                  tension: 0.25
+                  tension: 0.4,
+                  cubicInterpolationMode: 'monotone'
                 }
               ]
             },
@@ -6557,7 +6568,7 @@
                 <span class="px-2 py-0.5 rounded bg-plum-800 text-plum-300 text-[10px] font-mono font-bold uppercase">
                   Session ${sIdx + 1}${sess.sessionTime ? ` · ${sess.sessionTime}` : ''}
                 </span>
-                <div class="text-sm font-bold text-white mt-1 truncate">${sess.routineName}</div>
+                <div class="text-sm font-bold text-white mt-1 truncate">${escapeHtml(String(sess.routineName || "Workout").replace(/\s*\([^)]*\)\s*$/, "").trim())}</div>
                 <div class="text-[10px] text-slate-400">Gym: ${sess.gymName}</div>
               </div>
               <button type="button" data-del-session="${sess.sessionId}" class="del-calendar-session-btn btn-danger !px-2.5 !py-1 !text-[10px] shrink-0">
@@ -7920,28 +7931,15 @@
               </div>
 
               <div class="text-right shrink-0">
-                <label class="block text-[10px] text-slate-400 mb-0.5">${activeGym.name} 1RM (${u})</label>
-                <input type="number" step="2.5" data-eq-ex="${ex.id}" value="${toDisplayWeight(thisGym1RmLbs)}"
-                  class="eq-1rm-input w-20 bg-forest-900 border border-limeform-400/60 rounded-xl px-2.5 py-1.5 text-right font-mono text-limeform-400 font-bold text-xs" />
+                <div class="text-[10px] text-slate-400 mb-0.5">${escapeHtml(activeGym.name)} 1RM</div>
+                <div class="px-2.5 py-1.5 rounded-xl bg-forest-950/70 border border-forest-700 font-mono text-limeform-400 font-bold text-xs">
+                  ${toDisplayWeight(thisGym1RmLbs)} <span class="text-[10px] text-slate-400 font-normal">${u}</span>
+                </div>
               </div>
             </div>
-
-
           </div>
         `;
       }).join('');
-
-      eqList.querySelectorAll('.eq-1rm-input').forEach(inp => {
-        inp.addEventListener('change', e => {
-          const ex = getExerciseById(e.target.getAttribute('data-eq-ex'));
-          const valLbs = Math.max(10, fromDisplayWeight(e.target.value));
-          setDirect1RmForExerciseLbs(ex, valLbs, state.activeGymId, true, `Gym 1RM calibration (${activeGym.name})`);
-          refreshActiveSessionWeights();
-          renderAll();
-          handleWriteToGoogleSheet(`Calibrated ${ex.name} at ${activeGym.name}`);
-          showToast(`${ex.name} at ${activeGym.name} → ${toDisplayWeight(valLbs)} ${u} 1RM`, true);
-        });
-      });
 
 
     }
@@ -10133,7 +10131,7 @@
                 sessionId,
                 sessionTime: timeStr,
                 date: todayStr,
-                routineName: `${routineName} (${dayObj.shortDay})`,
+                routineName: routineName,
                 schemeWeekLabel: schemeWeekLabelStr,
                 gymName,
                 exerciseId: ex.id,
