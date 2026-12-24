@@ -1043,6 +1043,8 @@
                     <option value="Hamstrings / Glutes">Hamstrings / Glutes</option>
                     <option value="Biceps">Biceps</option>
                     <option value="Triceps">Triceps</option>
+                    <option value="Core">Core</option>
+                    <option value="Calves">Calves</option>
                   </select>
                 </div>
                 <div>
@@ -1102,6 +1104,8 @@
                   <option value="Hamstrings / Glutes">Hamstrings / Glutes</option>
                   <option value="Biceps">Biceps</option>
                   <option value="Triceps">Triceps</option>
+                    <option value="Core">Core</option>
+                    <option value="Calves">Calves</option>
                 </select>
               </div>
               <div id="liftLibraryCardsGrid" class="space-y-2 max-h-[420px] overflow-y-auto pr-0.5">
@@ -1214,6 +1218,8 @@
                   <option value="Hamstrings / Glutes">Hamstrings / Glutes</option>
                   <option value="Biceps">Biceps</option>
                   <option value="Triceps">Triceps</option>
+                    <option value="Core">Core</option>
+                    <option value="Calves">Calves</option>
                 </select>
                 <select id="equivNewLiftDiscountSelect" class="hidden"><option value="15" selected>15</option></select>
               </div>
@@ -1602,6 +1608,8 @@
             <option value="Shoulders">Shoulders</option>
             <option value="Biceps">Biceps</option>
             <option value="Triceps">Triceps</option>
+                    <option value="Core">Core</option>
+                    <option value="Calves">Calves</option>
           </select>
           <select id="customExPattern" class="bg-forest-900 border border-forest-600 rounded-xl px-3 py-2 text-white">
             <option value="Horizontal Push">Horizontal push</option>
@@ -2346,7 +2354,9 @@
         'Quads': 'ex_squat',
         'Hamstrings / Glutes': 'ex_deadlift',
         'Biceps': 'ex_db_curl',
-        'Triceps': 'ex_tricep_pushdown'
+        'Triceps': 'ex_tricep_pushdown',
+        'Core': 'ex_cable_crunch',
+        'Calves': 'ex_standing_calf_raise'
       },
       bodyweightLbs: 176.37,
       activeGymId: 'gym_general',
@@ -2655,6 +2665,96 @@
           e1rmByGym: { gym_general: 248.48 },
           originalBaselineByGym: { gym_general: 248.48 },
           history: [248.48]
+        },
+        {
+          id: 'ex_cable_crunch',
+          name: 'Cable crunch',
+          muscle: 'Core',
+          pushPullGroup: 'CORE · Abs & Trunk',
+          secondary: 'Abs / Trunk flexion',
+          pattern: 'Isolation / Accessory',
+          type: 'cable',
+          laterality: 'bilateral',
+          isNewMovement: true,
+          defaultScheme: 'normal_3x10',
+          defaultDayIdx: 0,
+          carryoverFactor: 1.00,
+          stepLbs: 5.51155655,
+          e1rmByGym: { gym_general: 110.23 },
+          originalBaselineByGym: { gym_general: 110.23 },
+          history: [110.23]
+        },
+        {
+          id: 'ex_hanging_leg_raise',
+          name: 'Hanging leg raise',
+          muscle: 'Core',
+          pushPullGroup: 'CORE · Abs & Trunk',
+          secondary: 'Lower abs · Hip flexors',
+          pattern: 'Isolation / Accessory',
+          type: 'bodyweight',
+          laterality: 'bilateral',
+          isNewMovement: true,
+          defaultScheme: 'normal_3x10',
+          defaultDayIdx: 0,
+          carryoverFactor: 1.00,
+          stepLbs: 5.51155655,
+          e1rmByGym: { gym_general: 176.37 },
+          originalBaselineByGym: { gym_general: 176.37 },
+          history: [176.37]
+        },
+        {
+          id: 'ex_machine_crunch',
+          name: 'Machine crunch',
+          muscle: 'Core',
+          pushPullGroup: 'CORE · Abs & Trunk',
+          secondary: 'Abs / Trunk flexion',
+          pattern: 'Isolation / Accessory',
+          type: 'machine',
+          laterality: 'bilateral',
+          isNewMovement: true,
+          defaultScheme: 'normal_3x10',
+          defaultDayIdx: 0,
+          carryoverFactor: 0.90,
+          stepLbs: 11.0231131,
+          e1rmByGym: { gym_general: 99.21 },
+          originalBaselineByGym: { gym_general: 99.21 },
+          history: [99.21]
+        },
+        {
+          id: 'ex_standing_calf_raise',
+          name: 'Standing calf raise',
+          muscle: 'Calves',
+          pushPullGroup: 'LEGS · Calves',
+          secondary: 'Gastrocnemius / Plantarflexion',
+          pattern: 'Isolation / Accessory',
+          type: 'machine',
+          laterality: 'bilateral',
+          isNewMovement: true,
+          defaultScheme: 'normal_3x10',
+          defaultDayIdx: 0,
+          carryoverFactor: 1.00,
+          stepLbs: 11.0231131,
+          e1rmByGym: { gym_general: 198.42 },
+          originalBaselineByGym: { gym_general: 198.42 },
+          history: [198.42]
+        },
+        {
+          id: 'ex_seated_calf_raise',
+          name: 'Seated calf raise',
+          muscle: 'Calves',
+          pushPullGroup: 'LEGS · Calves',
+          secondary: 'Soleus / Plantarflexion',
+          pattern: 'Isolation / Accessory',
+          type: 'machine',
+          laterality: 'bilateral',
+          isNewMovement: true,
+          defaultScheme: 'normal_3x10',
+          defaultDayIdx: 0,
+          carryoverFactor: 0.72,
+          stepLbs: 11.0231131,
+          e1rmByGym: { gym_general: 143.30 },
+          originalBaselineByGym: { gym_general: 143.30 },
+          history: [143.30]
         }
       ],
       calendarLogs: [],
@@ -2721,6 +2821,22 @@
         ex.originalBaselineByGym = Object.assign({}, ex.e1rmByGym || { gym_general: 135 });
       }
     });
+
+    // Seed starter Core & Calves lifts once for existing users without touching existing lifts
+    if (!state.seededCoreCalvesV1) {
+      const existingIds = new Set((state.exercises || []).map(e => e.id));
+      const coreCalvesStarterIds = ['ex_cable_crunch', 'ex_hanging_leg_raise', 'ex_machine_crunch', 'ex_standing_calf_raise', 'ex_seated_calf_raise'];
+      coreCalvesStarterIds.forEach(sid => {
+        if (!existingIds.has(sid)) {
+          const tpl = (DEFAULT_STATE.exercises || []).find(e => e.id === sid);
+          if (tpl) state.exercises.push(JSON.parse(JSON.stringify(tpl)));
+        }
+      });
+      if (!state.muscleGroupReferences) state.muscleGroupReferences = {};
+      if (!state.muscleGroupReferences['Core']) state.muscleGroupReferences['Core'] = 'ex_cable_crunch';
+      if (!state.muscleGroupReferences['Calves']) state.muscleGroupReferences['Calves'] = 'ex_standing_calf_raise';
+      state.seededCoreCalvesV1 = true;
+    }
 
     // Always show the current month & today when opening the app
     {
@@ -2863,6 +2979,8 @@
       if (m.includes('bicep')) return 'PULL · Biceps';
       if (m.includes('quad')) return 'LEGS · Quads & Squat';
       if (m.includes('hamstring') || m.includes('glute')) return 'LEGS · Hamstrings & Hinge';
+      if (m.includes('calv') || m.includes('calf')) return 'LEGS · Calves';
+      if (m.includes('core') || m.includes('ab')) return 'CORE · Abs & Trunk';
       return `OTHER · ${ex.muscle || 'General'}`;
     }
 
@@ -2872,7 +2990,9 @@
       'PULL · Back & Lats',
       'PULL · Biceps',
       'LEGS · Quads & Squat',
-      'LEGS · Hamstrings & Hinge'
+      'LEGS · Hamstrings & Hinge',
+      'LEGS · Calves',
+      'CORE · Abs & Trunk'
     ];
 
     function getExercisesSortedByMuscleGroup(pool = null) {
