@@ -2828,7 +2828,7 @@
       const coreCalvesStarterIds = ['ex_cable_crunch', 'ex_hanging_leg_raise', 'ex_machine_crunch', 'ex_standing_calf_raise', 'ex_seated_calf_raise'];
       coreCalvesStarterIds.forEach(sid => {
         if (!existingIds.has(sid)) {
-          const tpl = (DEFAULT_STATE.exercises || []).find(e => e.id === sid);
+          const tpl = (INITIAL_DEFAULT_STATE.exercises || []).find(e => e.id === sid);
           if (tpl) state.exercises.push(JSON.parse(JSON.stringify(tpl)));
         }
       });
